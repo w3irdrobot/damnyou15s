@@ -9,6 +9,8 @@ import androidx.navigation.toRoute
 import io.github.w3irdrobot.damnyou15s.AppContainer
 import io.github.w3irdrobot.damnyou15s.ui.home.HomeScreen
 import io.github.w3irdrobot.damnyou15s.ui.home.HomeViewModel
+import io.github.w3irdrobot.damnyou15s.ui.summary.StopSummaryScreen
+import io.github.w3irdrobot.damnyou15s.ui.summary.StopSummaryViewModel
 import io.github.w3irdrobot.damnyou15s.ui.workout.ActiveWorkoutScreen
 import io.github.w3irdrobot.damnyou15s.ui.workout.ActiveWorkoutViewModel
 import io.github.w3irdrobot.damnyou15s.ui.workout.MovementPickerScreen
@@ -23,6 +25,11 @@ object ActiveWorkoutRoute
 
 @Serializable
 data class MovementPickerRoute(
+    val workoutId: Long,
+)
+
+@Serializable
+data class StopSummaryRoute(
     val workoutId: Long,
 )
 
@@ -49,7 +56,13 @@ fun AppNavHost(container: AppContainer) {
                 onAddMovement = { workoutId ->
                     entry.ifResumed { navController.navigate(MovementPickerRoute(workoutId)) }
                 },
-                onFinished = { entry.ifResumed { navController.popBackStack() } },
+                onFinished = { workoutId ->
+                    entry.ifResumed {
+                        navController.navigate(StopSummaryRoute(workoutId)) {
+                            popUpTo<ActiveWorkoutRoute> { inclusive = true }
+                        }
+                    }
+                },
             )
         }
         composable<MovementPickerRoute> { entry ->
@@ -66,6 +79,20 @@ fun AppNavHost(container: AppContainer) {
                         navController.popBackStack()
                     }
                 },
+            )
+        }
+        composable<StopSummaryRoute> { entry ->
+            val route = entry.toRoute<StopSummaryRoute>()
+            StopSummaryScreen(
+                viewModel =
+                    viewModel {
+                        StopSummaryViewModel(
+                            route.workoutId,
+                            container.workoutRepository,
+                            container.clock,
+                        )
+                    },
+                onDone = { entry.ifResumed { navController.popBackStack() } },
             )
         }
     }
