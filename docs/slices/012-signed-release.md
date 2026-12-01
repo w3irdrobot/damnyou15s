@@ -22,8 +22,12 @@ of this slice.
 
 Depends on 001. Decisions D-015, D-019. The keystore never touches the build
 server or an agent: Alex generates it and sets the secrets. The workflow reads
-the keystore (base64), its password, the key alias, and the key password from
-repository secrets. Pushing tags and creating releases are outward-facing; ask
+four repository secrets: `RELEASE_KEYSTORE_BASE64` (the PKCS12 keystore,
+base64-encoded), `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, and
+`RELEASE_KEY_PASSWORD`. In a PKCS12 keystore the key password is the same as
+the keystore password. Alex also gives the PM the certificate's SHA-256
+fingerprint, which is public, so the release check can confirm the expected
+certificate. Pushing tags and creating releases are outward-facing; ask
 Alex before the first one.
 
 ## Implementation plan
