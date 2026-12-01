@@ -20,15 +20,19 @@ confirmation, and the manifest's backup rules.
 ## Dependencies and decisions
 
 Depends on 006 and 009 so the exported schema covers notes and body weight.
-Decision D-013. Restore replaces everything, after a confirmation that names the
+Decisions D-013, D-026. Restore replaces everything, after a confirmation that names the
 file and its counts (the designer's proposal, approved with the set). The file
-carries a format version. System backup on GrapheneOS (Seedvault) cannot be
+carries a format version. The confirmation's copy names body weight along
+with workouts, movements, and settings (D-026). System backup on GrapheneOS (Seedvault) cannot be
 verified on the emulator.
 
 ## Frames
 
 Approved frames on the [Doop canvas](https://doop.design/c/TxQxAqXa8c); read each with `get_frame` before
-building. The frame is the spec for layout and copy.
+building, or use the snapshot in [../specs/frames/](../specs/frames/README.md).
+The frame is the spec for layout and copy. Build only this slice's scope; parts
+of a frame that belong to later slices are left out (see the
+[index](README.md)).
 
 - `RQ34pIKr8v`: Settings: export and restore rows
 - `4jbKxip6Do`: Restore confirmation: "Replace everything?"

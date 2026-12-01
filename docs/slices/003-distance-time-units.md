@@ -11,18 +11,20 @@ blockers: []
 
 Alex can log a run or sled push by distance with an optional time, a plank by
 time, and a "down and back" set with nothing filled in. Settings let him switch
-lb/kg and mi/km.
+lb/kg and mi/km. While logging, each movement shows what he did last time.
 
 ## Scope
 
 Adds the distance and time set shapes, blank "done" sets, the Settings screen
-with the two unit choices, and unit conversion everywhere weights and distances
-are shown or entered. The other Settings rows arrive with their slices (rest
+with the two unit choices, unit conversion everywhere weights and distances
+are shown or entered, and the "Last time" line on the open movement card
+(moved here from 008 by D-027). The distance scale column already exists in
+schema version 1, so this slice adds no migration. The other Settings rows arrive with their slices (rest
 005, export and restore 010, import 011).
 
 ## Dependencies and decisions
 
-Depends on 002. Decisions D-003, D-004, D-020, D-023. Canonical units are integer
+Depends on 002. Decisions D-003, D-004, D-020, D-023, D-025, D-027. Canonical units are integer
 grams, millimeters, and seconds. Each distance movement has a long or short scale
 (mi/km or ft/m); the frames draw only mi, so the tappable unit in the distance
 field is not drawn: keep the field as designed and make its unit label the
@@ -33,7 +35,10 @@ explicitly choose it.
 ## Frames
 
 Approved frames on the [Doop canvas](https://doop.design/c/TxQxAqXa8c); read each with `get_frame` before
-building. The frame is the spec for layout and copy.
+building, or use the snapshot in [../specs/frames/](../specs/frames/README.md).
+The frame is the spec for layout and copy. Build only this slice's scope; parts
+of a frame that belong to later slices are left out (see the
+[index](README.md)).
 
 - `kphmOL4KHn`: Distance movement, blank fields, "Log set N as done", logged
   Done sets
@@ -41,6 +46,7 @@ building. The frame is the spec for layout and copy.
 - `y4V5giP_aN`: Timed movement, single Time field
 - `RQ34pIKr8v`: Settings (unit rows and version only in this slice)
 - `FWX0o6_2la`: Home, now with the settings gear
+- `NUQeDEufEq`, `kphmOL4KHn`, `KQoJUnfpZA`: "Last time" line for each kind
 
 ## Implementation plan
 
@@ -50,7 +56,8 @@ Paths and names are proposed; nothing exists until slice 001 creates it.
    rules covered by tests (225 lb survives a round trip; identical entries store
    identical grams).
 1. DataStore-backed settings for weight unit and distance unit; every screen
-   from slices 001 and 002 reads them.
+   that exists when this slice lands reads them, including body weight if
+   slice 009 is already in.
 1. Set entry variants chosen by the movement's kind: distance with optional
    time, and time only. Both fields may be blank, in which case the button reads
    "Log set N as done" and the row shows Done.
@@ -58,6 +65,9 @@ Paths and names are proposed; nothing exists until slice 001 creates it.
    history, and workout detail.
 1. Settings screen reached from the gear on Home, with SegmentedChoice for each
    unit.
+1. "Last time, <date>: <sets>" on the open movement card in the active workout,
+   from the most recent earlier workout containing that movement, in each
+   kind's format as drawn.
 
 ## Acceptance criteria
 
@@ -66,7 +76,8 @@ Paths and names are proposed; nothing exists until slice 001 creates it.
 - [ ] Tapping the unit on a distance field switches the movement between long
       and short; the choice persists, and the movement's existing sets
       redisplay in the new unit without changing stored values.
-- [ ] 40 ft entered and redisplayed reads 40 ft, and 1 mi reads 1 mi.
+- [ ] 40 ft entered and redisplayed reads 40 ft, and 1 mi reads 1.0 mi
+      (D-025).
 - [ ] A timed set accepts 1:45 typed as 1, 4, 5 and stores 105 seconds.
 - [ ] Switching lb to kg changes every displayed weight and the entry unit
       without changing stored values; switching back shows the original numbers
@@ -74,6 +85,8 @@ Paths and names are proposed; nothing exists until slice 001 creates it.
 - [ ] A weight × reps set still requires reps; weight may be blank (D-003).
 - [ ] Unit conversion and time parsing have unit tests including boundary
       values.
+- [ ] "Last time" shows the previous session's sets, and nothing for a movement
+      never logged before.
 - [ ] Formatter and lint are clean, a fresh reviewer finds the code
       maintainable, and the history is one concern per commit.
 

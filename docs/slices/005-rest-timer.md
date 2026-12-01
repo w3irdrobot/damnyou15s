@@ -22,7 +22,7 @@ duration in Settings.
 ## Dependencies and decisions
 
 Depends on 004 for the service and notification, and on 003 for the Settings
-screen. Decision D-009. The mechanism that fires at zero with the screen off
+screen. Decisions D-009, D-024. The mechanism that fires at zero with the screen off
 (the service's own timer or an exact alarm) is decided here; record the choice.
 The notification action buttons were the designer's proposal and were approved
 only as part of the whole set; build them as drawn. The Settings sheet for
@@ -32,7 +32,10 @@ with one NumberField in time format.
 ## Frames
 
 Approved frames on the [Doop canvas](https://doop.design/c/TxQxAqXa8c); read each with `get_frame` before
-building. The frame is the spec for layout and copy.
+building, or use the snapshot in [../specs/frames/](../specs/frames/README.md).
+The frame is the spec for layout and copy. Build only this slice's scope; parts
+of a frame that belong to later slices are left out (see the
+[index](README.md)).
 
 - `NUQeDEufEq`: Rest bar running: countdown, draining line, −30, +30, Skip
 - `CLVgI3-NLv`: Rest bar hidden while the keypad is open
@@ -48,7 +51,7 @@ Paths and names are proposed; nothing exists until slice 001 creates it.
 1. RestTimerBar composable driven by that state; hidden while the IME is
    visible.
 1. Notification rest state with −30 s, +30 s, and Skip actions, and a rest-over
-   state.
+   state, with both clocks in the text as drawn (D-024).
 1. At zero: one vibration and the notification update. Logging the next set, or
    Skip, clears the timer; logging a set while one is running restarts it.
 1. Default rest setting with its sheet; default 2:00.

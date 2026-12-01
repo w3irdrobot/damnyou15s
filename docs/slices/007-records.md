@@ -15,7 +15,8 @@ pop and a short buzz. PRs are listed in the stop summary and marked in history.
 ## Scope
 
 The record rules, markers on set rows wherever sets are shown, the Records block
-in the stop summary, and the PR count badge in the history list. The movement
+in the stop summary, the "· N PRs" count in the stop summary and workout detail
+totals lines, and the PR count badge in the history list. The movement
 page's record display is slice 008.
 
 ## Dependencies and decisions
@@ -31,7 +32,10 @@ logged time, including earlier sets in the same workout.
 ## Frames
 
 Approved frames on the [Doop canvas](https://doop.design/c/TxQxAqXa8c); read each with `get_frame` before
-building. The frame is the spec for layout and copy.
+building, or use the snapshot in [../specs/frames/](../specs/frames/README.md).
+The frame is the spec for layout and copy. Build only this slice's scope; parts
+of a frame that belong to later slices are left out (see the
+[index](README.md)).
 
 - `NUQeDEufEq`: PR row: sand tag and faint tint
 - `KQoJUnfpZA`: PR on longest distance

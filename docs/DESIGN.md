@@ -5,8 +5,10 @@ add movements from a big built-in list, punch in sets, stop. Everything else in
 the app exists to look back at that log.
 
 Status: design direction accepted through the 2026-12-01 interview and design
-review; the choices are in [decisions.md](decisions.md). The slice briefs have
-not been reviewed. Nothing is implemented.
+review; the choices are in [decisions.md](decisions.md). Alex approved the
+slice plan on 2026-12-01 with the changes in D-024 to D-027, and
+implementation is under way; [slices/README.md](slices/README.md) has the
+current state.
 
 ## The problem
 
@@ -78,6 +80,8 @@ SetEntry         id, workoutMovementId, position, loggedAt,
 BodyWeight       id, measuredAt, weightGrams
 ```
 
+Slice 001 creates all five tables as Room schema version 1 (D-027).
+
 A workout with a null `endedAt` is the active one, and there is at most one.
 Every set is written to the database the moment it is logged, so killing the
 app loses nothing; reopening it lands back in the active workout.
@@ -106,7 +110,8 @@ short shows ft or m, following the same setting. Tapping the unit in the
 distance field switches it, and the movement remembers the choice, so a run
 stays in miles and a sled push stays in feet (D-023).
 Integer grams round-trip cleanly to 0.01 lb, and identical entries produce
-identical stored values, which the rep-record comparison relies on.
+identical stored values, which the rep-record comparison relies on. Numbers,
+durations, and dates are formatted as the frames show them (D-025).
 
 ### Movement list
 
@@ -141,13 +146,15 @@ duration.
 Markers stay hidden during a movement's first-ever session, where every set
 would otherwise be a record.
 
-PR markers appear on the set as it is logged, in the stop-workout summary, in
-history, and on the movement's page.
+PR markers appear on the set as it is logged, in the stop-workout summary, and
+in history. The movement's page shows only its single heaviest or longest
+record, with no markers in its session list (D-022, D-026).
 
 ### Active workout, notification, and rest timer
 
 While a workout is active the app runs a foreground service that owns an
-ongoing notification showing elapsed time; tapping it returns to the workout.
+ongoing notification showing elapsed time in its title, rewritten once a second
+while the screen is on (D-024); tapping it returns to the workout.
 The workout stays open until Stop is pressed, and its end time can be edited
 afterward for the days Stop gets forgotten.
 
@@ -230,7 +237,8 @@ system backup are checked by Alex sideloading the APK and are reported as
 unverified until he does.
 
 The repo is `w3irdrobot/damnyou15s` on GitHub under the MIT license. Alex
-creates it, and it stays private until the app is in good shape (D-019). CI builds, lints, and tests
+created it on 2026-12-01, and it stays private until the app is in good shape
+(D-019). CI builds, lints, and tests
 every push. Pushing a `v*` tag builds a release APK signed with a keystore held
 in repository secrets and attaches it, with a SHA-256 checksum, to a GitHub
 Release that Obtainium can track. Alex generates the keystore and sets the

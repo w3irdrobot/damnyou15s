@@ -14,20 +14,25 @@ delete an entry.
 
 ## Scope
 
-The BodyWeight table, the Body tab, the entry sheet, and the chart. Uses the
+The Body tab, the entry sheet, and the chart. The BodyWeight table already
+exists in schema version 1 (D-027). Uses the
 LineChart from slice 008 if that has landed, otherwise creates it here for 008
 to reuse.
 
 ## Dependencies and decisions
 
-Depends on 001. Decision D-011. Stored in integer grams and shown in the weight
+Depends on 001. Decisions D-011, D-026. Stored in integer grams and shown in the weight
 unit setting once slice 003 exists; lb until then. More than one entry per day
-is allowed.
+is allowed. Entries keep a timestamp: a new one takes the current time and an
+edit keeps the original time of day; Delete shows only when editing (D-026).
 
 ## Frames
 
 Approved frames on the [Doop canvas](https://doop.design/c/TxQxAqXa8c); read each with `get_frame` before
-building. The frame is the spec for layout and copy.
+building, or use the snapshot in [../specs/frames/](../specs/frames/README.md).
+The frame is the spec for layout and copy. Build only this slice's scope; parts
+of a frame that belong to later slices are left out (see the
+[index](README.md)).
 
 - `AeMm78h9Yk`: Latest value, line chart, Log weight, entries
 - `sR34NjrsZn`: Empty
@@ -37,7 +42,7 @@ building. The frame is the spec for layout and copy.
 
 Paths and names are proposed; nothing exists until slice 001 creates it.
 
-1. BodyWeight entity, DAO, and migration with exported schema.
+1. BodyWeight DAO over the existing table.
 1. Body tab in the bottom nav with the latest value, chart, and entry list
    newest first.
 1. Entry sheet for add and edit, defaulting to now, with delete.
@@ -47,7 +52,7 @@ Paths and names are proposed; nothing exists until slice 001 creates it.
 - [ ] Adding an entry updates the latest value, chart, and list.
 - [ ] Editing and deleting work and survive an app restart.
 - [ ] One decimal place is accepted and displayed (153.8).
-- [ ] The migration from the previous schema version is covered by a migration
+- [ ] No schema change is needed; if one turns out to be, it has a migration
       test.
 - [ ] Formatter and lint are clean, a fresh reviewer finds the code
       maintainable, and the history is one concern per commit.

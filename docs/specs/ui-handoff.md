@@ -9,6 +9,9 @@ was decided while they were drawn.
 
 ## Canvas
 
+A snapshot of every approved frame, as a 2x PNG and expanded HTML, is in
+[frames/](frames/README.md) (D-027). The canvas stays the source of truth.
+
 "Damn You, 15s": <https://doop.design/c/TxQxAqXa8c> (canvas id `TxQxAqXa8c`).
 Screens are on "Page 1"; component mains are on the "Components" page. Read
 frames with the Doop MCP: `get_canvas` with `approval_status="ready_for_dev"`,
@@ -234,9 +237,13 @@ Alex said the screens all looked good; he did not discuss these one by one.
   and an "Already imported, skipped" count.
 - Short distances: Alex did not answer whether mi/km (D-004) is enough for
   things like sled pushes. The design assumes mi/km only, with blank "done"
-  sets for the rest.
+  sets for the rest. Superseded after approval by D-023, which adds a short
+  ft/m scale per movement.
 
 ## Not drawn
+
+D-024, D-025, and D-026 record what the frames left open or contradicted and
+how each was settled after approval.
 
 - Editing "Default rest" in Settings. Intended as a small sheet with one
   NumberField in time format.

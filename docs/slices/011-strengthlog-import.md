@@ -32,7 +32,10 @@ agent.
 ## Frames
 
 Approved frames on the [Doop canvas](https://doop.design/c/TxQxAqXa8c); read each with `get_frame` before
-building. The frame is the spec for layout and copy.
+building, or use the snapshot in [../specs/frames/](../specs/frames/README.md).
+The frame is the spec for layout and copy. Build only this slice's scope; parts
+of a frame that belong to later slices are left out (see the
+[index](README.md)).
 
 - `ByPQv7hvIK`: Intro and Choose a file
 - `v0qWkeHiT6`: Preview, workouts file: counts, already-imported skipped, lb/kg
@@ -55,7 +58,8 @@ Paths and names are proposed; nothing exists until slice 001 creates it.
 1. A pure mapping step from rows to workouts, movement entries, sets, and body
    weight entries following D-021, including name matching against the bundled
    list (case-insensitive, exact after trimming) and kind inference for
-   unmatched names.
+   unmatched names. A custom distance movement whose rows came from
+   `distanceFT` gets the short scale (D-026).
 1. A preview model with counts, already-imported workouts (matched on start and
    end) and body weight entries (matched on timestamp), and the list of new
    custom movements.

@@ -2,7 +2,7 @@
 id: "012"
 status: planned
 depends_on: ["001"]
-blockers: ["Alex creates the GitHub repo `w3irdrobot/damnyou15s`", "Alex generates the release keystore and sets the signing secrets on the repo"]
+blockers: ["Alex generates the release keystore and sets the signing secrets on the repo"]
 ---
 
 # 012 — Signed releases on GitHub for Obtainium

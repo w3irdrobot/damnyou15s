@@ -21,7 +21,7 @@ rest countdown in the notification is slice 005.
 
 ## Dependencies and decisions
 
-Depends on 001. Decision D-007. Sets are already persisted when logged (001);
+Depends on 001. Decisions D-007, D-024. Sets are already persisted when logged (001);
 this slice makes the workout visibly and durably "running". Android 14+ requires
 a declared foreground service type; choosing the right one and its permission is
 part of this slice, and the choice and reason go in the decision log. On Android
@@ -31,7 +31,10 @@ workout must still work if it is denied.
 ## Frames
 
 Approved frames on the [Doop canvas](https://doop.design/c/TxQxAqXa8c); read each with `get_frame` before
-building. The frame is the spec for layout and copy.
+building, or use the snapshot in [../specs/frames/](../specs/frames/README.md).
+The frame is the spec for layout and copy. Build only this slice's scope; parts
+of a frame that belong to later slices are left out (see the
+[index](README.md)).
 
 - `toAWRHGvVU`: Notification text: running ("Workout 42:18" / "Bench Press, 3
   sets") and nothing added yet
@@ -43,8 +46,10 @@ building. The frame is the spec for layout and copy.
 Paths and names are proposed; nothing exists until slice 001 creates it.
 
 1. A foreground service started with the workout and stopped when it ends,
-   owning the ongoing notification. Elapsed time uses the notification
-   chronometer, not a per-second update loop.
+   owning the ongoing notification. Per D-024 the elapsed time is in the
+   title text as drawn ("Workout 42:18"), rewritten once a second while the
+   screen is on and refreshed when it comes back on; the system chronometer
+   is not used.
 1. Notification content from the frame; tapping it opens the active workout.
 1. Ask for the notification permission the first time a workout starts, with a
    one-line rationale; denial is remembered and not re-asked every time.
@@ -74,7 +79,8 @@ shell's emulator for instrumented tests. Take emulator screenshots of each
 frame's screen and compare them with the frames. Process death is tested on the
 emulator with `adb shell am kill` and `am force-stop`. Behavior on Alex's
 GrapheneOS phone (battery restrictions, notification with the screen off) is his
-to check and is reported as unverified until he does.
+to check and is reported as unverified until he does. The API 26 check
+needs an API 26 system image in the dev shell; add it in this slice.
 
 ## Results
 

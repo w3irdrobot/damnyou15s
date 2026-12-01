@@ -58,6 +58,8 @@ other people installing through Obtainium are not stuck with Alex's units.
 
 **Tradeoff:** Every display and input path goes through conversion.
 
+Refined by: D-023 (distance is stored in millimeters)
+
 ## D-005 — Bundle free-exercise-db, allow custom movements
 
 Accepted: 2026-12-01
@@ -202,6 +204,8 @@ data wipe, when the signing key changed.
 
 **Tradeoff:** The signing key lives in GitHub secrets.
 
+Refined by: D-019 (the repo stays private until the app is ready)
+
 ## D-016 — UI is designed in Doop by a separate agent before it is built
 
 Accepted: 2026-12-01
@@ -331,3 +335,100 @@ fourth kind.
 
 **Tradeoff:** The approved frames show mi only and do not draw the tappable
 unit. A movement cannot mix a mile run and a 40 ft carry in one history.
+
+## D-024 — The notification shows its clocks in the text, as drawn
+
+Accepted: 2026-12-01
+
+**Choice:** The ongoing notification's title and text are exactly what frame
+`toAWRHGvVU` shows: "Workout 42:18" over "Bench Press, 3 sets"; during rest,
+"Rest 1:42" over "Workout 42:18 · Bench Press, 3 sets" with −30 s, +30 s, and
+Skip; "Rest over"; and "Workout 0:07" over "No movements yet". The foreground
+service rewrites the text once a second while the screen is on and refreshes it
+when the screen comes back on. The header line is Android's own.
+
+**Why:** Slice 004 planned to use the notification chronometer, which Android
+only draws in the header, so neither the titles nor two clocks at once could
+match the approved frame. Alex chose the frame.
+
+**Tradeoff:** A per-second update loop in the service instead of the system
+chronometer.
+
+## D-025 — Number, duration, and date formats
+
+Accepted: 2026-12-01
+
+**Choice:** Numbers are formatted the way the frames show them, trailing zeros
+included: a whole weight reads "225 lb" and a fractional one "184.6 lb", while
+a long-scale distance always shows at least one decimal ("1.0 mi", "0.5 mi",
+"1.25 mi"). Short-scale distances (ft or m, D-023) are not drawn and show whole
+numbers ("40 ft"). Durations round to the nearest minute ("1 hr 3 min" for
+1:02:44). A time range names AM or PM once when both ends share it ("5:32 to
+6:35 PM"). A last-done date reads "Today", then the weekday within the past
+week, then "Nov 26", with the year added when it is not the current one.
+
+**Why:** The frames disagree with each other in places (the same 1:02:44
+workout reads "1 hr 2 min" in one frame and "1 hr 3 min" in three), and slice
+003 asked for "1 mi" where the frames show "1.0 mi". Alex: keep the trailing
+zeros, because the frame shows them. The rest were the PM's proposals, which
+Alex did not object to.
+
+**Tradeoff:** None worth noting; these only need to be consistent.
+
+## D-026 — Calls on what the approved frames leave open
+
+Accepted: 2026-12-01
+
+**Choice:**
+
+- Tapping a collapsed movement card in the active workout reopens that movement
+  so another set can be logged to it (slice 001).
+- A movement page's session list carries no PR tags, as drawn in `ZZ6JoBCM8U`.
+  The Heaviest (or longest) record line is the page's only record marker.
+- The StrengthLog import gives a custom distance movement the short scale when
+  its rows came from the `distanceFT` column.
+- Removing a movement offers Undo in a snackbar, like deleting a set, instead
+  of a confirmation.
+- A body weight entry keeps a timestamp: a new entry takes the current time and
+  an edit keeps the original time of day. Delete shows only when editing.
+- The restore confirmation's copy names body weight along with workouts,
+  movements, and settings, since the dialog already counts body weight entries.
+- Custom movement names are stored as typed, not title-cased.
+- Screens the frames do not draw (the notification permission rationale, the
+  duplicate-name message, the end-before-start error, export and bad-file
+  messages, the measurements-file done screen, a distance movement's page with
+  data) are built from the existing components and noted in each slice's
+  results.
+
+**Why:** A frame sweep before slice 001 found these gaps and
+contradictions; leaving them to each builder would get them decided several
+different ways. Proposed by the PM, and Alex did not object.
+
+**Tradeoff:** Undrawn screens were not reviewed visually by Alex.
+
+## D-027 — How the build starts
+
+Accepted: 2026-12-01
+
+**Choice:** Slice 001 creates the whole data model from the design as Room
+schema version 1, including the distance scale, notes, and the BodyWeight
+table, so later slices do not each add a migration. Migrations, each with a
+migration test, start with the first schema change after that. Gradle's
+built-in dependency verification records a SHA-256, and a PGP signature where
+the publisher signs, for every downloaded artifact. The approved frames are
+snapshotted into `docs/specs/frames/` as 2x PNGs and expanded HTML. Each slice
+builds only its own scope; frame elements that belong to later slices are left
+out, and screenshot comparison judges only what is in scope. The "Last time"
+line moves from slice 008 to slice 003.
+
+**Why:** No user data exists before the first release, so early migrations
+only make the parallel tracks collide on schema versions. Verification covers
+every library jar, not just the Gradle distribution. The snapshot gives
+builders without Doop access, and screenshot comparisons, a fixed reference.
+"Last time" appears in about twelve active-workout frames and needs only past
+sets, so it belongs early. Alex agreed to the schema and "Last time" changes on
+2026-12-01. He asked whether dependency verification is built in (it is) and
+whether a local frame export already existed (it did not); the PM added both
+on that basis, and either can be dropped.
+
+**Tradeoff:** Tables exist before the screens that use them.

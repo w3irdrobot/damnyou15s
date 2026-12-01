@@ -22,13 +22,18 @@ confirmed during design).
 ## Dependencies and decisions
 
 Depends on 003 so the edit sheet covers all three set shapes. Decisions D-008,
-D-010. Swipe to delete is left only, with an Undo snackbar and no confirmation;
+D-010, D-026. The note columns exist in schema version 1 (D-027), so this slice
+adds no migration. Removing a movement offers Undo in a snackbar rather than a
+confirmation (D-026). Swipe to delete is left only, with an Undo snackbar and no confirmation;
 tapping a set opens the edit sheet. Deleting a workout does confirm.
 
 ## Frames
 
 Approved frames on the [Doop canvas](https://doop.design/c/TxQxAqXa8c); read each with `get_frame` before
-building. The frame is the spec for layout and copy.
+building, or use the snapshot in [../specs/frames/](../specs/frames/README.md).
+The frame is the spec for layout and copy. Build only this slice's scope; parts
+of a frame that belong to later slices are left out (see the
+[index](README.md)).
 
 - `xEG77Hb2Lh`: Edit sheet for a set: Delete set, Save
 - `9U-_WaC0og`: Swipe left on a set, mid-swipe
@@ -48,7 +53,9 @@ Paths and names are proposed; nothing exists until slice 001 creates it.
 1. Set edit sheet reusing the entry fields for the movement's kind.
 1. Swipe to delete with `SwipeToDismissBox`, end-to-start only; Undo restores
    the set in its original position.
-1. Movement menu with note and remove; removing a movement removes its sets.
+1. Movement menu with note and remove; removing a movement removes its sets,
+   with an Undo snackbar that restores the movement, its sets, and its
+   position.
 1. Note sheet for movement and workout notes, shown where the frames show them.
 1. Workout detail menu: edit start and end with validation (end after start, not
    in the future), edit note, delete with confirmation.
