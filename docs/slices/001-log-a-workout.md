@@ -1,6 +1,6 @@
 ---
 id: "001"
-status: planned
+status: in_progress
 depends_on: []
 blockers: []
 ---

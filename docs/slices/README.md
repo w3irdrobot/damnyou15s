@@ -14,7 +14,7 @@ frame often contains parts that a later slice adds (a PR row, the rest bar, a
 note). Those parts are left out, and the screenshot comparison judges only what
 the slice is responsible for (D-027).
 
-1. [001 — Start a workout, log sets, stop, and see it in history](001-log-a-workout.md) — planned.
+1. [001 — Start a workout, log sets, stop, and see it in history](001-log-a-workout.md) — in progress.
 2. [002 — Pick movements from the bundled list, and add custom ones](002-movement-picker.md) — planned; depends on 001.
 3. [003 — Log distance and timed movements, and choose units](003-distance-time-units.md) — planned; depends on 002.
 4. [004 — The active workout survives an app kill and shows a notification](004-survive-and-notify.md) — planned; depends on 001.
@@ -41,7 +41,11 @@ Updated 2026-12-01.
 - Repo: initialized on `master` by the PM; `origin` is
   `https://github.com/w3irdrobot/damnyou15s.git` (private, empty). Nothing has
   been pushed; every push waits for Alex.
-- In progress: none yet; 001 is next.
+- In progress: 001, on branch `slice/001-log-a-workout` in the Paseo worktree
+  `/home/w3irdrobot/projects/.paseo-worktrees/1bs0ysse/001-log-a-workout`
+  (workspace `wks_b0a5490cc966907b`), from `master` at 38b90c9. A Sonnet
+  slice manager runs the team; its evidence is in that worktree's `.pm/`.
+  Do not archive the workspace before the branch is merged.
 - Waiting on Alex: the signing secrets (012) and approval for the first push
   (needed to verify CI).
 - Slice work happens in worktrees under `.worktrees/` in this checkout, merged
