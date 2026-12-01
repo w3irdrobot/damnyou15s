@@ -1,0 +1,65 @@
+package io.github.w3irdrobot.damnyou15s
+
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.w3irdrobot.damnyou15s.data.SetEntry
+import io.github.w3irdrobot.damnyou15s.format.typedPoundsToGrams
+import io.github.w3irdrobot.damnyou15s.ui.components.SetRow
+import io.github.w3irdrobot.damnyou15s.ui.theme.DamnYouTheme
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.time.Instant
+
+// The open movement card's inner width on the frames' 390 dp screen.
+private val CARD_CONTENT_WIDTH = 342.dp
+
+@RunWith(AndroidJUnit4::class)
+class SetRowTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    @Test
+    fun theLongestWeightKeepsItsUnitOnOneLine() {
+        showSet(weight = "1999.99")
+
+        val unitHeight = compose.onNodeWithText("lb").getBoundsInRoot().height
+        val repsUnitHeight = compose.onNodeWithText("reps").getBoundsInRoot().height
+        assertEquals(repsUnitHeight, unitHeight)
+    }
+
+    @Test
+    fun oneRepIsLabelledRep() {
+        showSet(weight = "225", reps = 1)
+
+        compose.onNodeWithText("rep").assertIsDisplayed()
+        compose.onNodeWithText("reps").assertDoesNotExist()
+    }
+
+    private fun showSet(
+        weight: String,
+        reps: Int = 5,
+    ) {
+        val set =
+            SetEntry(
+                workoutMovementId = 1,
+                position = 1,
+                loggedAt = Instant.EPOCH,
+                weightGrams = typedPoundsToGrams(weight),
+                reps = reps,
+            )
+        compose.setContent {
+            DamnYouTheme {
+                SetRow(set, modifier = Modifier.width(CARD_CONTENT_WIDTH))
+            }
+        }
+    }
+}
