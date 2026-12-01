@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+# Boot or stop the headless API 35 emulator the dev shell provides.
+#
+#   scripts/emulator.sh start   write the AVD, boot it, wait for boot
+#   scripts/emulator.sh stop    shut it down
+#
+# The AVD matches the approved frames: 1170x2532 px at 480 dpi, which is a
+# 390x844 dp screen. It lives under $ANDROID_AVD_HOME, outside the repo.
+set -euo pipefail
+
+if [[ "${DEBUG:-0}" == "1" ]]; then
+	set -x
+fi
+
+readonly AVD_NAME="dy15-api35"
+readonly SYSTEM_IMAGE="system-images/android-35/default/x86_64"
+readonly BOOT_TIMEOUT_SECONDS=300
+
+require_dev_shell() {
+	if [[ -z "${DY15_EMULATOR_SDK:-}" || -z "${ANDROID_AVD_HOME:-}" ]]; then
+		printf 'Run this inside the dev shell: nix develop -c %s\n' "$0" >&2
+		exit 1
+	fi
+}
+
+# Rewritten on every start so a change to the profile reaches existing AVDs.
+write_avd() {
+	local avd_dir="$ANDROID_AVD_HOME/$AVD_NAME.avd"
+	mkdir -p "$avd_dir"
+	cat >"$ANDROID_AVD_HOME/$AVD_NAME.ini" <<-EOF
+		avd.ini.encoding=UTF-8
+		path=$avd_dir
+		target=android-35
+	EOF
+	cat >"$avd_dir/config.ini" <<-EOF
+		AvdId=$AVD_NAME
+		avd.ini.displayname=$AVD_NAME
+		abi.type=x86_64
+		hw.cpu.arch=x86_64
+		hw.cpu.ncore=2
+		hw.ramSize=2048
+		hw.lcd.width=1170
+		hw.lcd.height=2532
+		hw.lcd.density=480
+		hw.keyboard=yes
+		hw.gpu.enabled=yes
+		hw.gpu.mode=software
+		disk.dataPartition.size=4G
+		image.sysdir.1=$SYSTEM_IMAGE/
+		tag.id=default
+		tag.display=Default Android System Image
+	EOF
+}
+
+wait_for_boot() {
+	local waited=0
+	adb wait-for-device
+	until [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == "1" ]]; do
+		if ((waited >= BOOT_TIMEOUT_SECONDS)); then
+			printf 'Emulator did not finish booting in %ss\n' "$BOOT_TIMEOUT_SECONDS" >&2
+			exit 1
+		fi
+		sleep 2
+		waited=$((waited + 2))
+	done
+}
+
+start() {
+	write_avd
+	local log_file="$ANDROID_USER_HOME/emulator.log"
+	ANDROID_SDK_ROOT="$DY15_EMULATOR_SDK" ANDROID_HOME="$DY15_EMULATOR_SDK" \
+		nohup "$DY15_EMULATOR_SDK/emulator/emulator" -avd "$AVD_NAME" \
+		-no-window -no-audio -no-boot-anim -no-snapshot -wipe-data \
+		>"$log_file" 2>&1 &
+	wait_for_boot
+	# Gesture navigation, like the frames, which draw no navigation buttons.
+	adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural
+	# Animations make UI tests and screenshots flaky.
+	adb shell settings put global window_animation_scale 0
+	adb shell settings put global transition_animation_scale 0
+	adb shell settings put global animator_duration_scale 0
+	printf 'Emulator %s is up (log: %s)\n' "$AVD_NAME" "$log_file" >&2
+}
+
+stop() {
+	adb emu kill
+	# The kill returns before the emulator exits; wait so the next job starts clean.
+	adb wait-for-disconnect
+}
+
+main() {
+	require_dev_shell
+	case "${1:-}" in
+	start) start ;;
+	stop) stop ;;
+	*)
+		printf 'Usage: %s start|stop\n' "$0" >&2
+		exit 2
+		;;
+	esac
+}
+
+main "$@"
