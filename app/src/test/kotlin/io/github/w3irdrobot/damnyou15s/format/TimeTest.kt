@@ -1,0 +1,86 @@
+package io.github.w3irdrobot.damnyou15s.format
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.YearMonth
+import java.time.ZoneId
+
+private val CHICAGO = ZoneId.of("America/Chicago")
+private val NOW = Instant.parse("2026-12-01T23:40:00Z")
+
+private fun chicago(localDateTime: String): Instant =
+    LocalDateTime
+        .parse(localDateTime)
+        .atZone(CHICAGO)
+        .toInstant()
+
+class TimeTest {
+    @Test
+    fun elapsedUnderAnHourShowsMinutesAndSeconds() {
+        assertEquals("0:07", formatElapsed(Duration.ofSeconds(7)))
+        assertEquals("42:18", formatElapsed(Duration.ofMinutes(42).plusSeconds(18)))
+    }
+
+    @Test
+    fun elapsedOverAnHourShowsHours() {
+        assertEquals("1:02:44", formatElapsed(Duration.parse("PT1H2M44S")))
+    }
+
+    @Test
+    fun durationRoundsToTheNearestMinute() {
+        assertEquals("1 hr 3 min", formatDuration(Duration.parse("PT1H2M44S")))
+        assertEquals("48 min", formatDuration(Duration.parse("PT48M29S")))
+        assertEquals("49 min", formatDuration(Duration.parse("PT48M30S")))
+    }
+
+    @Test
+    fun durationOfWholeHoursDropsTheMinutes() {
+        assertEquals("1 hr", formatDuration(Duration.parse("PT1H0M10S")))
+    }
+
+    @Test
+    fun timeRangeNamesASharedPeriodOnce() {
+        val range = formatTimeRange(chicago("2026-12-01T17:32"), chicago("2026-12-01T18:35"), CHICAGO)
+
+        assertEquals("5:32 to 6:35 PM", range)
+    }
+
+    @Test
+    fun timeRangeNamesBothPeriodsWhenTheyDiffer() {
+        val range = formatTimeRange(chicago("2026-12-01T11:40"), chicago("2026-12-01T12:35"), CHICAGO)
+
+        assertEquals("11:40 AM to 12:35 PM", range)
+    }
+
+    @Test
+    fun timeRangeEndingOnALaterDayNamesThatDay() {
+        val overnight = formatTimeRange(chicago("2026-12-01T18:00"), chicago("2026-12-02T18:30"), CHICAGO)
+        val pastMidnight = formatTimeRange(chicago("2026-12-01T23:50"), chicago("2026-12-02T00:10"), CHICAGO)
+
+        assertEquals("6:00 PM to Wed, Dec 2, 6:30 PM", overnight)
+        assertEquals("11:50 PM to Wed, Dec 2, 12:10 AM", pastMidnight)
+    }
+
+    @Test
+    fun clockTimeHasItsPeriod() {
+        assertEquals("5:32 PM", formatClockTime(chicago("2026-12-01T17:32"), CHICAGO))
+    }
+
+    @Test
+    fun dayInTheCurrentYearHasNoYear() {
+        assertEquals("Tue, Dec 1", formatDay(chicago("2026-12-01T17:32"), NOW, CHICAGO))
+    }
+
+    @Test
+    fun dayInAnotherYearHasItsYear() {
+        assertEquals("Sun, Nov 30, 2025", formatDay(chicago("2025-11-30T17:32"), NOW, CHICAGO))
+    }
+
+    @Test
+    fun monthHeadingSpellsTheMonth() {
+        assertEquals("December 2026", formatMonth(YearMonth.of(2026, 12)))
+    }
+}
