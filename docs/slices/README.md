@@ -15,9 +15,9 @@ note). Those parts are left out, and the screenshot comparison judges only what
 the slice is responsible for (D-027).
 
 1. [001 — Start a workout, log sets, stop, and see it in history](001-log-a-workout.md) — done.
-2. [002 — Pick movements from the bundled list, and add custom ones](002-movement-picker.md) — planned; depends on 001.
+2. [002 — Pick movements from the bundled list, and add custom ones](002-movement-picker.md) — in progress; depends on 001.
 3. [003 — Log distance and timed movements, and choose units](003-distance-time-units.md) — planned; depends on 002.
-4. [004 — The active workout survives an app kill and shows a notification](004-survive-and-notify.md) — planned; depends on 001.
+4. [004 — The active workout survives an app kill and shows a notification](004-survive-and-notify.md) — in progress; depends on 001.
 5. [005 — Rest timer](005-rest-timer.md) — planned; depends on 003, 004.
 6. [006 — Edit and delete sets, movements, and workouts; add notes](006-edit-delete-notes.md) — planned; depends on 003.
 7. [007 — PR markers](007-records.md) — planned; depends on 003, 006.
@@ -43,7 +43,18 @@ Updated 2026-12-01.
   been pushed; every push waits for Alex.
 - Done: 001, merged at `8552d8a`. Its Paseo worktrees (`001-log-a-workout`,
   `001-final-review`) can be archived; evidence is copied to `.pm/evidence/001/`.
-- In progress: 002 and 004 (see below once started).
+- In progress, from `master` at `f2b34ce`, each with a Sonnet slice manager and
+  evidence in its worktree's `.pm/evidence/<id>/`:
+  - 002 on `slice/002-movement-picker` in
+    `/home/w3irdrobot/projects/.paseo-worktrees/1bs0ysse/002-movement-picker`
+    (workspace `wks_5a3bc570435275f4`). Also carries 001's follow-ups.
+  - 004 on `slice/004-survive-and-notify` in
+    `/home/w3irdrobot/projects/.paseo-worktrees/1bs0ysse/004-survive-and-notify`
+    (workspace `wks_3f8306c291cca454`).
+  Both share the one emulator through
+  `/home/w3irdrobot/.cache/damnyou15s/emulator.lock`. Do not archive either
+  workspace before its branch is merged.
+- Next: 009 and 012 as soon as one of 002 or 004 merges.
 - Waiting on Alex: approval for the first push (needed to verify CI). The
   signing setup for 012 is in place (D-028); the first tag push and release
   still need his OK.
