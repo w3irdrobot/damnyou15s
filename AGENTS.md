@@ -50,7 +50,9 @@ nix develop -c scripts/emulator.sh stop
 The AVD matches the frames: 1170×2532 px at 480 dpi (390×844 dp), API 35,
 software rendering, gesture navigation, animations off. Each start
 rewrites its config and wipes its data. The AndroidX test orchestrator clears
-app data between instrumented tests.
+app data between instrumented tests. The dev shell uses a private adb server
+on port 5038 (`ANDROID_ADB_SERVER_PORT`). The emulator uses console port 5556
+and appears as `emulator-5556`. Stop it from the same dev shell.
 
 The emulator is a heavy job. Check `uptime` and `free -g` before starting it,
 and stop it when done.

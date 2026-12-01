@@ -15,12 +15,18 @@ fi
 readonly AVD_NAME="dy15-api35"
 readonly SYSTEM_IMAGE="system-images/android-35/default/x86_64"
 readonly BOOT_TIMEOUT_SECONDS=300
+readonly CONSOLE_PORT=5556
+readonly EMULATOR_SERIAL="emulator-$CONSOLE_PORT"
 
 require_dev_shell() {
-	if [[ -z "${DY15_EMULATOR_SDK:-}" || -z "${ANDROID_AVD_HOME:-}" ]]; then
+	if [[ -z "${DY15_EMULATOR_SDK:-}" || -z "${ANDROID_AVD_HOME:-}" || "${ANDROID_ADB_SERVER_PORT:-}" != "5038" ]]; then
 		printf 'Run this inside the dev shell: nix develop -c %s\n' "$0" >&2
 		exit 1
 	fi
+}
+
+emulator_adb() {
+	adb -P "$ANDROID_ADB_SERVER_PORT" -s "$EMULATOR_SERIAL" "$@"
 }
 
 # Rewritten on every start so a change to the profile reaches existing AVDs.
@@ -54,8 +60,7 @@ write_avd() {
 
 wait_for_boot() {
 	local waited=0
-	adb wait-for-device
-	until [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == "1" ]]; do
+	until [[ "$(emulator_adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == "1" ]]; do
 		if ((waited >= BOOT_TIMEOUT_SECONDS)); then
 			printf 'Emulator did not finish booting in %ss\n' "$BOOT_TIMEOUT_SECONDS" >&2
 			exit 1
@@ -67,28 +72,30 @@ wait_for_boot() {
 
 start() {
 	write_avd
+	adb -P "$ANDROID_ADB_SERVER_PORT" start-server
 	local log_file="$ANDROID_USER_HOME/emulator.log"
 	ANDROID_SDK_ROOT="$DY15_EMULATOR_SDK" ANDROID_HOME="$DY15_EMULATOR_SDK" \
 		nohup "$DY15_EMULATOR_SDK/emulator/emulator" -avd "$AVD_NAME" \
+		-port "$CONSOLE_PORT" \
 		-no-window -no-audio -no-boot-anim -no-snapshot -wipe-data \
 		>"$log_file" 2>&1 &
 	wait_for_boot
 	# Gesture navigation, like the frames, which draw no navigation buttons.
-	adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural
+	emulator_adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural
 	# Animations make UI tests and screenshots flaky.
-	adb shell settings put global window_animation_scale 0
-	adb shell settings put global transition_animation_scale 0
-	adb shell settings put global animator_duration_scale 0
+	emulator_adb shell settings put global window_animation_scale 0
+	emulator_adb shell settings put global transition_animation_scale 0
+	emulator_adb shell settings put global animator_duration_scale 0
 	printf 'Emulator %s is up (log: %s)\n' "$AVD_NAME" "$log_file" >&2
 }
 
 stop() {
-	adb emu kill
+	emulator_adb emu kill
 	# The kill returns before the emulator exits; wait so the next job starts clean.
-	adb wait-for-disconnect
+	emulator_adb wait-for-disconnect
 	# The adb server outlives the shell that started it and inherits its open
 	# files, so a lock held around this script would stay held until it exits.
-	adb kill-server
+	adb -P "$ANDROID_ADB_SERVER_PORT" kill-server
 }
 
 main() {
