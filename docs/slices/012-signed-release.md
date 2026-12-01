@@ -2,7 +2,7 @@
 id: "012"
 status: planned
 depends_on: ["001"]
-blockers: ["Alex generates the release keystore, stores it in Bitwarden Secrets Manager, and sets BW_ACCESS_TOKEN and the secret-ID variables on the repo"]
+blockers: []
 ---
 
 # 012 — Signed releases on GitHub for Obtainium
@@ -28,9 +28,13 @@ verify against the tag before using it), authenticated by the repository secret
 `BW_ACCESS_TOKEN`. The secret IDs come from the repository variables
 `BWS_KEYSTORE_SECRET_ID` (the PKCS12 keystore, base64-encoded) and
 `BWS_KEYSTORE_PASSWORD_SECRET_ID`. The key alias is `damnyou15s` in the
-workflow, and the key password is the keystore password. Alex also gives the PM
-the certificate's SHA-256 fingerprint, which is public, so the release check can
-confirm the expected certificate. Pushing tags and creating releases are outward-facing; ask
+workflow, and the key password is the keystore password. Alex set
+`BW_ACCESS_TOKEN` and both variables on 2026-12-01. The release certificate's
+SHA-256 fingerprint, which is public, is
+
+`DD:08:2C:F8:21:70:14:2C:D5:B2:11:69:7E:8F:01:EC:0E:D0:EC:11:78:BF:F5:C8:DC:5C:F5:35:1D:59:95:62`
+
+and `apksigner verify --print-certs` on every released APK must report it. Pushing tags and creating releases are outward-facing; ask
 Alex before the first one.
 
 ## Implementation plan
@@ -53,8 +57,8 @@ Paths and names are proposed; nothing exists until slice 001 creates it.
 ## Acceptance criteria
 
 - [ ] A tag push produces a GitHub Release with a signed APK and checksum.
-- [ ] `apksigner verify` passes on the released APK and reports the expected
-      certificate.
+- [ ] `apksigner verify` passes on the released APK and reports the
+      certificate fingerprint above.
 - [ ] The released APK installs on the emulator, and a later tag's APK installs
       over it without uninstalling.
 - [ ] The instrumented tests pass against the minified release build.

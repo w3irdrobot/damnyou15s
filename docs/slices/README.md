@@ -25,7 +25,7 @@ the slice is responsible for (D-027).
 9. [009 — Track body weight](009-body-weight.md) — planned; depends on 001.
 10. [010 — Export, restore, and system backup](010-export-restore-backup.md) — planned; depends on 006, 009.
 11. [011 — Import from StrengthLog](011-strengthlog-import.md) — planned; depends on 002, 003, 009.
-12. [012 — Signed releases on GitHub for Obtainium](012-signed-release.md) — planned; depends on 001; blocked on Alex setting up the signing secrets (D-028).
+12. [012 — Signed releases on GitHub for Obtainium](012-signed-release.md) — planned; depends on 001.
 
 After 001, three tracks can run side by side: 002 → 003 → 006 → 007 → 008,
 004 (then 005 once 003 lands), and 009. Slice 001 creates the whole schema
@@ -46,9 +46,9 @@ Updated 2026-12-01.
   (workspace `wks_b0a5490cc966907b`), from `master` at 38b90c9. A Sonnet
   slice manager runs the team; its evidence is in that worktree's `.pm/`.
   Do not archive the workspace before the branch is merged.
-- Waiting on Alex: the keystore in Bitwarden Secrets Manager plus
-  `BW_ACCESS_TOKEN` and the two secret-ID variables on the repo (012, D-028),
-  and approval for the first push (needed to verify CI).
+- Waiting on Alex: approval for the first push (needed to verify CI). The
+  signing setup for 012 is in place (D-028); the first tag push and release
+  still need his OK.
 - Slice work happens in worktrees under `.worktrees/` in this checkout, merged
   to `master` one slice at a time. PM briefs, evidence, and reports are in the
   git-ignored `.pm/` directory. Do not remove either while a slice is open.
