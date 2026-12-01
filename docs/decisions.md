@@ -401,6 +401,14 @@ Accepted: 2026-12-01
   data) are built from the existing components and noted in each slice's
   results.
 
+Added during slice 001 (PM calls, listed for Alex):
+
+- A movement added with no sets stays in the finished workout as "0 sets", and
+  a workout finished with nothing logged is kept in History.
+- Every tap on a number field selects its whole value, even when the field
+  already has focus, so a tap cannot place the cursor inside a value.
+- Copy that promises a later slice's feature is left out until that slice.
+
 **Why:** A frame sweep before slice 001 found these gaps and
 contradictions; leaving them to each builder would get them decided several
 different ways. Proposed by the PM, and Alex did not object.

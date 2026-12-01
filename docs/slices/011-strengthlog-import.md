@@ -44,7 +44,9 @@ of a frame that belong to later slices are left out (see the
 - `q0AOfLOU6r`: In progress
 - `pJnUfnsmxe`: Done, with Import another file
 - `EXh4fHzZEb`: File can't be read
-- `1MwzoVkWNU`: History empty, with the import button
+- `1MwzoVkWNU`: History empty, with the import button and its sentence "If you
+  have a StrengthLog export, you can bring your old ones in.", which slice 001
+  left out
 - `RQ34pIKr8v`: Settings: import row
 
 ## Implementation plan

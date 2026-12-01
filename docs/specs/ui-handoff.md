@@ -176,9 +176,12 @@ stand-ins for Android system UI. The app does not build them.
   (tertiary) is only for PR markers. On-primary is dark (`#111821`) because
   cream on the orange fails AA.
 - Button heights are 48 dp (md) and 56 dp (lg) instead of 40 dp.
-- NumberField is a Material 3 filled TextField with a 44 sp condensed numeral,
-  the label above, and the unit inside the field. Focus selects all, so typing
-  replaces the value. Empty shows a dash. There are no steppers.
+- NumberField looks like a Material 3 filled TextField, with a 44 sp condensed
+  numeral, the label above, and the unit inside the field. It is built on
+  `BasicTextField` because the stock filled TextField pins the unit to the right
+  edge and cannot center "225 lb" as the frames draw it (found in slice 001;
+  the frame wins). Every tap selects all, so typing replaces the value. Empty
+  shows a dash. There are no steppers.
 - Time entry fills digits from the right (1, 4, 5 gives 1:45). The designer
   assumed this; Alex did not object.
 - RestTimerBar is a custom bar docked at the bottom of the active workout with
