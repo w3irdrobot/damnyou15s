@@ -1,0 +1,95 @@
+---
+id: "011"
+status: planned
+depends_on: ["002", "003", "009"]
+blockers: []
+---
+
+# 011 — Import from StrengthLog
+
+## Outcome
+
+Alex picks his StrengthLog workout export, sees what will be imported, confirms,
+and his history is in the app. The body measurements export brings in his body
+weight the same way.
+
+## Scope
+
+One import screen for either CSV, with detection of which file it is, a preview,
+progress, done, and failure states, plus the History empty state's import button
+and the Settings row.
+
+## Dependencies and decisions
+
+Depends on 002 (movement matching and custom movements), 003 (all set shapes),
+and 009 (body weight). The format is in [specs/strengthlog-
+export.md](../specs/strengthlog-export.md) and the mapping is D-021 and D-020,
+spelled out in the design's import section. Read both before starting. Note the
+header has two `calories` columns, so parse by position. The spec's synthetic
+samples are the test fixtures; Alex's real files have never been seen by an
+agent.
+
+## Frames
+
+Approved frames on the [Doop canvas](https://doop.design/c/TxQxAqXa8c); read each with `get_frame` before
+building. The frame is the spec for layout and copy.
+
+- `ByPQv7hvIK`: Intro and Choose a file
+- `v0qWkeHiT6`: Preview, workouts file: counts, already-imported skipped, lb/kg
+  question, names becoming custom movements with inferred kind
+- `SyOeThxHxi`: Preview, body measurements file
+- `q0AOfLOU6r`: In progress
+- `pJnUfnsmxe`: Done, with Import another file
+- `EXh4fHzZEb`: File can't be read
+- `1MwzoVkWNU`: History empty, with the import button
+- `RQ34pIKr8v`: Settings: import row
+
+## Implementation plan
+
+Paths and names are proposed; nothing exists until slice 001 creates it.
+
+1. Materialize the spec's two synthetic samples as test fixtures with CRLF line
+   endings and no final newline, as the spec describes.
+1. A CSV reader handling quoted fields, and a parser per file producing typed
+   rows; file type is detected from the header.
+1. A pure mapping step from rows to workouts, movement entries, sets, and body
+   weight entries following D-021, including name matching against the bundled
+   list (case-insensitive, exact after trimming) and kind inference for
+   unmatched names.
+1. A preview model with counts, already-imported workouts (matched on start and
+   end) and body weight entries (matched on timestamp), and the list of new
+   custom movements.
+1. The screens from the frames; the import itself runs in one transaction off
+   the main thread.
+
+## Acceptance criteria
+
+- [ ] Importing the synthetic workouts sample produces 3 workouts with the sets,
+      kinds, and notes D-021 specifies, asserted set by set in a test.
+- [ ] Superset rows interleaved in the file come out grouped by exercise in
+      first-appearance order.
+- [ ] Zero distance and zero time import as blank; those sets are kept as done
+      sets.
+- [ ] Importing the same file twice adds nothing the second time, and the
+      preview says so.
+- [ ] Only `bodyweight` rows are taken from the measurements sample, with their
+      units honored.
+- [ ] A file that is neither format, or has the wrong column count, shows the
+      failure screen and writes nothing.
+- [ ] Choosing kg at the preview stores different gram values than choosing lb.
+- [ ] Formatter and lint are clean, a fresh reviewer finds the code
+      maintainable, and the history is one concern per commit.
+
+## Validation plan
+
+Planned, not yet run. `nix develop -c ./gradlew check` for unit and Robolectric
+tests and lint; `nix develop -c ./gradlew connectedCheck` against the dev
+shell's emulator for instrumented tests. Take emulator screenshots of each
+frame's screen and compare them with the frames. The parser has only ever met
+synthetic data. Alex's first real import is the real test; ask him to check the
+preview counts against the spec's (47 workouts, 1,339 sets, 11 body weight
+entries) before confirming.
+
+## Results
+
+Not started.

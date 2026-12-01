@@ -1,0 +1,89 @@
+---
+id: "003"
+status: planned
+depends_on: ["002"]
+blockers: []
+---
+
+# 003 — Log distance and timed movements, and choose units
+
+## Outcome
+
+Alex can log a run or sled push by distance with an optional time, a plank by
+time, and a "down and back" set with nothing filled in. Settings let him switch
+lb/kg and mi/km.
+
+## Scope
+
+Adds the distance and time set shapes, blank "done" sets, the Settings screen
+with the two unit choices, and unit conversion everywhere weights and distances
+are shown or entered. The other Settings rows arrive with their slices (rest
+005, export and restore 010, import 011).
+
+## Dependencies and decisions
+
+Depends on 002. Decisions D-003, D-004, D-020, D-023. Canonical units are integer
+grams, millimeters, and seconds. Each distance movement has a long or short scale
+(mi/km or ft/m); the frames draw only mi, so the tappable unit in the distance
+field is not drawn: keep the field as designed and make its unit label the
+tap target, with a ripple and a content description. Time entry fills digits from the right (typing 1, 4,
+5 gives 1:45); the handoff notes Alex did not object to this but did not
+explicitly choose it.
+
+## Frames
+
+Approved frames on the [Doop canvas](https://doop.design/c/TxQxAqXa8c); read each with `get_frame` before
+building. The frame is the spec for layout and copy.
+
+- `kphmOL4KHn`: Distance movement, blank fields, "Log set N as done", logged
+  Done sets
+- `KQoJUnfpZA`: Distance movement with numbers, time blank
+- `y4V5giP_aN`: Timed movement, single Time field
+- `RQ34pIKr8v`: Settings (unit rows and version only in this slice)
+- `FWX0o6_2la`: Home, now with the settings gear
+
+## Implementation plan
+
+Paths and names are proposed; nothing exists until slice 001 creates it.
+
+1. A units module converting between canonical and display units, with rounding
+   rules covered by tests (225 lb survives a round trip; identical entries store
+   identical grams).
+1. DataStore-backed settings for weight unit and distance unit; every screen
+   from slices 001 and 002 reads them.
+1. Set entry variants chosen by the movement's kind: distance with optional
+   time, and time only. Both fields may be blank, in which case the button reads
+   "Log set N as done" and the row shows Done.
+1. SetRow variants for distance, time, and done, in the active workout, summary,
+   history, and workout detail.
+1. Settings screen reached from the gear on Home, with SegmentedChoice for each
+   unit.
+
+## Acceptance criteria
+
+- [ ] A distance set can be logged with distance only, distance and time, time
+      only, or neither; each displays as in the frames.
+- [ ] Tapping the unit on a distance field switches the movement between long
+      and short; the choice persists, and the movement's existing sets
+      redisplay in the new unit without changing stored values.
+- [ ] 40 ft entered and redisplayed reads 40 ft, and 1 mi reads 1 mi.
+- [ ] A timed set accepts 1:45 typed as 1, 4, 5 and stores 105 seconds.
+- [ ] Switching lb to kg changes every displayed weight and the entry unit
+      without changing stored values; switching back shows the original numbers
+      exactly.
+- [ ] A weight × reps set still requires reps; weight may be blank (D-003).
+- [ ] Unit conversion and time parsing have unit tests including boundary
+      values.
+- [ ] Formatter and lint are clean, a fresh reviewer finds the code
+      maintainable, and the history is one concern per commit.
+
+## Validation plan
+
+Planned, not yet run. `nix develop -c ./gradlew check` for unit and Robolectric
+tests and lint; `nix develop -c ./gradlew connectedCheck` against the dev
+shell's emulator for instrumented tests. Take emulator screenshots of each
+frame's screen and compare them with the frames.
+
+## Results
+
+Not started.
