@@ -1,0 +1,31 @@
+{
+  "Barbell_Walking_Lunge": {
+    "kind": "DISTANCE",
+    "distanceScale": "SHORT"
+  },
+  "Bodyweight_Walking_Lunge": {
+    "kind": "DISTANCE",
+    "distanceScale": "SHORT"
+  },
+  "Isometric_Chest_Squeezes": {
+    "kind": "TIME"
+  },
+  "Isometric_Neck_Exercise_-_Front_And_Back": {
+    "kind": "TIME"
+  },
+  "Isometric_Neck_Exercise_-_Sides": {
+    "kind": "TIME"
+  },
+  "One_Handed_Hang": {
+    "kind": "TIME"
+  },
+  "Plank": {
+    "kind": "TIME"
+  },
+  "Side_Bridge": {
+    "kind": "TIME"
+  },
+  "Stomach_Vacuum": {
+    "kind": "TIME"
+  }
+}

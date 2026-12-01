@@ -49,6 +49,7 @@
           jdk
           pkgs.shellcheck
           pkgs.shfmt
+          pkgs.python3
         ];
 
         shellHook = ''

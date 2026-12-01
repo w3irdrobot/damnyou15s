@@ -86,3 +86,15 @@ dependencies {
     androidTestImplementation(libs.androidx.test.runner)
     androidTestUtil(libs.androidx.test.orchestrator)
 }
+
+val checkMovementSeed =
+    tasks.register<Exec>("checkMovementSeed") {
+        group = "verification"
+        description = "Checks that the bundled movement catalog matches its generator."
+        workingDir(rootDir)
+        commandLine("python3", "scripts/generate-movement-seed.py", "--check")
+    }
+
+tasks.named("check") {
+    dependsOn(checkMovementSeed)
+}
