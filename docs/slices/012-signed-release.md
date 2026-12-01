@@ -2,7 +2,7 @@
 id: "012"
 status: planned
 depends_on: ["001"]
-blockers: ["Alex generates the release keystore and sets the signing secrets on the repo"]
+blockers: ["Alex generates the release keystore, stores it in Bitwarden Secrets Manager, and sets BW_ACCESS_TOKEN and the secret-ID variables on the repo"]
 ---
 
 # 012 — Signed releases on GitHub for Obtainium
@@ -20,14 +20,17 @@ of this slice.
 
 ## Dependencies and decisions
 
-Depends on 001. Decisions D-015, D-019. The keystore never touches the build
-server or an agent: Alex generates it and sets the secrets. The workflow reads
-four repository secrets: `RELEASE_KEYSTORE_BASE64` (the PKCS12 keystore,
-base64-encoded), `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, and
-`RELEASE_KEY_PASSWORD`. In a PKCS12 keystore the key password is the same as
-the keystore password. Alex also gives the PM the certificate's SHA-256
-fingerprint, which is public, so the release check can confirm the expected
-certificate. Pushing tags and creating releases are outward-facing; ask
+Depends on 001. Decisions D-015, D-019, D-028. The keystore never touches the build
+server or an agent: Alex generates it and stores it (D-028). The workflow
+fetches two Bitwarden Secrets Manager secrets with `bitwarden/sm-action`, pinned
+by commit SHA (v3.0.1 was reported at `1238aae8fc64b212641190a9227c8a734ab1a793`;
+verify against the tag before using it), authenticated by the repository secret
+`BW_ACCESS_TOKEN`. The secret IDs come from the repository variables
+`BWS_KEYSTORE_SECRET_ID` (the PKCS12 keystore, base64-encoded) and
+`BWS_KEYSTORE_PASSWORD_SECRET_ID`. The key alias is `damnyou15s` in the
+workflow, and the key password is the keystore password. Alex also gives the PM
+the certificate's SHA-256 fingerprint, which is public, so the release check can
+confirm the expected certificate. Pushing tags and creating releases are outward-facing; ask
 Alex before the first one.
 
 ## Implementation plan

@@ -204,7 +204,8 @@ data wipe, when the signing key changed.
 
 **Tradeoff:** The signing key lives in GitHub secrets.
 
-Refined by: D-019 (the repo stays private until the app is ready)
+Refined by: D-019 (the repo stays private until the app is ready), D-028 (the
+signing key lives in Bitwarden Secrets Manager, not GitHub secrets)
 
 ## D-016 — UI is designed in Doop by a separate agent before it is built
 
@@ -430,6 +431,30 @@ builders without Doop access, and screenshot comparisons, a fixed reference.
 sets, so it belongs early. Alex agreed to the schema and "Last time" changes on
 2026-12-01. He asked whether dependency verification is built in (it is) and
 whether a local frame export already existed (it did not); the PM added both
-on that basis, and either can be dropped.
+on that basis. Alex then confirmed dependency verification.
 
 **Tradeoff:** Tables exist before the screens that use them.
+
+## D-028 — CI secrets come from Bitwarden Secrets Manager
+
+Accepted: 2026-12-01
+
+Refines: D-015
+
+**Choice:** The release keystore and its password live in Bitwarden Secrets
+Manager, in a project of their own. A machine account with read-only access to
+that project has an access token, and that token is the only signing-related
+value stored in GitHub, as the Actions secret `BW_ACCESS_TOKEN`. The release
+workflow fetches the two secrets with `bitwarden/sm-action`, pinned by commit
+SHA. The secrets' IDs are GitHub Actions variables, not secrets. The key alias
+is `damnyou15s`, written in the workflow, and the key password is the keystore
+password, as PKCS12 requires.
+
+**Why:** Alex's preference: he manages secrets in Bitwarden. The keystore stays
+out of GitHub's storage, and Bitwarden gives one place to audit and rotate.
+
+**Tradeoff:** GitHub still holds a token that can read the keystore, and the
+runner still sees the decrypted key while signing, so the trust in GitHub is
+narrower but not gone. Bitwarden's docs state no maximum length for a secret
+value, so Alex confirms the base64 keystore round-trips intact before the
+first release.
