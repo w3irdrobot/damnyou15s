@@ -63,7 +63,8 @@ Updated 2026-12-01.
   git-ignored `.pm/` directory. Do not remove either while a slice is open.
 - Implementer and reviewer pool: Claude Opus, Codex Sol, and Maple's
   inkling-2-small, GLM, and DeepSeek. Kimi was removed on 2026-12-01 because it
-  is no longer available.
+  is no longer available. Gemini Neon joins once Alex re-authenticates the Antigravity
+  provider on this node (it reported "Authentication required" on 2026-12-01).
 - Checks only Alex's phone can do are collected below as slices land.
 
 ## For Alex to check on the phone
