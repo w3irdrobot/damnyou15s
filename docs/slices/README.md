@@ -62,7 +62,8 @@ Updated 2026-12-01.
   to `master` one slice at a time. PM briefs, evidence, and reports are in the
   git-ignored `.pm/` directory. Do not remove either while a slice is open.
 - Implementer and reviewer pool: Claude Opus, Codex Sol, and Maple's
-  inkling-2-small, kimi-k3-1-pro, GLM, and DeepSeek.
+  inkling-2-small, GLM, and DeepSeek. Kimi was removed on 2026-12-01 because it
+  is no longer available.
 - Checks only Alex's phone can do are collected below as slices land.
 
 ## For Alex to check on the phone
