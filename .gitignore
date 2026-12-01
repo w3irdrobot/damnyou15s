@@ -1,3 +1,9 @@
 # Task worktrees and program-manager scratch (briefs, evidence, reports)
 /.worktrees/
 /.pm/
+
+# Gradle and Android build output
+.gradle/
+.kotlin/
+build/
+local.properties
