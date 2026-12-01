@@ -34,7 +34,10 @@ SHA-256 fingerprint, which is public, is
 
 `DD:08:2C:F8:21:70:14:2C:D5:B2:11:69:7E:8F:01:EC:0E:D0:EC:11:78:BF:F5:C8:DC:5C:F5:35:1D:59:95:62`
 
-and `apksigner verify --print-certs` on every released APK must report it. Pushing tags and creating releases are outward-facing; ask
+and `apksigner verify --print-certs` on every released APK must report it. Whether the
+base64 keystore survives storage in Bitwarden intact was not checked (Alex had
+no `bws` CLI); the first tag build is that check, since a truncated keystore
+fails to load or signs with the wrong certificate. Pushing tags and creating releases are outward-facing; ask
 Alex before the first one.
 
 ## Implementation plan
