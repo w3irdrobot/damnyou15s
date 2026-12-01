@@ -43,9 +43,14 @@ Updated 2026-12-01.
   been pushed; every push waits for Alex.
 - In progress: 001, on branch `slice/001-log-a-workout` in the Paseo worktree
   `/home/w3irdrobot/projects/.paseo-worktrees/1bs0ysse/001-log-a-workout`
-  (workspace `wks_b0a5490cc966907b`), from `master` at 38b90c9. A Sonnet
-  slice manager runs the team; its evidence is in that worktree's `.pm/`.
-  Do not archive the workspace before the branch is merged.
+  (workspace `wks_b0a5490cc966907b`), from `master` at 38b90c9. The team
+  finished at `06d7da1` after three review rounds and a fix pass; its evidence
+  is in that worktree's `.pm/evidence/001/`. A final review is running in
+  `/home/w3irdrobot/projects/.paseo-worktrees/1bs0ysse/001-final-review`
+  (branch `review/001-final`, workspace `wks_d22dda48e257f5fc`; throwaway).
+  Do not archive either workspace before 001 is merged.
+- Next: 002 and 004 in parallel once 001 merges (briefs drafted in `.pm/briefs/`),
+  then 009 and 012.
 - Waiting on Alex: approval for the first push (needed to verify CI). The
   signing setup for 012 is in place (D-028); the first tag push and release
   still need his OK.
@@ -58,4 +63,14 @@ Updated 2026-12-01.
 
 ## For Alex to check on the phone
 
-None yet.
+Unverified until Alex tries them on his GrapheneOS phone.
+
+From 001:
+
+- [ ] Install the debug APK and log a real workout: does entry feel fast?
+- [ ] The number keypad: does it offer `.` or `,`, and does Next move from
+      Weight to Reps?
+- [ ] Back and the gesture navigation from a focused number field.
+- [ ] Barlow renders, and nothing sits under the gesture bar at the bottom.
+- [ ] Every tap on a number field selects the whole value (D-026). Fine, or
+      annoying?
