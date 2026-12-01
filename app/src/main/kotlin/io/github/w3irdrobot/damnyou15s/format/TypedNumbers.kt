@@ -9,8 +9,11 @@ import java.math.BigDecimal
  * spaces, other scripts' digits, trailing point, or second point, so typed
  * text can never be read as a different amount.
  */
-private val WEIGHT_TEXT = Regex("([0-9]{1,4}(\\.[0-9]{1,2})?|\\.[0-9]{1,2})")
-private val REPS_TEXT = Regex("[0-9]{1,3}")
+internal const val MAX_WEIGHT_DIGITS = 4
+internal const val MAX_REPS_DIGITS = 3
+
+private val WEIGHT_TEXT = Regex("([0-9]{1,$MAX_WEIGHT_DIGITS}(\\.[0-9]{1,2})?|\\.[0-9]{1,2})")
+private val REPS_TEXT = Regex("[0-9]{1,$MAX_REPS_DIGITS}")
 
 private val MAX_POUNDS = BigDecimal(2000)
 private val REPS_RANGE = 1..999

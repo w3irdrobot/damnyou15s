@@ -11,6 +11,12 @@ private const val VALID_WEIGHT = "225"
 
 class SetInputTest {
     @Test
+    fun zeroPaddingReportsTheDigitLimitForEachField() {
+        assertEquals("Up to 4 digits", SetInput(weight = "00005").weightError)
+        assertEquals("Up to 3 digits", SetInput(reps = "0005").repsError)
+    }
+
+    @Test
     fun weightAndRepsCanBeLogged() {
         assertTrue(SetInput(weight = VALID_WEIGHT, reps = VALID_REPS).isLoggable)
     }

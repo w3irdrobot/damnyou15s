@@ -2,6 +2,8 @@ package io.github.w3irdrobot.damnyou15s.ui.workout
 
 import androidx.compose.foundation.text.input.InputTransformation
 import io.github.w3irdrobot.damnyou15s.data.SetEntry
+import io.github.w3irdrobot.damnyou15s.format.MAX_REPS_DIGITS
+import io.github.w3irdrobot.damnyou15s.format.MAX_WEIGHT_DIGITS
 import io.github.w3irdrobot.damnyou15s.format.gramsToPoundsText
 import io.github.w3irdrobot.damnyou15s.format.typedPoundsToGrams
 import io.github.w3irdrobot.damnyou15s.format.typedReps
@@ -93,6 +95,7 @@ private fun weightProblem(text: String): String {
         pounds == null -> "Not a weight"
         pounds.signum() == 0 -> "More than 0"
         pounds > MAX_POUNDS -> "Up to 2000 lb"
+        text.substringBefore(DECIMAL_POINT).length > MAX_WEIGHT_DIGITS -> "Up to $MAX_WEIGHT_DIGITS digits"
         else -> "Not a weight"
     }
 }
@@ -105,6 +108,7 @@ private fun repsProblem(text: String): String {
     return when {
         count.signum() == 0 -> "At least 1"
         count > MAX_REPS -> "Up to 999"
+        text.length > MAX_REPS_DIGITS -> "Up to $MAX_REPS_DIGITS digits"
         else -> "1 to 999"
     }
 }
