@@ -416,7 +416,8 @@ table, so later slices do not each add a migration. Migrations, each with a
 migration test, start with the first schema change after that. Gradle's
 built-in dependency verification records a SHA-256, and a PGP signature where
 the publisher signs, for every downloaded artifact. The approved frames are
-snapshotted into `docs/specs/frames/` as 2x PNGs and expanded HTML. Each slice
+snapshotted into `docs/specs/frames/` as the canvas's own 2x PNG renders; exact
+values still come from the live canvas. Each slice
 builds only its own scope; frame elements that belong to later slices are left
 out, and screenshot comparison judges only what is in scope. The "Last time"
 line moves from slice 008 to slice 003.

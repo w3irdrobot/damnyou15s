@@ -9,7 +9,7 @@ was decided while they were drawn.
 
 ## Canvas
 
-A snapshot of every approved frame, as a 2x PNG and expanded HTML, is in
+A snapshot of every approved frame, as the canvas's 2x PNG render, is in
 [frames/](frames/README.md) (D-027). The canvas stays the source of truth.
 
 "Damn You, 15s": <https://doop.design/c/TxQxAqXa8c> (canvas id `TxQxAqXa8c`).
