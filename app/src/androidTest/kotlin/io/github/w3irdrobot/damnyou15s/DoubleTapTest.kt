@@ -2,6 +2,7 @@ package io.github.w3irdrobot.damnyou15s
 
 import android.os.SystemClock
 import android.view.InputDevice
+import android.view.KeyEvent
 import android.view.MotionEvent
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
@@ -88,6 +89,39 @@ class DoubleTapTest {
     }
 
     @Test
+    fun twoSystemBackPressesFromDetailStayOnHistory() {
+        compose.startWorkoutWithOneSet()
+        compose.onNodeWithText("Stop").performClick()
+        compose.onNodeWithText("Finish").performClick()
+        compose.waitForText("Done")
+        compose.onNodeWithText("Done").performClick()
+        compose.waitForText("History")
+        compose.onNodeWithText("History").performClick()
+        compose.waitForText("1 set")
+        compose.onNodeWithText("1 set").performClick()
+        compose.waitForText("1 movement · 1 set")
+
+        pressBackTwice()
+
+        compose.waitUntil(
+            WAIT_MILLIS,
+        ) { compose.onAllNodes(hasText("1 movement · 1 set")).fetchSemanticsNodes().isEmpty() }
+        compose.onNodeWithText("1 set").assertIsDisplayed()
+    }
+
+    @Test
+    fun twoSystemBackPressesFromPickerStayInTheWorkout() {
+        compose.startWorkout()
+        compose.onNodeWithText("Add movement").performClick()
+        compose.waitForText("ALL MOVEMENTS")
+
+        pressBackTwice()
+
+        compose.waitForText("Nothing logged yet")
+        compose.onNodeWithText("Nothing logged yet").assertIsDisplayed()
+    }
+
+    @Test
     fun doubleTapOnCreateAndAddStoresOneCustomMovement() {
         compose.startWorkout()
         compose.onNodeWithText("Add movement").performClick()
@@ -141,6 +175,18 @@ class DoubleTapTest {
         compose.logSet(2)
 
         assertEquals(2, runBlocking { repository.activeSets() }.size)
+    }
+}
+
+/** Queue both presses before waiting for the emulator to draw the transition. */
+private fun pressBackTwice() {
+    val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+    repeat(2) {
+        val time = SystemClock.uptimeMillis()
+        for (action in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) {
+            val event = KeyEvent(time, time, action, KeyEvent.KEYCODE_BACK, 0)
+            check(automation.injectInputEvent(event, false))
+        }
     }
 }
 

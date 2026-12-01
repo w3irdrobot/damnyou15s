@@ -1,5 +1,6 @@
 package io.github.w3irdrobot.damnyou15s.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
@@ -86,6 +87,12 @@ fun AppNavHost(container: AppContainer) {
                 onSelectHistory = { navController.switchTab(HistoryRoute) },
             )
         }
+    }
+
+    // A second system Back can arrive between destinations. The NavHost's
+    // automatic Back would pop again before the incoming screen is resumed.
+    BackHandler(enabled = destination != null && !isOnHome) {
+        navController.currentBackStackEntry?.ifResumed { navController.popBackStack() }
     }
 }
 
