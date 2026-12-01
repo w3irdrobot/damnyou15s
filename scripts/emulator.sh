@@ -2,7 +2,7 @@
 # Boot or stop the headless API 35 emulator the dev shell provides.
 #
 #   scripts/emulator.sh start   write the AVD, boot it, wait for boot
-#   scripts/emulator.sh stop    shut it down
+#   scripts/emulator.sh stop    shut it down and stop the adb server
 #
 # The AVD matches the approved frames: 1170x2532 px at 480 dpi, which is a
 # 390x844 dp screen. It lives under $ANDROID_AVD_HOME, outside the repo.
@@ -86,6 +86,9 @@ stop() {
 	adb emu kill
 	# The kill returns before the emulator exits; wait so the next job starts clean.
 	adb wait-for-disconnect
+	# The adb server outlives the shell that started it and inherits its open
+	# files, so a lock held around this script would stay held until it exits.
+	adb kill-server
 }
 
 main() {
