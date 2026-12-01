@@ -1,16 +1,41 @@
 package io.github.w3irdrobot.damnyou15s.ui
 
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import io.github.w3irdrobot.damnyou15s.AppContainer
+import io.github.w3irdrobot.damnyou15s.R
+import io.github.w3irdrobot.damnyou15s.ui.history.HistoryScreen
+import io.github.w3irdrobot.damnyou15s.ui.history.HistoryViewModel
+import io.github.w3irdrobot.damnyou15s.ui.history.WorkoutDetailScreen
+import io.github.w3irdrobot.damnyou15s.ui.history.WorkoutDetailViewModel
 import io.github.w3irdrobot.damnyou15s.ui.home.HomeScreen
 import io.github.w3irdrobot.damnyou15s.ui.home.HomeViewModel
 import io.github.w3irdrobot.damnyou15s.ui.summary.StopSummaryScreen
 import io.github.w3irdrobot.damnyou15s.ui.summary.StopSummaryViewModel
+import io.github.w3irdrobot.damnyou15s.ui.theme.Palette
 import io.github.w3irdrobot.damnyou15s.ui.workout.ActiveWorkoutScreen
 import io.github.w3irdrobot.damnyou15s.ui.workout.ActiveWorkoutViewModel
 import io.github.w3irdrobot.damnyou15s.ui.workout.MovementPickerScreen
@@ -19,6 +44,9 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 object HomeRoute
+
+@Serializable
+object HistoryRoute
 
 @Serializable
 object ActiveWorkoutRoute
@@ -33,17 +61,53 @@ data class StopSummaryRoute(
     val workoutId: Long,
 )
 
+@Serializable
+data class WorkoutDetailRoute(
+    val workoutId: Long,
+)
+
 /** The movement the picker added or reopened, handed back to the active workout. */
 private const val PICKED_MOVEMENT_KEY = "pickedWorkoutMovementId"
 
 @Composable
 fun AppNavHost(container: AppContainer) {
     val navController = rememberNavController()
-    NavHost(navController = navController, startDestination = HomeRoute) {
+    val currentEntry by navController.currentBackStackEntryAsState()
+    val destination = currentEntry?.destination
+    val isOnHome = destination?.hasRoute<HomeRoute>() == true
+    val isOnHistory = destination?.hasRoute<HistoryRoute>() == true
+
+    Column(Modifier.fillMaxSize()) {
+        AppDestinations(navController, container, Modifier.weight(1f))
+        if (isOnHome || isOnHistory) {
+            BottomNav(
+                isOnHome = isOnHome,
+                onSelectHome = { navController.switchTab(HomeRoute) },
+                onSelectHistory = { navController.switchTab(HistoryRoute) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun AppDestinations(
+    navController: NavHostController,
+    container: AppContainer,
+    modifier: Modifier,
+) {
+    NavHost(navController = navController, startDestination = HomeRoute, modifier = modifier) {
         composable<HomeRoute> { entry ->
             HomeScreen(
                 viewModel = viewModel { HomeViewModel(container.workoutRepository, container.clock) },
                 onOpenWorkout = { entry.ifResumed { navController.navigate(ActiveWorkoutRoute) } },
+            )
+        }
+        composable<HistoryRoute> { entry ->
+            HistoryScreen(
+                viewModel = viewModel { HistoryViewModel(container.workoutRepository, container.clock) },
+                onOpenWorkout = { workoutId ->
+                    entry.ifResumed { navController.navigate(WorkoutDetailRoute(workoutId)) }
+                },
             )
         }
         composable<ActiveWorkoutRoute> { entry ->
@@ -95,6 +159,20 @@ fun AppNavHost(container: AppContainer) {
                 onDone = { entry.ifResumed { navController.popBackStack() } },
             )
         }
+        composable<WorkoutDetailRoute> { entry ->
+            val route = entry.toRoute<WorkoutDetailRoute>()
+            WorkoutDetailScreen(
+                viewModel =
+                    viewModel {
+                        WorkoutDetailViewModel(
+                            route.workoutId,
+                            container.workoutRepository,
+                            container.clock,
+                        )
+                    },
+                onBack = { entry.ifResumed { navController.popBackStack() } },
+            )
+        }
     }
 }
 
@@ -108,4 +186,48 @@ private inline fun NavBackStackEntry.ifResumed(navigate: () -> Unit) {
     if (lifecycle.currentState == Lifecycle.State.RESUMED) {
         navigate()
     }
+}
+
+private fun NavHostController.switchTab(route: Any) {
+    navigate(route) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
+
+/** Workout and History; later slices add Movements and Body. */
+@Composable
+private fun BottomNav(
+    isOnHome: Boolean,
+    onSelectHome: () -> Unit,
+    onSelectHistory: () -> Unit,
+) {
+    NavigationBar(containerColor = Palette.surface) {
+        BottomNavItem(label = "Workout", icon = R.drawable.ic_workout, selected = isOnHome, onClick = onSelectHome)
+        BottomNavItem(label = "History", icon = R.drawable.ic_history, selected = !isOnHome, onClick = onSelectHistory)
+    }
+}
+
+@Composable
+private fun RowScope.BottomNavItem(
+    label: String,
+    @DrawableRes icon: Int,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    NavigationBarItem(
+        selected = selected,
+        onClick = onClick,
+        icon = { Icon(painterResource(icon), contentDescription = null) },
+        label = { Text(label, style = MaterialTheme.typography.labelSmall) },
+        colors =
+            NavigationBarItemDefaults.colors(
+                selectedIconColor = Palette.ink,
+                selectedTextColor = Palette.ink,
+                indicatorColor = Palette.surfaceHighest,
+                unselectedIconColor = Palette.inkMuted,
+                unselectedTextColor = Palette.inkMuted,
+            ),
+    )
 }

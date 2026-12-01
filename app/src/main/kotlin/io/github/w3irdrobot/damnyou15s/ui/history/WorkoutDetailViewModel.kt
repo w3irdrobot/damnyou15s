@@ -1,0 +1,66 @@
+package io.github.w3irdrobot.damnyou15s.ui.history
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import io.github.w3irdrobot.damnyou15s.data.SetEntry
+import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
+import io.github.w3irdrobot.damnyou15s.data.WorkoutWithMovements
+import io.github.w3irdrobot.damnyou15s.format.formatDay
+import io.github.w3irdrobot.damnyou15s.format.formatDuration
+import io.github.w3irdrobot.damnyou15s.format.formatTimeRange
+import io.github.w3irdrobot.damnyou15s.format.movementCount
+import io.github.w3irdrobot.damnyou15s.format.setCount
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import java.time.Clock
+import java.time.Duration
+
+data class DetailMovement(
+    val workoutMovementId: Long,
+    val name: String,
+    val sets: List<SetEntry>,
+)
+
+data class WorkoutDetailUiState(
+    /** "Tue, Dec 1" */
+    val title: String,
+    /** "5:32 to 6:35 PM · 1 hr 3 min" */
+    val times: String,
+    /** "4 movements · 13 sets" */
+    val counts: String,
+    val movements: List<DetailMovement>,
+)
+
+private const val STOP_TIMEOUT_MILLIS = 5_000L
+
+class WorkoutDetailViewModel(
+    workoutId: Long,
+    repository: WorkoutRepository,
+    private val clock: Clock,
+) : ViewModel() {
+    /** Null while loading. */
+    val uiState: StateFlow<WorkoutDetailUiState?> =
+        repository
+            .workout(workoutId)
+            .map { workout -> workout?.let(::toDetail) }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), null)
+
+    private fun toDetail(workout: WorkoutWithMovements): WorkoutDetailUiState? {
+        val startedAt = workout.workout.startedAt
+        val endedAt = workout.workout.endedAt ?: return null
+        val range = formatTimeRange(startedAt, endedAt, clock.zone)
+        val duration = formatDuration(Duration.between(startedAt, endedAt))
+        val movements =
+            workout.movements.map { entry ->
+                DetailMovement(entry.workoutMovement.id, entry.movement.name, entry.sets)
+            }
+        return WorkoutDetailUiState(
+            title = formatDay(startedAt, clock.instant(), clock.zone),
+            times = "$range · $duration",
+            counts = "${movementCount(movements.size)} · ${setCount(workout.setCount)}",
+            movements = movements,
+        )
+    }
+}
