@@ -1,0 +1,288 @@
+package io.github.w3irdrobot.damnyou15s.ui.workout
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.w3irdrobot.damnyou15s.R
+import io.github.w3irdrobot.damnyou15s.ui.components.AppButton
+import io.github.w3irdrobot.damnyou15s.ui.components.BackButton
+import io.github.w3irdrobot.damnyou15s.ui.components.ButtonSize
+import io.github.w3irdrobot.damnyou15s.ui.components.ButtonTone
+import io.github.w3irdrobot.damnyou15s.ui.components.MovementCard
+import io.github.w3irdrobot.damnyou15s.ui.components.MovementSummary
+import io.github.w3irdrobot.damnyou15s.ui.components.NumberField
+import io.github.w3irdrobot.damnyou15s.ui.components.SetRow
+import io.github.w3irdrobot.damnyou15s.ui.theme.Palette
+import io.github.w3irdrobot.damnyou15s.ui.theme.Spacing
+import kotlinx.coroutines.flow.StateFlow
+
+private val TOP_BAR_HEIGHT = 64.dp
+private val CLOCK_GAP = 10.dp
+
+// The empty state sits above center, as drawn.
+private val EMPTY_STATE_BOTTOM_PADDING = 160.dp
+
+@Composable
+fun ActiveWorkoutScreen(
+    viewModel: ActiveWorkoutViewModel,
+    pickedMovement: StateFlow<Long?>,
+    onPickedMovementHandled: () -> Unit,
+    onBack: () -> Unit,
+    onAddMovement: (workoutId: Long) -> Unit,
+    onFinished: (workoutId: Long) -> Unit,
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val picked by pickedMovement.collectAsStateWithLifecycle()
+    var isStopDialogOpen by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(picked) {
+        val pickedId = picked ?: return@LaunchedEffect
+        viewModel.openMovement(pickedId)
+        onPickedMovementHandled()
+    }
+
+    when (val state = uiState) {
+        ActiveWorkoutUiState.Loading -> {
+            // Nothing to draw until the database answers.
+        }
+
+        ActiveWorkoutUiState.NoActiveWorkout -> {
+            LaunchedEffect(Unit) { onBack() }
+        }
+
+        is ActiveWorkoutUiState.Active -> {
+            BackHandler(onBack = onBack)
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .statusBarsPadding()
+                    .navigationBarsPadding()
+                    .imePadding(),
+            ) {
+                WorkoutTopBar(
+                    elapsed = state.elapsed,
+                    since = state.since,
+                    onBack = onBack,
+                    onStop = { isStopDialogOpen = true },
+                )
+                if (state.movements.isEmpty()) {
+                    EmptyWorkout(onAddMovement = { onAddMovement(state.workoutId) })
+                } else {
+                    WorkoutLog(
+                        state = state,
+                        viewModel = viewModel,
+                        onAddMovement = { onAddMovement(state.workoutId) },
+                    )
+                }
+            }
+            if (isStopDialogOpen) {
+                StopDialog(
+                    summary = state.stopSummary,
+                    onKeepGoing = { isStopDialogOpen = false },
+                    onFinish = {
+                        isStopDialogOpen = false
+                        viewModel.finish(onFinished)
+                    },
+                )
+            }
+        }
+    }
+}
+
+/** The canvas's WorkoutTopBar: back, the running clock, and Stop. */
+@Composable
+private fun WorkoutTopBar(
+    elapsed: String,
+    since: String,
+    onBack: () -> Unit,
+    onStop: () -> Unit,
+) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(TOP_BAR_HEIGHT)
+                .padding(start = Spacing.s1, end = Spacing.s4),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.s1),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        BackButton(onBack)
+        Row(
+            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(CLOCK_GAP),
+        ) {
+            Text(elapsed, modifier = Modifier.alignByBaseline(), style = MaterialTheme.typography.headlineLarge)
+            Text(
+                text = since,
+                modifier = Modifier.alignByBaseline(),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Palette.inkMuted,
+            )
+        }
+        AppButton(text = "Stop", onClick = onStop, tone = ButtonTone.Outlined, size = ButtonSize.Small)
+    }
+}
+
+@Composable
+private fun EmptyWorkout(onAddMovement: () -> Unit) {
+    Column(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(start = Spacing.s6, end = Spacing.s6, bottom = EMPTY_STATE_BOTTOM_PADDING),
+        verticalArrangement = Arrangement.spacedBy(Spacing.s2, Alignment.CenterVertically),
+    ) {
+        Text("Nothing logged yet", style = MaterialTheme.typography.titleLarge)
+        Text(
+            text = "Pick a movement to start logging sets.",
+            style = MaterialTheme.typography.bodyLarge,
+            color = Palette.inkMuted,
+        )
+        // The frame puts 24 dp under the text on top of the 8 dp gap.
+        Spacer(Modifier.height(Spacing.s6 - Spacing.s2))
+        AppButton(
+            text = "Add movement",
+            onClick = onAddMovement,
+            modifier = Modifier.fillMaxWidth(),
+            size = ButtonSize.Large,
+            icon = R.drawable.ic_add,
+        )
+    }
+}
+
+@Composable
+private fun WorkoutLog(
+    state: ActiveWorkoutUiState.Active,
+    viewModel: ActiveWorkoutViewModel,
+    onAddMovement: () -> Unit,
+) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = Spacing.s4, top = Spacing.s2, end = Spacing.s4, bottom = Spacing.s3),
+        verticalArrangement = Arrangement.spacedBy(Spacing.s3),
+    ) {
+        items(state.movements, key = { it.workoutMovementId }) { movement ->
+            if (movement.workoutMovementId == state.openMovementId) {
+                OpenMovement(
+                    movement = movement,
+                    weightField = viewModel.weightField,
+                    repsField = viewModel.repsField,
+                    input = state.input,
+                    onLogSet = viewModel::logSet,
+                )
+            } else {
+                MovementSummary(
+                    name = movement.name,
+                    summary = movement.summary,
+                    count = movement.count,
+                    onClick = { viewModel.openMovement(movement.workoutMovementId) },
+                )
+            }
+        }
+        item {
+            AppButton(
+                text = "Add movement",
+                onClick = onAddMovement,
+                modifier = Modifier.fillMaxWidth(),
+                tone = ButtonTone.Text,
+                icon = R.drawable.ic_add,
+            )
+        }
+    }
+}
+
+@Composable
+private fun OpenMovement(
+    movement: MovementUi,
+    weightField: TextFieldState,
+    repsField: TextFieldState,
+    input: SetInput,
+    onLogSet: () -> Unit,
+) {
+    val focusManager = LocalFocusManager.current
+    val logButton = remember { BringIntoViewRequester() }
+    val keypadHeight = WindowInsets.ime.getBottom(LocalDensity.current)
+    val hasErrorLine = input.weightError != null || input.repsError != null
+
+    // Keeps the Log button in view as the keypad opens (frame CLVgI3-NLv), as
+    // an error line pushes it down, and as each logged set adds a row above it.
+    // A long card scrolls to the button rather than to its top.
+    LaunchedEffect(keypadHeight, hasErrorLine, movement.sets.size) {
+        logButton.bringIntoView()
+    }
+
+    MovementCard(
+        name = movement.name,
+        contentPadding = PaddingValues(start = Spacing.s2, top = Spacing.s2, end = Spacing.s2, bottom = Spacing.s4),
+    ) {
+        movement.sets.forEach { set -> SetRow(set) }
+        Row(
+            modifier = Modifier.padding(start = Spacing.s2, top = Spacing.s4, end = Spacing.s2, bottom = Spacing.s3),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.s2),
+        ) {
+            NumberField(
+                label = "Weight",
+                state = weightField,
+                modifier = Modifier.weight(1f),
+                unit = "lb",
+                keyboardType = KeyboardType.Decimal,
+                error = input.weightError,
+                inputTransformation = CommaAsDecimalPoint,
+            )
+            NumberField(
+                label = "Reps",
+                state = repsField,
+                modifier = Modifier.weight(1f),
+                error = input.repsError,
+            )
+        }
+        AppButton(
+            text = "Log set ${movement.sets.size + 1}",
+            onClick = {
+                // Logging closes the keypad; the fields keep the values for the next set.
+                focusManager.clearFocus()
+                onLogSet()
+            },
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = Spacing.s2)
+                    .bringIntoViewRequester(logButton),
+            size = ButtonSize.Large,
+            enabled = input.isLoggable,
+        )
+    }
+}

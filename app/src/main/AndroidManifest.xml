@@ -5,6 +5,7 @@
     <!-- Backup stays off until slice 010 opts in to system backup and device
          transfer with its own rules. -->
     <application
+        android:name=".DamnYouApplication"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
