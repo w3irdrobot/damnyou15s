@@ -29,6 +29,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -249,12 +250,15 @@ private fun OpenMovement(
     val focusManager = LocalFocusManager.current
     val logButton = remember { BringIntoViewRequester() }
     val keypadHeight = WindowInsets.ime.getBottom(LocalDensity.current)
+    var focusedField by remember { mutableStateOf<TextFieldState?>(null) }
     val hasErrorLine = input.weightError != null || input.repsError != null
 
     // Keeps the Log button in view as the keypad opens (frame CLVgI3-NLv), as
     // an error line pushes it down, and as each logged set adds a row above it.
     // A long card scrolls to the button rather than to its top.
-    LaunchedEffect(keypadHeight, hasErrorLine, movement.sets.size) {
+    LaunchedEffect(keypadHeight, focusedField, hasErrorLine, movement.sets.size) {
+        // Let the newly focused text field start its own relocation first.
+        withFrameNanos { }
         logButton.bringIntoView()
     }
 
@@ -274,6 +278,7 @@ private fun OpenMovement(
                 unit = "lb",
                 keyboardType = KeyboardType.Decimal,
                 error = input.weightError,
+                onFocus = { focusedField = weightField },
                 inputTransformation = CommaAsDecimalPoint,
             )
             NumberField(
@@ -281,6 +286,7 @@ private fun OpenMovement(
                 state = repsField,
                 modifier = Modifier.weight(1f),
                 error = input.repsError,
+                onFocus = { focusedField = repsField },
             )
         }
         AppButton(

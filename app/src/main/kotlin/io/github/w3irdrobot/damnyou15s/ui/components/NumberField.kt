@@ -81,6 +81,7 @@ fun NumberField(
     keyboardType: KeyboardType = KeyboardType.Number,
     error: String? = null,
     inputTransformation: InputTransformation? = null,
+    onFocus: () -> Unit = {},
 ) {
     var isFocused by remember { mutableStateOf(false) }
     val focusRequester = remember { FocusRequester() }
@@ -148,7 +149,12 @@ fun NumberField(
                                 if (isError) {
                                     error("Not a valid ${label.lowercase()}")
                                 }
-                            }.onFocusChanged { focusState -> isFocused = focusState.isFocused },
+                            }.onFocusChanged { focusState ->
+                                if (focusState.isFocused && !isFocused) {
+                                    onFocus()
+                                }
+                                isFocused = focusState.isFocused
+                            },
                     inputTransformation = inputTransformation,
                     textStyle = MaterialTheme.typography.displayMedium.copy(color = Palette.ink),
                     keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = ImeAction.Next),

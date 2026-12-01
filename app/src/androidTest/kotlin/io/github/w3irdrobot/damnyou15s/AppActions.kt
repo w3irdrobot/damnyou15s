@@ -1,6 +1,7 @@
 package io.github.w3irdrobot.damnyou15s
 
 import android.view.KeyEvent
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
@@ -79,7 +80,10 @@ internal fun AppRule.isFullyVisible(text: String): Boolean {
     val root = activity.window.decorView
     val insets = ViewCompat.getRootWindowInsets(root) ?: return false
     val covered = insets.getInsets(WindowInsetsCompat.Type.ime() or WindowInsetsCompat.Type.systemBars())
+    val unclipped = onNodeWithText(text).getUnclippedBoundsInRoot()
     val bounds = node.boundsInWindow
+    val fullHeight = with(density) { (unclipped.bottom - unclipped.top).toPx() }
+    if (bounds.height + 1f < fullHeight) return false
     return bounds.top >= covered.top && bounds.bottom <= root.height - covered.bottom
 }
 

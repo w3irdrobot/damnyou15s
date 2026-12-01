@@ -1,21 +1,28 @@
 package io.github.w3irdrobot.damnyou15s
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
@@ -25,6 +32,7 @@ import io.github.w3irdrobot.damnyou15s.format.typedPoundsToGrams
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -283,6 +291,47 @@ class LogWorkoutTest {
         compose.typeKeys("Weight", "22.125")
         compose.waitForText("Up to 2 decimals")
         compose.waitUntil(WAIT_MILLIS) { compose.isFullyVisible(logButton) }
+    }
+
+    @Test
+    fun movingFocusToRepsWithTheKeypadOpenBringsLogBackIntoView() {
+        compose.startWorkout()
+        compose.addMovement(BENCH_PRESS)
+        compose.typeSet(weight = "225", reps = "5")
+        val sets = 16
+        for (number in 1..sets) {
+            compose.logSet(number)
+        }
+        val log = "Log set ${sets + 1}"
+        val weight = compose.onNodeWithContentDescription("Weight")
+        val reps = compose.onNodeWithContentDescription("Reps")
+        weight.performTouchInput { click() }
+        compose.waitUntil(WAIT_MILLIS) { compose.isKeypadShowing() && compose.isFullyVisible(log) }
+
+        // Scroll toward earlier sets by more than the Log button's height.
+        val setList = compose.onNode(hasScrollToIndexAction())
+        val scrollDistance = 350f
+        val scroll = setList.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange]
+        val target = scroll.value() - scrollDistance
+        setList.performSemanticsAction(SemanticsActions.ScrollBy) { scrollBy ->
+            scrollBy(0f, -scrollDistance)
+        }
+        compose.waitUntil(WAIT_MILLIS) { scroll.value() <= target + 1f && !compose.isFullyVisible(log) }
+        compose.waitUntil(WAIT_MILLIS) { reps.fetchSemanticsNode().boundsInRoot.height > 0f }
+        val initialInset = keypadBottomInset()
+        assertTrue("The keypad must stay open during the scroll", initialInset > 0)
+
+        reps.performTouchInput { click(Offset(centerX, centerY.coerceAtMost(NEAR_PX))) }
+
+        reps.assertIsFocused()
+        assertEquals(initialInset, keypadBottomInset())
+        compose.waitUntil(WAIT_MILLIS) { compose.isFullyVisible(log) }
+        assertEquals(initialInset, keypadBottomInset())
+    }
+
+    private fun keypadBottomInset(): Int {
+        val insets = ViewCompat.getRootWindowInsets(compose.activity.window.decorView)
+        return insets?.getInsets(WindowInsetsCompat.Type.ime())?.bottom ?: 0
     }
 
     @Test
