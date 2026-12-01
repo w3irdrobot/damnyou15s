@@ -1,6 +1,6 @@
 ---
 id: "001"
-status: in_progress
+status: done
 depends_on: []
 blockers: []
 ---
@@ -125,4 +125,56 @@ push is authorized; say so in Results if that is still the case.
 
 ## Results
 
-Not started.
+Done 2026-12-01, merged to `master` as 13 signed commits, `2ff88c2` ("Add the
+Nix dev shell with the Android SDK and emulator") through `8552d8a` ("Stop the
+adb server when the emulator stops"). Implementer Claude Opus 5.5 (two agents), reviewer Codex
+gpt-6.2-sol, three review rounds plus two authorized fix passes; independent
+final review by Claude Fable 5.2. Evidence, including every review and
+screenshot, is in the PM's git-ignored `.pm/evidence/001/`.
+
+Acceptance criteria, all met:
+
+- Fresh install to History: walked on the API 35 emulator by both reviewers
+  with the real keypad (e.g. Bench 225×5, 47.5×5; Pullups 8 reps), rows read
+  back from the pulled database; instrumented test
+  `threeLoggedSetsShowUpInHistoryWithTheirDateDurationAndSets`.
+- Prefill and select-on-focus: instrumented tests
+  `loggingASetKeepsItsValuesForTheNextOne` and
+  `tappingAFieldSelectsItsValueSoTypingReplacesIt`; confirmed by hand.
+- One active workout, "Back to workout": `homeOffersBackToWorkoutWhileOneIsRunning`,
+  `startingWhileAWorkoutIsActiveReturnsTheActiveOne`; 16 concurrent starts made
+  one row.
+- Collapsed card reopens: `aSetLoggedAfterReopeningAMovementIsAddedToThatMovement`.
+- Schema v1 with all five tables: `app/schemas/.../1.json`, `ExportedSchemaTest`.
+- Sets written when logged: `loggedSetIsReadBackAfterTheDatabaseIsReopened`
+  (file-backed Room); rows survived `am force-stop`.
+- Screens match frames within the scope rule: emulator screenshots at
+  1170×2532 compared with the frame PNGs by three reviewers. Platform
+  differences (status bar, gesture inset, AOSP keypad) and later-slice parts
+  are the only gaps.
+- Clean build with `nix develop` and dependency verification: clean clone with
+  the shared Gradle cache, `check assembleDebug` passed; an empty-cache build
+  last passed in round 2 before Maven Central rate-limited the box (build files
+  unchanged since). Verification covers 908 artifacts by SHA-256, 817 also by
+  PGP signature; editing one checksum fails the build.
+- Format, lint, maintainability, history: `check` runs ktlint, Android lint, and
+  50 JVM tests; 25 instrumented tests pass; both final reviewers judged it
+  maintainable; one concern per commit.
+
+Sizes: debug APK 15,142,904 bytes; compileSdk 37.2, targetSdk 37, minSdk 26.
+
+Changed along the way, recorded in D-026: an invalid number field explains
+itself in text; every tap selects a field's value; empty movements and
+workouts are kept; two copy sentences move to 006 and 011; NumberField is
+custom (handoff updated).
+
+Follow-ups carried to slice 002: switching fields with the keypad open can
+leave Log covered; two fast system Back presses from workout detail (and the
+picker's system Back) skip a screen; zero-padded numbers like `00005` get the
+wrong error text; our adb server should use its own port so `emulator.sh stop`
+cannot disturb other projects. Notes only: the time zone is read at process
+start; the DAO would accept a set on a finished workout (unreachable); a typed
+`5.` keeps Log disabled.
+
+Not checked: CI (nothing pushed yet), API 36/37 images, accessibility
+services, and the phone-only items in the [index](README.md).

@@ -14,7 +14,7 @@ frame often contains parts that a later slice adds (a PR row, the rest bar, a
 note). Those parts are left out, and the screenshot comparison judges only what
 the slice is responsible for (D-027).
 
-1. [001 — Start a workout, log sets, stop, and see it in history](001-log-a-workout.md) — in progress.
+1. [001 — Start a workout, log sets, stop, and see it in history](001-log-a-workout.md) — done.
 2. [002 — Pick movements from the bundled list, and add custom ones](002-movement-picker.md) — planned; depends on 001.
 3. [003 — Log distance and timed movements, and choose units](003-distance-time-units.md) — planned; depends on 002.
 4. [004 — The active workout survives an app kill and shows a notification](004-survive-and-notify.md) — planned; depends on 001.
@@ -41,16 +41,9 @@ Updated 2026-12-01.
 - Repo: initialized on `master` by the PM; `origin` is
   `https://github.com/w3irdrobot/damnyou15s.git` (private, empty). Nothing has
   been pushed; every push waits for Alex.
-- In progress: 001, on branch `slice/001-log-a-workout` in the Paseo worktree
-  `/home/w3irdrobot/projects/.paseo-worktrees/1bs0ysse/001-log-a-workout`
-  (workspace `wks_b0a5490cc966907b`), from `master` at 38b90c9. The team
-  finished at `06d7da1` after three review rounds and a fix pass; its evidence
-  is in that worktree's `.pm/evidence/001/`. A final review is running in
-  `/home/w3irdrobot/projects/.paseo-worktrees/1bs0ysse/001-final-review`
-  (branch `review/001-final`, workspace `wks_d22dda48e257f5fc`; throwaway).
-  Do not archive either workspace before 001 is merged.
-- Next: 002 and 004 in parallel once 001 merges (briefs drafted in `.pm/briefs/`),
-  then 009 and 012.
+- Done: 001, merged at `8552d8a`. Its Paseo worktrees (`001-log-a-workout`,
+  `001-final-review`) can be archived; evidence is copied to `.pm/evidence/001/`.
+- In progress: 002 and 004 (see below once started).
 - Waiting on Alex: approval for the first push (needed to verify CI). The
   signing setup for 012 is in place (D-028); the first tag push and release
   still need his OK.
@@ -74,3 +67,6 @@ From 001:
 - [ ] Barlow renders, and nothing sits under the gesture bar at the bottom.
 - [ ] Every tap on a number field selects the whole value (D-026). Fine, or
       annoying?
+- [ ] A second tap on Log within a second is ignored, so a double tap stores
+      one set. Does it ever swallow a set you meant to log?
+- [ ] An invalid number shows a short line under the field. Readable enough?
