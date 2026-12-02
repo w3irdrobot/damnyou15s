@@ -22,7 +22,12 @@ duration in Settings.
 ## Dependencies and decisions
 
 Depends on 004 for the service and notification, and on 003 for the Settings
-screen. Decisions D-009, D-024. The mechanism that fires at zero with the screen off
+screen. Carried from slice 004's final review, fix here since this slice
+reworks the service: a delayed Stop of one workout can consume the next
+workout's foreground-service start (tie teardown to the start it ends, and test
+that a new workout's start survives an old workout's late stop), and
+`NotificationGateTest` ignores its latch results, so a timed-out handshake can
+still pass (make missed deadlines fail). Decisions D-009, D-024. The mechanism that fires at zero with the screen off
 (the service's own timer or an exact alarm) is decided here; record the choice.
 The notification action buttons were the designer's proposal and were approved
 only as part of the whole set; build them as drawn. The Settings sheet for
