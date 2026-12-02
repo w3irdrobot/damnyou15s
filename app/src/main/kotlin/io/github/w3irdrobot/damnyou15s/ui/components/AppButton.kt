@@ -28,6 +28,9 @@ enum class ButtonTone {
     Tonal,
     Outlined,
     Text,
+
+    /** Outlined in the danger color, for a destructive action like Delete. */
+    Danger,
 }
 
 /** Heights are 40, 48, and 56 dp, taller than stock Material 3 (ui-handoff). */
@@ -58,10 +61,20 @@ fun AppButton(
         when (tone) {
             ButtonTone.Filled -> Palette.accent
             ButtonTone.Tonal -> Palette.surfaceHigh
-            ButtonTone.Outlined, ButtonTone.Text -> Color.Transparent
+            ButtonTone.Outlined, ButtonTone.Text, ButtonTone.Danger -> Color.Transparent
         }
-    val contentColor = if (tone == ButtonTone.Filled) Palette.onAccent else Palette.ink
-    val border = if (tone == ButtonTone.Outlined) BorderStroke(1.dp, Palette.outlineStrong) else null
+    val contentColor =
+        when (tone) {
+            ButtonTone.Filled -> Palette.onAccent
+            ButtonTone.Danger -> Palette.danger
+            else -> Palette.ink
+        }
+    val border =
+        when (tone) {
+            ButtonTone.Outlined -> BorderStroke(1.dp, Palette.outlineStrong)
+            ButtonTone.Danger -> BorderStroke(1.dp, Palette.danger)
+            else -> null
+        }
     val horizontalPadding = if (tone == ButtonTone.Text) TEXT_TONE_PADDING else size.horizontalPadding
     val isSmall = size == ButtonSize.Small
     val textStyle = if (isSmall) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge
