@@ -127,6 +127,7 @@ private fun AppDestinations(
         composable<HomeRoute> { entry ->
             HomeScreen(
                 viewModel = viewModel { HomeViewModel(container.workoutRepository, container.clock) },
+                notificationPermission = container.notificationPermission,
                 onOpenWorkout = { entry.ifResumed { navController.navigate(ActiveWorkoutRoute) } },
             )
         }

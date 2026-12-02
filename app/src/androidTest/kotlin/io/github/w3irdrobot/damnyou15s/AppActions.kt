@@ -48,6 +48,9 @@ internal fun grantNotificationPermission() {
 }
 
 internal fun AppRule.startWorkout() {
+    // The first Start workout asks for the notification permission on API 33+;
+    // grant it so the tests land on the workout screen like an accepted prompt would.
+    grantNotificationPermission()
     // Home draws nothing until its first database read returns.
     waitForText("Start workout")
     onNodeWithText("Start workout").performClick()
