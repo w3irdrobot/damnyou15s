@@ -413,6 +413,20 @@ Added during slice 001 (PM calls, listed for Alex):
   and the frames do not draw an error state. Alex agreed to fix it without
   changing the palette.
 
+Added during slice 002 (PM calls):
+
+- Custom movement names keep the user's letter case but are trimmed of leading
+  and trailing spaces.
+- The picker offers "Create" only when nothing matches, as drawn in
+  `ZrezHVGpEt`.
+- Kinds come from the dataset's category, with holds overridden to time; the
+  two "Isometric Neck Exercise" entries are holds. Cardio machines and rope
+  jumping stay distance, which can be logged with time alone.
+- A movement added to the workout before any set is logged ranks in recents by
+  when it was added.
+- The create sheet's line "You can change this until the first set is logged."
+  waits for slice 008, which adds changing a kind.
+
 **Why:** A frame sweep before slice 001 found these gaps and
 contradictions; leaving them to each builder would get them decided several
 different ways. Proposed by the PM, and Alex did not object.

@@ -42,6 +42,8 @@ of a frame that belong to later slices are left out (see the
 - `Y4A8Aq7Z4u`: Detail, distance with only done sets: nothing-to-chart note and
   sessions
 - `GtrMMGZ3Uu`: Detail, never logged: empty text and kind selector
+- `_wFZaMT19P`: Create custom movement sheet. Slice 002 left out its hint "You
+  can change this until the first set is logged."; add it back here.
 
 ## Implementation plan
 
