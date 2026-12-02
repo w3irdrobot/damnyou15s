@@ -45,7 +45,10 @@ of a frame that belong to later slices are left out (see the
 - `OunOCGvR9A`: Edit start and end time sheet (stock date and time pickers)
 - `i_tsWs7avN`: Delete workout confirmation
 - `xIJj8ZLQrO`: Stop summary, Add note
-- `44mVv0Hn71`: Stop confirmation. Slice 001 left out its sentence "You can
+- `44mVv0Hn71`: Stop confirmation. On API 26, a double tap on Stop lets the
+  second tap land on the dialog's scrim and dismiss it, leaving the workout
+  open (found in slice 004's review); fix it here with the other stop flows.
+  Slice 001 left out its sentence "You can
   still edit it afterward from History." because editing did not exist yet;
   add it back here.
 

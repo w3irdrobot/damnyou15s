@@ -87,3 +87,14 @@ From 001:
 - [ ] A second tap on Log within a second is ignored, so a double tap stores
       one set. Does it ever swallow a set you meant to log?
 - [ ] An invalid number shows a short line under the field. Readable enough?
+
+From 004:
+
+- [ ] Start a workout: the notification permission prompt and its one-line
+      rationale; then the ongoing notification ("Workout 0:07" / "No movements
+      yet", then "Workout 42:18" / "Bench Press, 3 sets").
+- [ ] The notification with the screen off and back on, and after leaving the
+      app in the background for a long time (battery restrictions).
+- [ ] Reboot with a workout open: the notification comes back.
+- [ ] The notification shows on the lock screen with the movement and set
+      count. Fine, or should it be hidden there?

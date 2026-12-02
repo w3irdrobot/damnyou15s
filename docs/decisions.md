@@ -484,3 +484,21 @@ runner still sees the decrypted key while signing, so the trust in GitHub is
 narrower but not gone. Bitwarden's docs state no maximum length for a secret
 value, so Alex confirms the base64 keystore round-trips intact before the
 first release.
+
+## D-029 — The workout service is a `specialUse` foreground service
+
+Accepted: 2026-12-02
+
+**Choice:** The foreground service that owns the workout notification declares
+the `specialUse` type with `FOREGROUND_SERVICE_SPECIAL_USE` and a subtype
+property describing ongoing tracking of an active workout.
+
+**Why:** Slice 004 compared the types Android 14 and later require. `health`
+needs a body-sensor or high-sampling-rate permission the app does not use;
+`dataSync` is time-capped on Android 15 and cannot start after
+`BOOT_COMPLETED`; `shortService` lasts about three minutes. `specialUse` has no
+runtime prerequisites, and a real reboot on the API 35 emulator restarted the
+service with the workout open.
+
+**Tradeoff:** Publishing on Google Play would need a special-use declaration in
+the Play Console. The app ships as an APK, so that does not apply today.
