@@ -36,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -49,6 +50,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
@@ -64,6 +66,7 @@ private val BOX_HEIGHT = 72.dp
 private val BOX_TOP_PADDING = 12.dp
 private val UNDERLINE_WIDTH = 2.dp
 private val LABEL_GAP = 6.dp
+private val UNIT_TAP_PADDING = LABEL_GAP
 private const val EMPTY_VALUE = "—"
 
 /**
@@ -83,6 +86,7 @@ fun NumberField(
     error: String? = null,
     inputTransformation: InputTransformation? = null,
     outputTransformation: OutputTransformation? = null,
+    unitAction: UnitAction? = null,
     onFocus: () -> Unit = {},
 ) {
     var isFocused by remember { mutableStateOf(false) }
@@ -93,6 +97,9 @@ fun NumberField(
     SelectAllOnFocus(state, isFocused)
     SelectAllOnTap(state, textInteractions)
     val isError = error != null
+    // A unit button's own padding is the gap before it, so the value and unit
+    // sit as drawn instead of moving apart by the size of the touch area.
+    val valueToUnitGap = if (unitAction == null) LABEL_GAP else 0.dp
 
     val underlineColor =
         when {
@@ -132,7 +139,7 @@ fun NumberField(
                         keyboard?.show()
                         state.edit { selectAll() }
                     }.padding(top = BOX_TOP_PADDING),
-            horizontalArrangement = Arrangement.spacedBy(LABEL_GAP, Alignment.CenterHorizontally),
+            horizontalArrangement = Arrangement.spacedBy(valueToUnitGap, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             CompositionLocalProvider(LocalTextSelectionColors provides SelectionColors) {
@@ -180,7 +187,7 @@ fun NumberField(
             if (unit != null) {
                 Text(
                     text = unit,
-                    modifier = Modifier.alignByBaseline(),
+                    modifier = Modifier.alignByBaseline().unitAction(unitAction),
                     style = MaterialTheme.typography.bodyLarge,
                     color = Palette.inkMuted,
                     maxLines = 1,
@@ -196,6 +203,30 @@ fun NumberField(
             )
         }
     }
+}
+
+/**
+ * Makes a field's unit a button, as the distance field's unit switches its
+ * movement between long and short distances (D-023). The frames do not draw
+ * it, so it keeps the unit's look and adds only a ripple.
+ */
+class UnitAction(
+    /** What the unit means, for screen readers: "Distance in miles". */
+    val description: String,
+    /** What a tap does: "Switch to feet". */
+    val clickLabel: String,
+    val onClick: () -> Unit,
+)
+
+private fun Modifier.unitAction(action: UnitAction?): Modifier {
+    if (action == null) {
+        return this
+    }
+    return this
+        .clip(RoundedCornerShape(Radius.sm))
+        .clickable(onClickLabel = action.clickLabel, role = Role.Button, onClick = action.onClick)
+        .semantics { contentDescription = action.description }
+        .padding(UNIT_TAP_PADDING)
 }
 
 /**

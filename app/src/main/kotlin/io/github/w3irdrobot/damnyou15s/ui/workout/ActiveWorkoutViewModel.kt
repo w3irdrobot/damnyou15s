@@ -11,6 +11,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.w3irdrobot.damnyou15s.data.DistanceScale
 import io.github.w3irdrobot.damnyou15s.data.MovementKind
 import io.github.w3irdrobot.damnyou15s.data.SetEntry
 import io.github.w3irdrobot.damnyou15s.data.UnitSettings
@@ -45,6 +46,7 @@ import java.time.Instant
 
 data class MovementUi(
     val workoutMovementId: Long,
+    val movementId: Long,
     val name: String,
     val kind: MovementKind,
     val sets: List<SetEntry>,
@@ -75,6 +77,15 @@ sealed interface ActiveWorkoutUiState {
             get() = movements.firstOrNull { it.workoutMovementId == openMovementId }
 
         fun shows(setId: Long): Boolean = movements.any { movement -> movement.sets.any { it.id == setId } }
+
+        /** Whether every entry of the movement shows the distance [scale], as after a switch is written. */
+        fun showsScale(
+            movementId: Long,
+            scale: DistanceScale,
+        ): Boolean =
+            movements
+                .filter { it.movementId == movementId }
+                .all { it.units.distance.scale == scale }
     }
 }
 
@@ -96,6 +107,9 @@ class ActiveWorkoutViewModel(
 
     /** The last Log tap's write; further taps are ignored while it runs. */
     private var logging: Job? = null
+
+    /** The last distance scale switch; further taps, and Log, wait until it shows. */
+    private var scaleSwitch: Job? = null
 
     val fields = SetFields(onWeightEdited = ::forgetFilledWeight, onDistanceEdited = ::forgetFilledDistance)
 
@@ -161,7 +175,8 @@ class ActiveWorkoutViewModel(
      * a second after, so a double tap does not log a set twice.
      */
     fun logSet() {
-        if (logging?.isActive == true) {
+        val isBusy = logging?.isActive == true || scaleSwitch?.isActive == true
+        if (isBusy) {
             return
         }
         val state = uiState.value as? ActiveWorkoutUiState.Active ?: return
@@ -172,6 +187,37 @@ class ActiveWorkoutViewModel(
                 val setId = repository.logSet(input.draft.workoutMovementId, values)
                 uiState.first { it !is ActiveWorkoutUiState.Active || it.shows(setId) }
                 delay(LOG_COOLDOWN_MILLIS)
+            }
+    }
+
+    /**
+     * Switches the open distance movement between its long and short unit
+     * (D-023). The distance in the field keeps its length: the field is
+     * rewritten from the millimeters it holds, and keeps those millimeters
+     * until it is edited, so switching back and forth or logging after a
+     * switch never compounds rounding. A distance that is not valid is cleared
+     * rather than read in the other unit. Taps are ignored until the movement
+     * shows the new scale, so a double tap cannot switch twice.
+     */
+    fun switchDistanceScale() {
+        if (scaleSwitch?.isActive == true) {
+            return
+        }
+        val state = uiState.value as? ActiveWorkoutUiState.Active ?: return
+        val movement = state.openMovement ?: return
+        val input = state.input ?: return
+        if (input.kind != MovementKind.DISTANCE) {
+            return
+        }
+        val isLong = input.units.distance.scale == DistanceScale.LONG
+        val newScale = if (isLong) DistanceScale.SHORT else DistanceScale.LONG
+        val switchedUnits = input.units.forScale(newScale)
+        Snapshot.withMutableSnapshot { rewriteFields(input.draft, switchedUnits) }
+        val movementId = movement.movementId
+        scaleSwitch =
+            viewModelScope.launch {
+                repository.setDistanceScale(movementId, newScale)
+                uiState.first { it !is ActiveWorkoutUiState.Active || it.showsScale(movementId, newScale) }
             }
     }
 
@@ -282,6 +328,7 @@ class ActiveWorkoutViewModel(
                 val movementUnits = units.forScale(entry.movement.distanceScale)
                 MovementUi(
                     workoutMovementId = entry.workoutMovement.id,
+                    movementId = entry.movement.id,
                     name = entry.movement.name,
                     kind = kind,
                     sets = entry.sets,

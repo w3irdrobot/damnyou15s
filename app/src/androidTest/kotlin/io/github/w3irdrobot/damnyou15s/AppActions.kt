@@ -3,6 +3,8 @@ package io.github.w3irdrobot.damnyou15s
 import android.Manifest
 import android.os.Build
 import android.view.KeyEvent
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -166,6 +168,14 @@ internal fun AppRule.replaceText(
         node.performTextInput(text)
     }
 }
+
+/** The text a field holds, as its editable text reads. */
+internal fun AppRule.fieldText(field: String): String? =
+    onNodeWithContentDescription(field)
+        .fetchSemanticsNode()
+        .config
+        .getOrNull(SemanticsProperties.EditableText)
+        ?.text
 
 internal suspend fun WorkoutRepository.activeWorkoutMovements(): Map<String, Int> {
     val active = activeWorkout.first() ?: return emptyMap()

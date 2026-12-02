@@ -182,6 +182,47 @@ class WorkoutDaoTest {
         }
 
     @Test
+    fun switchingTheDistanceScaleIsRememberedAndKeepsTheStoredDistances() =
+        runTest {
+            val workoutId = repository.startWorkout()
+            val rowingId = pickMovement(workoutId, ROWING)
+            repository.logSet(rowingId, SetValues.Distance(distanceMm = MM_PER_MILE, durationSeconds = null))
+
+            repository.setDistanceScale(seededId(ROWING), DistanceScale.SHORT)
+
+            val workout = repository.workout(workoutId).first()!!
+            assertEquals(
+                DistanceScale.SHORT,
+                workout.movements
+                    .single()
+                    .movement.distanceScale,
+            )
+            assertEquals(
+                MM_PER_MILE,
+                workout.movements
+                    .single()
+                    .sets
+                    .single()
+                    .distanceMm,
+            )
+        }
+
+    @Test
+    fun onlyADistanceMovementTakesADistanceScale() =
+        runTest {
+            val benchId = seededId(BENCH_PRESS)
+
+            repository.setDistanceScale(benchId, DistanceScale.SHORT)
+
+            val bench =
+                repository.movements
+                    .first()
+                    .single { it.movement.id == benchId }
+                    .movement
+            assertNull(bench.distanceScale)
+        }
+
+    @Test
     fun setsAndMovementsAreNumberedInTheOrderTheyAreAdded() =
         runTest {
             val workoutId = repository.startWorkout()

@@ -42,6 +42,12 @@ interface MovementDao {
     @Insert
     suspend fun insert(movement: Movement): Long
 
+    @Query("UPDATE Movement SET distanceScale = :scale WHERE id = :movementId AND kind = 'DISTANCE'")
+    suspend fun setDistanceScale(
+        movementId: Long,
+        scale: DistanceScale,
+    )
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertBuiltins(movements: List<Movement>)
 }

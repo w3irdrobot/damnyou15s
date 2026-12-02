@@ -49,6 +49,7 @@ import io.github.w3irdrobot.damnyou15s.ui.components.MovementCard
 import io.github.w3irdrobot.damnyou15s.ui.components.MovementSummary
 import io.github.w3irdrobot.damnyou15s.ui.components.NumberField
 import io.github.w3irdrobot.damnyou15s.ui.components.SetRow
+import io.github.w3irdrobot.damnyou15s.ui.components.UnitAction
 import io.github.w3irdrobot.damnyou15s.ui.theme.Palette
 import io.github.w3irdrobot.damnyou15s.ui.theme.Spacing
 import kotlinx.coroutines.flow.StateFlow
@@ -207,6 +208,7 @@ private fun WorkoutLog(
                     fields = viewModel.fields,
                     input = input,
                     onLogSet = viewModel::logSet,
+                    onSwitchDistanceScale = viewModel::switchDistanceScale,
                 )
             } else {
                 MovementSummary(
@@ -235,6 +237,7 @@ private fun OpenMovement(
     fields: SetFields,
     input: SetInput,
     onLogSet: () -> Unit,
+    onSwitchDistanceScale: () -> Unit,
 ) {
     val focusManager = LocalFocusManager.current
     val logButton = remember { BringIntoViewRequester() }
@@ -266,7 +269,7 @@ private fun OpenMovement(
             val onFocus = { field: TextFieldState -> focusedField = field }
             when (movement.kind) {
                 MovementKind.WEIGHT_REPS -> WeightRepsFields(fields, input, onFocus)
-                MovementKind.DISTANCE -> DistanceFields(fields, input, onFocus)
+                MovementKind.DISTANCE -> DistanceFields(fields, input, onFocus, onSwitchDistanceScale)
                 MovementKind.TIME -> TimeField(fields.time, input.timeError, onFocus)
             }
         }
@@ -318,18 +321,28 @@ private fun RowScope.DistanceFields(
     fields: SetFields,
     input: SetInput,
     onFocus: (TextFieldState) -> Unit,
+    onSwitchScale: () -> Unit,
 ) {
-    // Feet and meters are whole numbers (D-025), so their keypad has no point.
-    val isLongScale = input.units.distance.scale == DistanceScale.LONG
+    val unit = input.units.distance
+    val isLongScale = unit.scale == DistanceScale.LONG
+    val otherUnit = unit.atScale(if (isLongScale) DistanceScale.SHORT else DistanceScale.LONG)
+    val switchScale =
+        UnitAction(
+            description = "Distance in ${unit.spokenName}",
+            clickLabel = "Switch to ${otherUnit.spokenName}",
+            onClick = onSwitchScale,
+        )
     NumberField(
         label = "Distance",
         state = fields.distance,
         modifier = Modifier.weight(1f),
-        unit = input.units.distance.label,
+        unit = unit.label,
+        // Feet and meters are whole numbers (D-025), so their keypad has no point.
         keyboardType = if (isLongScale) KeyboardType.Decimal else KeyboardType.Number,
         error = input.distanceError,
         onFocus = { onFocus(fields.distance) },
         inputTransformation = fields.distanceInput,
+        unitAction = switchScale,
     )
     TimeField(fields.time, input.timeError, onFocus)
 }

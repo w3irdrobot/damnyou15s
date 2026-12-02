@@ -72,6 +72,12 @@ class WorkoutRepository(
         }
     }
 
+    /** Switches a distance movement between mi/km and ft/m; its sets keep their stored millimeters (D-023). */
+    suspend fun setDistanceScale(
+        movementId: Long,
+        scale: DistanceScale,
+    ) = movementDao.setDistanceScale(movementId, scale)
+
     suspend fun logSet(
         workoutMovementId: Long,
         values: SetValues,
