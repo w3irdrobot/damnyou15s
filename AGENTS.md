@@ -18,10 +18,10 @@ nix develop -c <command>    # one command
 ```
 
 The shell sets `JAVA_HOME`, `ANDROID_HOME` (compile SDK 37.2), and
-`DY15_EMULATOR_SDK` (the API 35 emulator and image). Gradle's caches go to
-`~/.cache/damnyou15s/gradle` unless `GRADLE_USER_HOME` is already set, and the
-AVD and emulator data to `~/.cache/damnyou15s/android`, so neither lands in the
-repo.
+`DY15_EMULATOR_SDK` (the emulator and the API 35 and API 26 images). Gradle's
+caches go to `~/.cache/damnyou15s/gradle` unless `GRADLE_USER_HOME` is already
+set, and the AVD and emulator data to `~/.cache/damnyou15s/android`, so neither
+lands in the repo.
 
 ## Build and check
 
@@ -47,12 +47,17 @@ nix develop -c ./gradlew connectedCheck    # instrumented tests on the running e
 nix develop -c scripts/emulator.sh stop
 ```
 
-The AVD matches the frames: 1170×2532 px at 480 dpi (390×844 dp), API 35,
-software rendering, gesture navigation, animations off. Each start
-rewrites its config and wipes its data. The AndroidX test orchestrator clears
-app data between instrumented tests. The dev shell uses a private adb server
-on port 5038 (`ANDROID_ADB_SERVER_PORT`). The emulator uses console port 5556
-and appears as `emulator-5556`. Stop it from the same dev shell.
+The default AVD is API 35 and matches the frames: 1170×2532 px at 480 dpi
+(390×844 dp), software rendering, gesture navigation, animations off.
+`scripts/emulator.sh start 26` boots an API 26 AVD instead, to check the app on
+its minimum supported level; it has the same screen but button navigation,
+since gesture navigation arrived in API 29. Only one emulator runs at a time.
+Each start rewrites the AVD's config and wipes its data. The AndroidX test
+orchestrator clears app data between instrumented tests.
+
+The dev shell uses a private adb server on port 5038
+(`ANDROID_ADB_SERVER_PORT`). Either emulator uses console port 5556 and appears
+as `emulator-5556`. Stop it from the same dev shell.
 
 The emulator is a heavy job. Check `uptime` and `free -g` before starting it,
 and stop it when done.

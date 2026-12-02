@@ -19,6 +19,8 @@
       compileSdk = "37.2";
       buildTools = "37.0.0";
       emulatorApi = "35";
+      # API 26 (minSdk) check: same image type and ABI as the API 35 emulator.
+      oldestSupportedApi = "26";
 
       # What Gradle needs to build and lint.
       buildSdk = pkgs.androidenv.composeAndroidPackages {
@@ -30,9 +32,11 @@
       };
 
       # What instrumented tests and screenshots run on: the API 35 image the
-      # build server is known to boot headless.
+      # build server is known to boot headless, plus the API 26 image the app
+      # supports as its minimum, used for the floor check. One SDK root holds
+      # both; scripts/emulator.sh boots either one.
       emulatorSdk = pkgs.androidenv.composeAndroidPackages {
-        platformVersions = [ emulatorApi ];
+        platformVersions = [ emulatorApi oldestSupportedApi ];
         buildToolsVersions = [ buildTools ];
         includeEmulator = true;
         includeSystemImages = true;

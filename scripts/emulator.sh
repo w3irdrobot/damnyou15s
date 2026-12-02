@@ -1,19 +1,22 @@
 #!/usr/bin/env bash
-# Boot or stop the headless API 35 emulator the dev shell provides.
+# Boot or stop the headless emulator the dev shell provides.
 #
-#   scripts/emulator.sh start   write the AVD, boot it, wait for boot
-#   scripts/emulator.sh stop    shut it down and stop the adb server
+#   scripts/emulator.sh start [api]   write the AVD, boot it, wait for boot
+#   scripts/emulator.sh stop          shut it down and stop the adb server
+#
+# The API level defaults to 35 (the level the frames and tests run on); pass
+# 26 to boot the minimum supported level instead. Both AVDs live under
+# $ANDROID_AVD_HOME, outside the repo.
 #
 # The AVD matches the approved frames: 1170x2532 px at 480 dpi, which is a
-# 390x844 dp screen. It lives under $ANDROID_AVD_HOME, outside the repo.
+# 390x844 dp screen.
 set -euo pipefail
 
 if [[ "${DEBUG:-0}" == "1" ]]; then
 	set -x
 fi
 
-readonly AVD_NAME="dy15-api35"
-readonly SYSTEM_IMAGE="system-images/android-35/default/x86_64"
+readonly DEFAULT_API=35
 readonly BOOT_TIMEOUT_SECONDS=300
 readonly CONSOLE_PORT=5556
 readonly EMULATOR_SERIAL="emulator-$CONSOLE_PORT"
@@ -23,6 +26,22 @@ require_dev_shell() {
 		printf 'Run this inside the dev shell: nix develop -c %s\n' "$0" >&2
 		exit 1
 	fi
+}
+
+# Sets AVD_NAME and SYSTEM_IMAGE for the requested API level.
+configure_api() {
+	local api="$1"
+	case "$api" in
+	26 | 35) ;;
+	*)
+		printf 'Unsupported API level: %s (expected 26 or 35)\n' "$api" >&2
+		exit 2
+		;;
+	esac
+	AVD_API=$api
+	AVD_NAME="dy15-api$api"
+	SYSTEM_IMAGE="system-images/android-$api/default/x86_64"
+	AVD_TARGET="android-$api"
 }
 
 emulator_adb() {
@@ -36,7 +55,7 @@ write_avd() {
 	cat >"$ANDROID_AVD_HOME/$AVD_NAME.ini" <<-EOF
 		avd.ini.encoding=UTF-8
 		path=$avd_dir
-		target=android-35
+		target=$AVD_TARGET
 	EOF
 	cat >"$avd_dir/config.ini" <<-EOF
 		AvdId=$AVD_NAME
@@ -81,7 +100,10 @@ start() {
 		>"$log_file" 2>&1 &
 	wait_for_boot
 	# Gesture navigation, like the frames, which draw no navigation buttons.
-	emulator_adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural
+	# The overlay only exists from API 29; older images have it hard-failed.
+	if ((AVD_API >= 29)); then
+		emulator_adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural
+	fi
 	# Animations make UI tests and screenshots flaky.
 	emulator_adb shell settings put global window_animation_scale 0
 	emulator_adb shell settings put global transition_animation_scale 0
@@ -101,10 +123,13 @@ stop() {
 main() {
 	require_dev_shell
 	case "${1:-}" in
-	start) start ;;
+	start)
+		configure_api "${2:-$DEFAULT_API}"
+		start
+		;;
 	stop) stop ;;
 	*)
-		printf 'Usage: %s start|stop\n' "$0" >&2
+		printf 'Usage: %s start [api] | stop\n' "$0" >&2
 		exit 2
 		;;
 	esac
