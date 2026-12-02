@@ -40,6 +40,23 @@ android {
     lint {
         warningsAsErrors = true
         abortOnError = true
+        // These checks compare our pinned versions with what Google Maven,
+        // Maven Central, and the Play SDK Index offer today. With warnings as
+        // errors, a library publishing a release would fail `check` on a
+        // commit that did not change. Upgrades are a deliberate change instead.
+        disable +=
+            setOf(
+                "NewerVersionAvailable",
+                "GradleDependency",
+                "AndroidGradlePluginVersion",
+                "KtxExtensionAvailable",
+                "OutdatedLibrary",
+                "RiskyLibrary",
+                "PlaySdkIndexNonCompliant",
+                "PlaySdkIndexVulnerability",
+                "PlaySdkIndexGenericIssues",
+                "PlaySdkIndexDeprecated",
+            )
     }
 }
 
