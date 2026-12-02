@@ -427,6 +427,12 @@ Added during slice 002 (PM calls):
 - The create sheet's line "You can change this until the first set is logged."
   waits for slice 008, which adds changing a kind.
 
+Added during slice 009 (PM calls):
+
+- Deleting a body weight entry offers Undo in a snackbar, like deleting a set.
+- A body weight entry cannot be dated in the future.
+- The entry sheet's Delete button uses the color the frame draws.
+
 **Why:** A frame sweep before slice 001 found these gaps and
 contradictions; leaving them to each builder would get them decided several
 different ways. Proposed by the PM, and Alex did not object.
