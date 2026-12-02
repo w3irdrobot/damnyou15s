@@ -22,7 +22,7 @@ the slice is responsible for (D-027).
 6. [006 — Edit and delete sets, movements, and workouts; add notes](006-edit-delete-notes.md) — planned; depends on 003.
 7. [007 — PR markers](007-records.md) — planned; depends on 003, 006.
 8. [008 — See a movement's progression](008-movement-progress.md) — planned; depends on 002, 007.
-9. [009 — Track body weight](009-body-weight.md) — planned; depends on 001.
+9. [009 — Track body weight](009-body-weight.md) — in progress; depends on 001.
 10. [010 — Export, restore, and system backup](010-export-restore-backup.md) — planned; depends on 006, 009.
 11. [011 — Import from StrengthLog](011-strengthlog-import.md) — planned; depends on 002, 003, 009.
 12. [012 — Signed releases on GitHub for Obtainium](012-signed-release.md) — planned; depends on 001.
@@ -47,13 +47,21 @@ Updated 2026-12-01.
   `001-final-review`) can be archived; evidence is copied to `.pm/evidence/001/`.
 - In progress, from `master` at `f2b34ce`, each with a Sonnet slice manager and
   evidence in its worktree's `.pm/evidence/<id>/`:
+  - 009 on `slice/009-body-weight` in
+    `/home/w3irdrobot/projects/.paseo-worktrees/1bs0ysse/009-body-weight`
+    (workspace `wks_70cb5383f2d56cfe`), from `cc04ded`.
   - 004 on `slice/004-survive-and-notify` in
     `/home/w3irdrobot/projects/.paseo-worktrees/1bs0ysse/004-survive-and-notify`
     (workspace `wks_3f8306c291cca454`).
   Both share the one emulator through
   `/home/w3irdrobot/.cache/damnyou15s/emulator.lock`. Do not archive either
   workspace before its branch is merged.
-- Next: 009 and 012 as soon as one of 002 or 004 merges.
+- 004 is in a fix pass after its final review; it rebases onto `master` at
+  merge. Its final review worktree is `004-final-review`.
+- Next: 003 when 004 merges (critical path), then 012. Two teams at a time.
+  The 012 worktree exists already
+  (`/home/w3irdrobot/projects/.paseo-worktrees/1bs0ysse/012-signed-release`,
+  workspace `wks_6464e7fd3372a01b`) but has no team yet.
 - Waiting on Alex: approval for the first push (needed to verify CI). The
   signing setup for 012 is in place (D-028); the first tag push and release
   still need his OK.
