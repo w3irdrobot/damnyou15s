@@ -65,6 +65,9 @@ Updated 2026-12-01.
   inkling-2-small, GLM, and DeepSeek. Kimi was removed on 2026-12-01 because it
   is no longer available. Gemini Neon joins once Alex re-authenticates the Antigravity
   provider on this node (it reported "Authentication required" on 2026-12-01).
+- Final reviewer: Claude Fable 5.2, a model outside the pool, so it is always
+  independent of the team. Alex, 2026-12-02: Fable is only ever a final
+  reviewer, never an implementer or team reviewer.
 - Checks only Alex's phone can do are collected below as slices land.
 
 ## For Alex to check on the phone
