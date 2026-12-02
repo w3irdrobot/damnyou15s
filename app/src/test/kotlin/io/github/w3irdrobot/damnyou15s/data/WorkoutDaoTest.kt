@@ -1,5 +1,6 @@
 package io.github.w3irdrobot.damnyou15s.data
 
+import android.app.Application
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -9,6 +10,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
+import org.json.JSONArray
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -19,19 +21,23 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.io.File
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
 
 private const val DATABASE_FILE = "workout-dao-test.db"
 private val START = Instant.parse("2026-12-01T23:32:00Z")
-private const val BENCH_PRESS = "Bench Press"
+private const val BENCH_PRESS = "Barbell Bench Press - Medium Grip"
+private const val BACK_SQUAT = "Barbell Squat"
 private const val GRAMS_225_LB = 102_058
 
 // The race lost every round before the add was one transaction; 200 rounds make a pass meaningful.
 private const val CONCURRENT_PICK_ROUNDS = 200
 
 @RunWith(RobolectricTestRunner::class)
+@Config(application = Application::class)
 class WorkoutDaoTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private lateinit var database: AppDatabase
@@ -54,7 +60,7 @@ class WorkoutDaoTest {
     fun loggedSetIsReadBackAfterTheDatabaseIsReopened() =
         runTest {
             val workoutId = repository.startWorkout()
-            val benchId = repository.addMovement(workoutId, BENCH_PRESS)
+            val benchId = pickMovement(workoutId, BENCH_PRESS)
             repository.logSet(benchId, weightGrams = GRAMS_225_LB, reps = 5)
 
             database.close()
@@ -120,15 +126,15 @@ class WorkoutDaoTest {
     fun setsAndMovementsAreNumberedInTheOrderTheyAreAdded() =
         runTest {
             val workoutId = repository.startWorkout()
-            val squatId = repository.addMovement(workoutId, "Back Squat")
-            val benchId = repository.addMovement(workoutId, BENCH_PRESS)
+            val squatId = pickMovement(workoutId, BACK_SQUAT)
+            val benchId = pickMovement(workoutId, BENCH_PRESS)
             repository.logSet(benchId, weightGrams = GRAMS_225_LB, reps = 5)
             repository.logSet(squatId, weightGrams = null, reps = 10)
             repository.logSet(benchId, weightGrams = GRAMS_225_LB, reps = 4)
 
             val workout = repository.workout(workoutId).first()!!
 
-            assertEquals(listOf("Back Squat", BENCH_PRESS), workout.movements.map { it.movement.name })
+            assertEquals(listOf(BACK_SQUAT, BENCH_PRESS), workout.movements.map { it.movement.name })
             assertEquals(listOf(1, 2), workout.movements.map { it.workoutMovement.position })
             val benchSets = workout.movements[1].sets
             assertEquals(listOf(1, 2), benchSets.map { it.position })
@@ -140,10 +146,10 @@ class WorkoutDaoTest {
     fun pickingAMovementAlreadyInTheWorkoutReturnsItsEntry() =
         runTest {
             val workoutId = repository.startWorkout()
-            val first = repository.addMovement(workoutId, BENCH_PRESS)
-            repository.addMovement(workoutId, "Back Squat")
+            val first = pickMovement(workoutId, BENCH_PRESS)
+            pickMovement(workoutId, BACK_SQUAT)
 
-            val again = repository.addMovement(workoutId, BENCH_PRESS)
+            val again = pickMovement(workoutId, BENCH_PRESS)
 
             assertEquals(first, again)
             assertEquals(
@@ -159,10 +165,10 @@ class WorkoutDaoTest {
     fun addingAMovementAgainReusesItsRow() =
         runTest {
             val first = repository.startWorkout()
-            repository.addMovement(first, BENCH_PRESS)
+            pickMovement(first, BENCH_PRESS)
             repository.finishWorkout(first)
             val second = repository.startWorkout()
-            repository.addMovement(second, BENCH_PRESS)
+            pickMovement(second, BENCH_PRESS)
 
             val firstMovement =
                 repository
@@ -183,28 +189,170 @@ class WorkoutDaoTest {
             assertEquals(MovementKind.WEIGHT_REPS, secondMovement.kind)
         }
 
-    /** A double tap in the picker adds one name twice at once. */
     @Test
-    fun concurrentPicksOfOneNameMakeOneMovementRow() =
+    fun concurrentPicksOfOneMovementReuseTheWorkoutEntry() =
         runBlocking {
             val workoutId = repository.startWorkout()
-            repeat(CONCURRENT_PICK_ROUNDS) { round ->
-                val name = "Movement $round"
+            val movementId = seededId(BENCH_PRESS)
+            repeat(CONCURRENT_PICK_ROUNDS) {
+                val ids =
+                    List(2) { async(Dispatchers.IO) { repository.addMovement(workoutId, movementId) } }.awaitAll()
 
-                val ids = List(2) { async(Dispatchers.IO) { repository.addMovement(workoutId, name) } }.awaitAll()
-
-                assertEquals("WorkoutMovement ids for $name", 1, ids.toSet().size)
-                assertEquals("Movement rows for $name", 1, movementRowsNamed(name))
+                assertEquals(1, ids.toSet().size)
             }
+            assertEquals(
+                1,
+                repository
+                    .workout(workoutId)
+                    .first()!!
+                    .movements.size,
+            )
         }
 
-    private fun movementRowsNamed(name: String): Int =
-        database.openHelper.readableDatabase
-            .query("SELECT COUNT(*) FROM Movement WHERE name = ?", arrayOf(name))
-            .use { cursor ->
-                cursor.moveToFirst()
-                cursor.getInt(0)
-            }
+    @Test
+    fun seedCountMatchesTheVendoredDatasetAcrossRestarts() =
+        runTest {
+            val upstream = File("../vendor/free-exercise-db/exercises.json")
+            val expectedCount = JSONArray(upstream.readText()).length()
+            val first = repository.movements.first().map { it.movement }
+            assertEquals(expectedCount, first.size)
+
+            database.close()
+            database = openFileDatabase()
+            repository = repositoryOn(database)
+            val reopened = repository.movements.first().map { it.movement }
+
+            assertEquals(first.sortedBy { it.id }, reopened.sortedBy { it.id })
+        }
+
+    @Test
+    fun bodyweightWalkingLungeUsesShortDistance() =
+        runTest {
+            assertSeedKind("Bodyweight_Walking_Lunge", MovementKind.DISTANCE, DistanceScale.SHORT)
+        }
+
+    @Test
+    fun barbellWalkingLungeUsesShortDistance() =
+        runTest {
+            assertSeedKind("Barbell_Walking_Lunge", MovementKind.DISTANCE, DistanceScale.SHORT)
+        }
+
+    @Test
+    fun plankUsesTime() =
+        runTest {
+            assertSeedKind("Plank", MovementKind.TIME)
+        }
+
+    @Test
+    fun treadmillUsesLongDistance() =
+        runTest {
+            assertSeedKind("Running_Treadmill", MovementKind.DISTANCE, DistanceScale.LONG)
+        }
+
+    @Test
+    fun ropeJumpingUsesLongDistance() =
+        runTest {
+            assertSeedKind("Rope_Jumping", MovementKind.DISTANCE, DistanceScale.LONG)
+        }
+
+    @Test
+    fun frontAndBackIsometricNeckExerciseUsesTime() =
+        runTest {
+            assertSeedKind("Isometric_Neck_Exercise_-_Front_And_Back", MovementKind.TIME)
+        }
+
+    @Test
+    fun sideIsometricNeckExerciseUsesTime() =
+        runTest {
+            assertSeedKind("Isometric_Neck_Exercise_-_Sides", MovementKind.TIME)
+        }
+
+    private suspend fun assertSeedKind(
+        builtinId: String,
+        kind: MovementKind,
+        scale: DistanceScale? = null,
+    ) {
+        val movement =
+            repository.movements
+                .first()
+                .single { it.movement.builtinId == builtinId }
+                .movement
+        assertEquals(kind, movement.kind)
+        assertEquals(scale, movement.distanceScale)
+    }
+
+    @Test
+    fun customNameCheckAndWorkoutInsertAreAtomic() =
+        runBlocking {
+            val workoutId = repository.startWorkout()
+            val names = listOf("  Home Hold ", "home hold")
+            val results =
+                names
+                    .map { name ->
+                        async(Dispatchers.IO) { repository.createMovement(workoutId, name, MovementKind.TIME) }
+                    }.awaitAll()
+            assertEquals(1, results.count { it != null })
+            assertEquals(
+                1,
+                repository
+                    .workout(workoutId)
+                    .first()!!
+                    .movements.size,
+            )
+        }
+
+    @Test
+    fun creatingADuplicateOfABuiltInNameReturnsNull() =
+        runTest {
+            val workoutId = repository.startWorkout()
+            assertNull(repository.createMovement(workoutId, "  ${BENCH_PRESS.lowercase()}  ", MovementKind.TIME))
+        }
+
+    @Test
+    fun creatingABuiltInDuplicateWithExtraInnerSpacesReturnsNull() =
+        runTest {
+            val workoutId = repository.startWorkout()
+            assertNull(repository.createMovement(workoutId, "Barbell  Curl", MovementKind.WEIGHT_REPS))
+        }
+
+    @Test
+    fun customMovementKeepsCaseAndKindWithWhitespaceCollapsed() =
+        runTest {
+            val workoutId = repository.startWorkout()
+            repository.createMovement(workoutId, "  Home  \tHold ", MovementKind.TIME)
+
+            val custom =
+                repository
+                    .workout(workoutId)
+                    .first()!!
+                    .movements
+                    .single()
+                    .movement
+            assertEquals("Home Hold", custom.name)
+            assertEquals(MovementKind.TIME, custom.kind)
+            assertTrue(custom.isCustom)
+        }
+
+    @Test
+    fun newlyAddedCustomMovementHasUsageBeforeLoggingSets() =
+        runTest {
+            val workoutId = repository.startWorkout()
+            repository.createMovement(workoutId, "Home Hold", MovementKind.TIME)
+
+            val usage = repository.movements.first().single { it.movement.name == "Home Hold" }
+            assertEquals(START, usage.lastUsed)
+        }
+
+    private suspend fun seededId(name: String): Long =
+        repository.movements
+            .first()
+            .single { it.movement.name == name }
+            .movement.id
+
+    private suspend fun pickMovement(
+        workoutId: Long,
+        name: String,
+    ): Long = repository.addMovement(workoutId, seededId(name))
 
     private fun openFileDatabase(): AppDatabase =
         Room
@@ -212,5 +360,8 @@ class WorkoutDaoTest {
             .allowMainThreadQueries()
             .build()
 
-    private fun repositoryOn(database: AppDatabase) = WorkoutRepository(database, Clock.fixed(START, ZoneOffset.UTC))
+    private fun repositoryOn(database: AppDatabase) =
+        WorkoutRepository(database, Clock.fixed(START, ZoneOffset.UTC)) {
+            readBundledMovements(context.assets)
+        }
 }

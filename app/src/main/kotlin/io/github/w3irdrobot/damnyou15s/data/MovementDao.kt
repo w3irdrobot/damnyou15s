@@ -1,14 +1,43 @@
 package io.github.w3irdrobot.damnyou15s.data
 
 import androidx.room.Dao
+import androidx.room.Embedded
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
+import java.time.Instant
+
+data class MovementUsage(
+    @Embedded val movement: Movement,
+    val lastUsed: Instant?,
+    val workoutCount: Int,
+)
 
 @Dao
 interface MovementDao {
     @Query("SELECT * FROM Movement WHERE name = :name LIMIT 1")
     suspend fun findByName(name: String): Movement?
 
+    @Query("SELECT name FROM Movement")
+    suspend fun names(): List<String>
+
+    @Query(
+        """
+        SELECT Movement.*, MAX(COALESCE(SetEntry.loggedAt, Workout.startedAt)) AS lastUsed,
+               COUNT(DISTINCT WorkoutMovement.workoutId) AS workoutCount
+        FROM Movement
+        LEFT JOIN WorkoutMovement ON WorkoutMovement.movementId = Movement.id
+        LEFT JOIN Workout ON Workout.id = WorkoutMovement.workoutId
+        LEFT JOIN SetEntry ON SetEntry.workoutMovementId = WorkoutMovement.id
+        GROUP BY Movement.id
+        """,
+    )
+    fun observeUsage(): Flow<List<MovementUsage>>
+
     @Insert
     suspend fun insert(movement: Movement): Long
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertBuiltins(movements: List<Movement>)
 }
