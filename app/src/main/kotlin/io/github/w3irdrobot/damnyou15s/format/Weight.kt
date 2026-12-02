@@ -7,6 +7,7 @@ import java.math.RoundingMode
 // Weights are stored in grams (D-004). Two decimals of a pound or a kilogram
 // survive the round trip through grams, so a weight reads back as typed.
 private const val WEIGHT_DECIMALS = 2
+private const val BODY_WEIGHT_DECIMALS = 1
 
 /** Grams for an amount in [unit], to the nearest gram. */
 fun weightToGrams(
@@ -18,11 +19,22 @@ fun weightToGrams(
 fun gramsToWeightText(
     grams: Int,
     unit: WeightUnit,
-): String =
-    BigDecimal(grams)
-        .divide(unit.gramsPerUnit, WEIGHT_DECIMALS, RoundingMode.HALF_UP)
-        .stripTrailingZeros()
-        .toPlainString()
+): String = gramsToAmountText(grams, unit, WEIGHT_DECIMALS)
+
+/**
+ * A body weight in [unit] to one decimal, a whole weight without it (D-025):
+ * "184.6", "200". Two typed decimals round to one; 199.96 lb reads "200".
+ */
+fun gramsToBodyWeightText(
+    grams: Int,
+    unit: WeightUnit,
+): String = gramsToAmountText(grams, unit, BODY_WEIGHT_DECIMALS)
+
+private fun gramsToAmountText(
+    grams: Int,
+    unit: WeightUnit,
+    decimals: Int,
+): String = withoutTrailingZeros(BigDecimal(grams).divide(unit.gramsPerUnit, decimals, RoundingMode.HALF_UP))
 
 /** Grams as an amount in [unit], for chart geometry. */
 fun gramsToWeight(

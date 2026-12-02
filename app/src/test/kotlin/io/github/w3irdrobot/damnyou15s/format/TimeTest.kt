@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.YearMonth
 import java.time.ZoneId
@@ -110,7 +111,84 @@ class TimeTest {
     }
 
     @Test
+    fun aMovedEntryKeepsItsTimeOfDay() {
+        val original = chicago("2026-10-26T07:30")
+
+        val moved = movedToDay(LocalDate.of(2026, 11, 23), original, CHICAGO, NOW)
+
+        assertEquals(chicago("2026-11-23T07:30"), moved)
+    }
+
+    @Test
+    fun aMoveIntoTheSpringForwardGapLandsPastTheGap() {
+        // 02:30 does not exist on 2026-03-08 in Chicago; java.time shifts forward by the gap.
+        val original = chicago("2026-01-15T02:30")
+
+        val moved = movedToDay(LocalDate.of(2026, 3, 8), original, CHICAGO, NOW)
+
+        assertEquals(Instant.parse("2026-03-08T08:30:00Z"), moved)
+    }
+
+    @Test
+    fun aMoveIntoTheFallBackOverlapTakesTheEarlierOffset() {
+        // 01:30 exists twice on 2026-11-01 in Chicago; the earlier offset (CDT) wins.
+        val original = chicago("2026-10-01T01:30")
+
+        val moved = movedToDay(LocalDate.of(2026, 11, 1), original, CHICAGO, NOW)
+
+        assertEquals(Instant.parse("2026-11-01T06:30:00Z"), moved)
+    }
+
+    @Test
+    fun confirmingTheSameDayKeepsTheInstantInTheSecondFallBackHour() {
+        // The second 01:30 on 2026-11-01 in Chicago (CST) is 07:30Z; rebuilding it from
+        // the wall clock would give the first 01:30 (06:30Z), an hour earlier.
+        val original = Instant.parse("2026-11-01T07:30:00Z")
+
+        val moved = movedToDay(LocalDate.of(2026, 11, 1), original, CHICAGO, NOW)
+
+        assertEquals(original, moved)
+    }
+
+    @Test
+    fun anEveningEntryMovedToThisMorningIsStampedNow() {
+        // Yesterday's 11 PM entry, moved to today at 9 AM, would land 14 hours ahead.
+        val now = chicago("2026-12-01T09:00")
+        val original = chicago("2026-11-30T23:00")
+
+        val moved = movedToDay(LocalDate.of(2026, 12, 1), original, CHICAGO, now)
+
+        assertEquals(now, moved)
+    }
+
+    @Test
+    fun aSpringForwardGapTodayIsNotPushedPastNow() {
+        // At 03:10 on 2026-03-08, moving a 02:30 entry to today resolves to 03:30, after now.
+        val now = Instant.parse("2026-03-08T08:10:00Z")
+        val original = chicago("2026-03-01T02:30")
+
+        val moved = movedToDay(LocalDate.of(2026, 3, 8), original, CHICAGO, now)
+
+        assertEquals(now, moved)
+    }
+
+    @Test
     fun monthHeadingSpellsTheMonth() {
         assertEquals("December 2026", formatMonth(YearMonth.of(2026, 12)))
+    }
+
+    @Test
+    fun entryDaySaysTodayWithTheDate() {
+        assertEquals("Today, Tue, Dec 1", formatEntryDay(chicago("2026-12-01T07:30"), NOW, CHICAGO))
+    }
+
+    @Test
+    fun entryDaySaysYesterdayWithTheDate() {
+        assertEquals("Yesterday, Mon, Nov 30", formatEntryDay(chicago("2026-11-30T07:30"), NOW, CHICAGO))
+    }
+
+    @Test
+    fun entryDayNamesEarlierDaysWithoutAWord() {
+        assertEquals("Mon, Nov 23", formatEntryDay(chicago("2026-11-23T07:30"), NOW, CHICAGO))
     }
 }

@@ -30,6 +30,8 @@ import androidx.navigation.toRoute
 import io.github.w3irdrobot.damnyou15s.AppContainer
 import io.github.w3irdrobot.damnyou15s.BuildConfig
 import io.github.w3irdrobot.damnyou15s.R
+import io.github.w3irdrobot.damnyou15s.ui.body.BodyScreen
+import io.github.w3irdrobot.damnyou15s.ui.body.BodyViewModel
 import io.github.w3irdrobot.damnyou15s.ui.history.HistoryScreen
 import io.github.w3irdrobot.damnyou15s.ui.history.HistoryViewModel
 import io.github.w3irdrobot.damnyou15s.ui.history.WorkoutDetailScreen
@@ -52,6 +54,9 @@ object HomeRoute
 
 @Serializable
 object HistoryRoute
+
+@Serializable
+object BodyRoute
 
 @Serializable
 object ActiveWorkoutRoute
@@ -88,6 +93,7 @@ fun AppNavHost(
     val destination = currentEntry?.destination
     val isOnHome = destination?.hasRoute<HomeRoute>() == true
     val isOnHistory = destination?.hasRoute<HistoryRoute>() == true
+    val isOnBody = destination?.hasRoute<BodyRoute>() == true
 
     // Set when the ongoing notification is tapped: bring the running workout
     // to the top. If it is already in the stack (e.g. under the add-movement
@@ -107,11 +113,14 @@ fun AppNavHost(
 
     Column(Modifier.fillMaxSize()) {
         AppDestinations(navController, container, Modifier.weight(1f))
-        if (isOnHome || isOnHistory) {
+        if (isOnHome || isOnHistory || isOnBody) {
             BottomNav(
                 isOnHome = isOnHome,
+                isOnHistory = isOnHistory,
+                isOnBody = isOnBody,
                 onSelectHome = { navController.switchTab(HomeRoute) },
                 onSelectHistory = { navController.switchTab(HistoryRoute) },
+                onSelectBody = { navController.switchTab(BodyRoute) },
             )
         }
     }
@@ -143,6 +152,19 @@ private fun AppDestinations(
                 viewModel = viewModel { SettingsViewModel(container.unitSettings, container.appScope) },
                 version = BuildConfig.VERSION_NAME,
                 onBack = { entry.ifResumed { navController.popBackStack() } },
+            )
+        }
+        composable<BodyRoute> {
+            BodyScreen(
+                viewModel =
+                    viewModel {
+                        BodyViewModel(
+                            container.bodyWeightRepository,
+                            container.unitSettings,
+                            container.clock,
+                        )
+                    },
+                zone = container.clock.zone,
             )
         }
         composable<HistoryRoute> { entry ->
@@ -247,16 +269,25 @@ private fun NavHostController.switchTab(route: Any) {
     }
 }
 
-/** Workout and History; later slices add Movements and Body. */
+/** Workout, History, and Body; slice 008 inserts Movements before Body. */
 @Composable
 private fun BottomNav(
     isOnHome: Boolean,
+    isOnHistory: Boolean,
+    isOnBody: Boolean,
     onSelectHome: () -> Unit,
     onSelectHistory: () -> Unit,
+    onSelectBody: () -> Unit,
 ) {
     NavigationBar(containerColor = Palette.surface) {
         BottomNavItem(label = "Workout", icon = R.drawable.ic_workout, selected = isOnHome, onClick = onSelectHome)
-        BottomNavItem(label = "History", icon = R.drawable.ic_history, selected = !isOnHome, onClick = onSelectHistory)
+        BottomNavItem(
+            label = "History",
+            icon = R.drawable.ic_history,
+            selected = isOnHistory,
+            onClick = onSelectHistory,
+        )
+        BottomNavItem(label = "Body", icon = R.drawable.ic_body, selected = isOnBody, onClick = onSelectBody)
     }
 }
 

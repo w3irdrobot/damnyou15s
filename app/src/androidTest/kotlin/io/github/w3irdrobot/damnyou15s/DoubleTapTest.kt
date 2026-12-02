@@ -18,7 +18,9 @@ import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import io.github.w3irdrobot.damnyou15s.data.BodyWeightRepository
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -34,6 +36,12 @@ private const val PARTIAL_NAME = "bench press"
 // A quick double tap; the final review saw both bugs at 0.08 to 0.6 s.
 private const val DOUBLE_TAP_GAP_MILLIS = 150L
 
+// The keypad's slide-in, with the system animations on.
+private const val KEYPAD_SETTLE_MILLIS = 1_000L
+
+// Long enough for a second write, if one was going to happen, to land.
+private const val SETTLE_MILLIS = 1_500L
+
 /**
  * Second taps that land while the first one's work is still under way: a
  * screen change still running, with the system animations on as on a phone,
@@ -48,6 +56,9 @@ class DoubleTapTest {
 
     private val repository: WorkoutRepository
         get() = ApplicationProvider.getApplicationContext<DamnYouApplication>().container.workoutRepository
+
+    private val bodyWeightRepository: BodyWeightRepository
+        get() = ApplicationProvider.getApplicationContext<DamnYouApplication>().container.bodyWeightRepository
 
     @Test
     fun doubleTapOnBackFromTheWorkoutLandsOnHome() {
@@ -190,6 +201,80 @@ class DoubleTapTest {
         Thread.sleep(LOG_COOLDOWN_MILLIS)
         assertEquals(1, runBlocking { repository.activeSets() }.size)
         compose.onNodeWithText("Log set 2").assertIsDisplayed()
+    }
+
+    @Test
+    fun doubleTapOnSaveCreatesOneBodyWeightEntry() {
+        compose.onNodeWithText("Body").performClick()
+        compose.waitForText("No entries yet")
+        compose.onNodeWithText("Log weight").performClick()
+        compose.waitForText("Save")
+        compose.onNodeWithContentDescription("Weight").performTextInput("184.6")
+        awaitTheKeypad()
+
+        compose.tapTwice(compose.onNodeWithText("Save"))
+
+        compose.waitForText("184.6 lb")
+        compose.waitUntil(WAIT_MILLIS) {
+            runBlocking { bodyWeightRepository.entries.first() }.size == 1
+        }
+    }
+
+    @Test
+    fun doubleTapOnDeleteRemovesOnlyThatBodyWeightEntry() {
+        logBodyWeights("180.5", "185.5")
+        compose.onNodeWithText("185.5 lb").performClick()
+        compose.waitForText("Delete")
+        awaitTheKeypad()
+
+        compose.tapTwice(compose.onNodeWithText("Delete"))
+
+        compose.waitForText("Entry deleted")
+        Thread.sleep(SETTLE_MILLIS)
+        assertEquals(listOf(81_873), runBlocking { bodyWeightRepository.entries.first() }.map { it.weightGrams })
+        assertEquals(1, compose.onAllNodes(hasText("Entry deleted")).fetchSemanticsNodes().size)
+        compose.onNodeWithText("180.5 lb").assertIsDisplayed()
+    }
+
+    @Test
+    fun doubleTapOnUndoPutsTheEntryBackOnce() {
+        logBodyWeights("184.6")
+        val original = runBlocking { bodyWeightRepository.entries.first() }.single()
+        compose.onNodeWithText("184.6 lb").performClick()
+        compose.waitForText("Delete")
+        compose.onNodeWithText("Delete").performClick()
+        compose.waitForText("Undo")
+
+        compose.tapTwice(compose.onNodeWithText("Undo"))
+
+        compose.waitForText("184.6 lb")
+        Thread.sleep(SETTLE_MILLIS)
+        val restored = runBlocking { bodyWeightRepository.entries.first() }
+        assertEquals(listOf(original.weightGrams), restored.map { it.weightGrams })
+        assertEquals(listOf(original.measuredAt), restored.map { it.measuredAt })
+    }
+
+    /**
+     * The sheet opens with the keypad, which lifts the buttons as it slides in.
+     * Taps aimed before it settles land on the keypad instead.
+     */
+    private fun awaitTheKeypad() {
+        compose.waitUntil(WAIT_MILLIS) { compose.isKeypadShowing() }
+        Thread.sleep(KEYPAD_SETTLE_MILLIS)
+        compose.waitForIdle()
+    }
+
+    private fun logBodyWeights(vararg weights: String) {
+        compose.onNodeWithText("Body").performClick()
+        compose.waitForText("No entries yet")
+        for (weight in weights) {
+            compose.onNodeWithText("Log weight").performClick()
+            compose.waitForText("Save")
+            compose.onNodeWithContentDescription("Weight").performTextInput(weight)
+            compose.onNodeWithText("Save").performClick()
+            compose.waitForText("$weight lb")
+            compose.waitUntil(WAIT_MILLIS) { compose.onAllNodes(hasText("Save")).fetchSemanticsNodes().isEmpty() }
+        }
     }
 
     @Test

@@ -2,6 +2,7 @@ package io.github.w3irdrobot.damnyou15s.format
 
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -85,6 +86,48 @@ fun formatDay(
 
 /** "December 2026" */
 fun formatMonth(month: YearMonth): String = MONTH.format(month)
+
+/**
+ * When an entry made at [original] lands once the date picker chooses [day],
+ * in [zone]. An unchanged day keeps the instant exactly, so confirming the
+ * same date never moves an entry made in a fall-back hour to its other
+ * offset. A new day takes the original wall-clock time (D-026); a time in
+ * the spring-forward gap resolves to the instant after the gap, and one in
+ * the fall-back overlap to the earlier offset, as java.time does. The result
+ * is never after [now]: an 11 PM entry moved to today at 9 AM is stamped now
+ * rather than in the future.
+ */
+fun movedToDay(
+    day: LocalDate,
+    original: Instant,
+    zone: ZoneId,
+    now: Instant,
+): Instant {
+    if (day == original.atZone(zone).toLocalDate()) {
+        return original
+    }
+    val moved = day.atTime(original.atZone(zone).toLocalTime()).atZone(zone).toInstant()
+    return minOf(moved, now)
+}
+
+/**
+ * The date row in the body weight sheet: "Today, Tue, Dec 1", "Yesterday, ...",
+ * or just "Mon, Nov 30" for anything earlier.
+ */
+fun formatEntryDay(
+    instant: Instant,
+    now: Instant,
+    zone: ZoneId,
+): String {
+    val day = instant.atZone(zone).toLocalDate()
+    val today = now.atZone(zone).toLocalDate()
+    val label = formatDay(instant, now, zone)
+    return when (day) {
+        today -> "Today, $label"
+        today.minusDays(1) -> "Yesterday, $label"
+        else -> label
+    }
+}
 
 private val WEEKDAY = DateTimeFormatter.ofPattern("EEE", Locale.US)
 private val MONTH_DAY = DateTimeFormatter.ofPattern("MMM d", Locale.US)

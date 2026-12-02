@@ -89,10 +89,10 @@ fun NumberField(
     inputTransformation: InputTransformation? = null,
     outputTransformation: OutputTransformation? = null,
     unitAction: UnitAction? = null,
+    focusRequester: FocusRequester = remember { FocusRequester() },
     onFocus: () -> Unit = {},
 ) {
     var isFocused by remember { mutableStateOf(false) }
-    val focusRequester = remember { FocusRequester() }
     val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
     val keyboard = LocalSoftwareKeyboardController.current
     val textInteractions = remember { MutableInteractionSource() }

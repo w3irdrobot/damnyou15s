@@ -74,4 +74,23 @@ class WeightTest {
             val shown = gramsToWeightText(weightToGrams(amount, unit), unit)
             shown.toBigDecimal().compareTo(amount) != 0
         }
+
+    @Test
+    fun bodyWeightShowsOneDecimalAndWholeWeightsWithout() {
+        val lb = WeightUnit.LB
+        assertEquals("184.6", gramsToBodyWeightText(weightToGrams(BigDecimal("184.6"), lb), lb))
+        assertEquals("153.8", gramsToBodyWeightText(weightToGrams(BigDecimal("153.8"), lb), lb))
+        assertEquals("200", gramsToBodyWeightText(weightToGrams(BigDecimal("200"), lb), lb))
+        assertEquals("184", gramsToBodyWeightText(weightToGrams(BigDecimal("184.0"), lb), lb))
+        assertEquals("0.1", gramsToBodyWeightText(weightToGrams(BigDecimal("0.1"), lb), lb))
+        // Two typed decimals round to one; 199.96 lb reads as the whole 200.
+        assertEquals("200", gramsToBodyWeightText(weightToGrams(BigDecimal("199.96"), lb), lb))
+    }
+
+    @Test
+    fun bodyWeightInKilogramsFollowsTheSameRule() {
+        assertEquals("90", gramsToBodyWeightText(90_000, WeightUnit.KG))
+        assertEquals("83.7", gramsToBodyWeightText(83_733, WeightUnit.KG))
+        assertEquals("0.1", gramsToBodyWeightText(100, WeightUnit.KG))
+    }
 }
