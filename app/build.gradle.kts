@@ -1,3 +1,5 @@
+import javax.xml.parsers.DocumentBuilderFactory
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -97,4 +99,34 @@ val checkMovementSeed =
 
 tasks.named("check") {
     dependsOn(checkMovementSeed)
+}
+
+// The connected test task reports success when the test worker finds no
+// device and runs nothing, so a green connectedCheck alone proves nothing.
+val checkConnectedTestsRan =
+    tasks.register("checkConnectedTestsRan") {
+        group = "verification"
+        description = "Fails when the instrumented test run executed no tests."
+        val resultsDir = layout.buildDirectory.dir("outputs/androidTest-results/connected/debug")
+        doLast {
+            val resultFiles =
+                resultsDir
+                    .get()
+                    .asFile
+                    .listFiles { file -> file.name.startsWith("TEST-") && file.extension == "xml" }
+                    .orEmpty()
+            if (resultFiles.isEmpty()) {
+                throw GradleException("No instrumented test results found; was a device connected?")
+            }
+            val documentBuilder = DocumentBuilderFactory.newInstance().newDocumentBuilder()
+            val testCount = resultFiles.sumOf { documentBuilder.parse(it).getElementsByTagName("testcase").length }
+            if (testCount == 0) {
+                throw GradleException("The instrumented test run executed 0 tests; see ${resultFiles.joinToString()}")
+            }
+            logger.lifecycle("Instrumented tests executed: $testCount")
+        }
+    }
+
+tasks.matching { it.name == "connectedDebugAndroidTest" }.configureEach {
+    finalizedBy(checkConnectedTestsRan)
 }

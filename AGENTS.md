@@ -55,6 +55,11 @@ since gesture navigation arrived in API 29. Only one emulator runs at a time.
 Each start rewrites the AVD's config and wipes its data. The AndroidX test
 orchestrator clears app data between instrumented tests.
 
+The connected test task passes even when it finds no device and runs nothing,
+so `checkConnectedTestsRan` runs after it and fails the build unless the result
+XML in `app/build/outputs/androidTest-results/connected/debug/` holds at least
+one test case. It prints the count it found.
+
 Either emulator uses console port 5556 and appears as `emulator-5556`, so it
 never takes 5554 from another project's emulator. It registers with the default
 adb server on port 5037, which other projects on the machine share. `stop`
