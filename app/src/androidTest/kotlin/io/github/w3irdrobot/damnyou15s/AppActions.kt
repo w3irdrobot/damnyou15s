@@ -1,6 +1,7 @@
 package io.github.w3irdrobot.damnyou15s
 
 import android.view.KeyEvent
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -16,7 +17,7 @@ import kotlinx.coroutines.flow.first
 
 // Shared steps for the instrumented tests, written the way a person uses the app.
 
-internal const val BENCH_PRESS = "Bench Press"
+internal const val BENCH_PRESS = "Barbell Bench Press - Medium Grip"
 internal const val WAIT_MILLIS = 10_000L
 
 // The app ignores Log taps for a second after a set is logged; a bit longer here.
@@ -44,9 +45,15 @@ internal fun AppRule.addMovement(name: String) {
     if (isEmptyWorkout) {
         onNodeWithText("Add movement").performClick()
     }
-    waitForText(name)
-    onNodeWithText(name).performClick()
+    searchMovements(name)
+    val result = hasText(name) and !hasSetTextAction()
+    waitUntil(WAIT_MILLIS) { onAllNodes(result).fetchSemanticsNodes().isNotEmpty() }
+    onNode(result).performClick()
     waitForText("Log set", substring = true)
+}
+
+internal fun AppRule.searchMovements(query: String) {
+    onNodeWithContentDescription("Search movements").performTextInput(query)
 }
 
 internal fun AppRule.typeSet(

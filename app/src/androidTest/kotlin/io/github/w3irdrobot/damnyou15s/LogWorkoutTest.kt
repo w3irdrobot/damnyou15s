@@ -32,7 +32,7 @@ import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 
-private const val BACK_SQUAT = "Back Squat"
+private const val BACK_SQUAT = "Barbell Squat"
 
 // Tap offsets in pixels: from a button into blank card space, and from the top
 // of the dialog onto the scrim.

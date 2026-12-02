@@ -115,7 +115,7 @@ private fun AppDestinations(
             ActiveWorkoutScreen(
                 viewModel = viewModel { ActiveWorkoutViewModel(container.workoutRepository, container.clock) },
                 pickedMovement = pickedMovement,
-                onPickedMovementHandled = { entry.savedStateHandle.remove<Long>(PICKED_MOVEMENT_KEY) },
+                onPickedMovementHandled = { entry.savedStateHandle.set<Long?>(PICKED_MOVEMENT_KEY, null) },
                 onBack = { entry.ifResumed { navController.popBackStack() } },
                 onAddMovement = { workoutId ->
                     entry.ifResumed { navController.navigate(MovementPickerRoute(workoutId)) }
@@ -132,7 +132,10 @@ private fun AppDestinations(
         composable<MovementPickerRoute> { entry ->
             val route = entry.toRoute<MovementPickerRoute>()
             MovementPickerScreen(
-                viewModel = viewModel { MovementPickerViewModel(route.workoutId, container.workoutRepository) },
+                viewModel =
+                    viewModel {
+                        MovementPickerViewModel(route.workoutId, container.workoutRepository, container.clock)
+                    },
                 onBack = { entry.ifResumed { navController.popBackStack() } },
                 onPicked = { workoutMovementId ->
                     entry.ifResumed {

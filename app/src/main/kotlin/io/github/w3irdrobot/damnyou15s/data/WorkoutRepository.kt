@@ -72,19 +72,6 @@ class WorkoutRepository(
         }
     }
 
-    suspend fun addMovement(
-        workoutId: Long,
-        movementName: String,
-    ): Long =
-        database.withTransaction {
-            val existing = movementDao.findByName(movementName)
-            val movementId =
-                existing?.id ?: movementDao.insert(
-                    Movement(name = movementName, kind = MovementKind.WEIGHT_REPS, isCustom = false),
-                )
-            workoutDao.addMovement(workoutId, movementId)
-        }
-
     suspend fun logSet(
         workoutMovementId: Long,
         weightGrams: Int?,

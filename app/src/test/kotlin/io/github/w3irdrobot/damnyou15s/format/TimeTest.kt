@@ -80,6 +80,36 @@ class TimeTest {
     }
 
     @Test
+    fun recentDayLabelsTheCurrentCalendarDayToday() {
+        assertEquals("Today", formatRecentDay(chicago("2026-12-01T00:01"), NOW, CHICAGO))
+    }
+
+    @Test
+    fun recentDayUsesTheWeekdayForYesterday() {
+        assertEquals("Mon", formatRecentDay(chicago("2026-11-30T23:59"), NOW, CHICAGO))
+    }
+
+    @Test
+    fun recentDayUsesTheWeekdaySixDaysAgo() {
+        assertEquals("Wed", formatRecentDay(chicago("2026-11-25T09:00"), NOW, CHICAGO))
+    }
+
+    @Test
+    fun recentDayUsesTheDateSevenDaysAgo() {
+        assertEquals("Nov 24", formatRecentDay(chicago("2026-11-24T09:00"), NOW, CHICAGO))
+    }
+
+    @Test
+    fun recentDayOmitsTheYearForOlderDatesThisYear() {
+        assertEquals("Mar 8", formatRecentDay(chicago("2026-03-08T09:00"), NOW, CHICAGO))
+    }
+
+    @Test
+    fun recentDayIncludesTheYearForDatesInOtherYears() {
+        assertEquals("Dec 1, 2025", formatRecentDay(chicago("2025-12-01T09:00"), NOW, CHICAGO))
+    }
+
+    @Test
     fun monthHeadingSpellsTheMonth() {
         assertEquals("December 2026", formatMonth(YearMonth.of(2026, 12)))
     }

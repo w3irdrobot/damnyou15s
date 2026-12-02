@@ -82,3 +82,23 @@ fun formatDay(
 
 /** "December 2026" */
 fun formatMonth(month: YearMonth): String = MONTH.format(month)
+
+private val WEEKDAY = DateTimeFormatter.ofPattern("EEE", Locale.US)
+private val MONTH_DAY = DateTimeFormatter.ofPattern("MMM d", Locale.US)
+private val MONTH_DAY_YEAR = DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.US)
+
+/** The picker shows a weekday for the past few days, then a calendar date. */
+fun formatRecentDay(
+    instant: Instant,
+    now: Instant,
+    zone: ZoneId,
+): String {
+    val used = instant.atZone(zone).toLocalDate()
+    val today = now.atZone(zone).toLocalDate()
+    return when {
+        used == today -> "Today"
+        !used.isBefore(today.minusDays(6)) && used.isBefore(today) -> WEEKDAY.format(used)
+        used.year == today.year -> MONTH_DAY.format(used)
+        else -> MONTH_DAY_YEAR.format(used)
+    }
+}

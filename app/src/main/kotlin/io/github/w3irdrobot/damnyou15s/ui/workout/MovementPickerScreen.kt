@@ -1,10 +1,13 @@
 package io.github.w3irdrobot.damnyou15s.ui.workout
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -13,35 +16,109 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.github.w3irdrobot.damnyou15s.ui.components.AppTopBar
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.w3irdrobot.damnyou15s.data.MovementUsage
+import io.github.w3irdrobot.damnyou15s.ui.components.SearchField
+import io.github.w3irdrobot.damnyou15s.ui.components.SectionLabel
+import io.github.w3irdrobot.damnyou15s.ui.theme.Palette
 import io.github.w3irdrobot.damnyou15s.ui.theme.Spacing
 
-private val ROW_MIN_HEIGHT = 56.dp
+private val ROW_MIN_HEIGHT = 52.dp
 
-/** A plain list of the starter movements; not drawn in the frames (D-026). */
 @Composable
 fun MovementPickerScreen(
     viewModel: MovementPickerViewModel,
     onBack: () -> Unit,
     onPicked: (workoutMovementId: Long) -> Unit,
 ) {
-    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-        AppTopBar(title = "Add movement", onBack = onBack)
-        LazyColumn(Modifier.fillMaxSize()) {
-            items(viewModel.movements) { name ->
-                Text(
-                    text = name,
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .clickable { viewModel.pick(name, onPicked) }
-                            .heightIn(min = ROW_MIN_HEIGHT)
-                            .padding(horizontal = Spacing.s6, vertical = Spacing.s4),
-                    style = MaterialTheme.typography.bodyLarge,
-                )
+    val query = viewModel.queryField.text.toString()
+    val results by viewModel.results.collectAsStateWithLifecycle()
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val focusManager = LocalFocusManager.current
+
+    Column(
+        Modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .imePadding(),
+    ) {
+        SearchField(
+            state = viewModel.queryField,
+            onBack = onBack,
+            placeholder = "Search movements",
+        )
+        val current = results
+        if (current != null && current.query == query) {
+            key(query) {
+                MovementResults(current, query, viewModel::recentDay) {
+                    if (lifecycle.currentState == Lifecycle.State.RESUMED) {
+                        focusManager.clearFocus()
+                        viewModel.pick(it, onPicked)
+                    }
+                }
             }
+        }
+    }
+}
+
+@Composable
+private fun MovementResults(
+    results: PickerResults,
+    query: String,
+    recentDay: (MovementUsage) -> String?,
+    onPick: (Long) -> Unit,
+) {
+    val topPadding = if (query.isBlank()) Spacing.s1 else 0.dp
+    LazyColumn(Modifier.fillMaxSize().padding(top = topPadding)) {
+        if (query.isBlank()) {
+            if (results.recent.isNotEmpty()) {
+                item { SectionLabel("Recent", Modifier.padding(horizontal = Spacing.s4), topPadding = Spacing.s2) }
+                items(results.recent, key = { it.movement.id }) {
+                    MovementRow(it, recentDay(it), onPick)
+                }
+            }
+            item { SectionLabel("All movements", Modifier.padding(horizontal = Spacing.s4)) }
+        }
+        items(results.movements, key = { it.movement.id }) {
+            MovementRow(it, if (query.isBlank()) null else recentDay(it), onPick)
+        }
+    }
+}
+
+@Composable
+private fun MovementRow(
+    usage: MovementUsage,
+    date: String?,
+    onPick: (Long) -> Unit,
+) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clickable { onPick(usage.movement.id) }
+                .heightIn(min = ROW_MIN_HEIGHT)
+                .padding(horizontal = Spacing.s6, vertical = Spacing.s2),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.s3),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = usage.movement.name,
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Medium,
+        )
+        if (date != null) {
+            Text(date, style = MaterialTheme.typography.bodyMedium, color = Palette.inkMuted)
         }
     }
 }

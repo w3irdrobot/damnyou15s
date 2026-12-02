@@ -12,20 +12,24 @@ data class MovementUsage(
     @Embedded val movement: Movement,
     val lastUsed: Instant?,
     val workoutCount: Int,
+    val lastUnloggedEntryId: Long?,
 )
 
 @Dao
 interface MovementDao {
-    @Query("SELECT * FROM Movement WHERE name = :name LIMIT 1")
-    suspend fun findByName(name: String): Movement?
-
     @Query("SELECT name FROM Movement")
     suspend fun names(): List<String>
 
+    // For entries without sets, schema v1 records insertion order through the generated entry ID.
     @Query(
         """
         SELECT Movement.*, MAX(COALESCE(SetEntry.loggedAt, Workout.startedAt)) AS lastUsed,
-               COUNT(DISTINCT WorkoutMovement.workoutId) AS workoutCount
+               COUNT(DISTINCT WorkoutMovement.workoutId) AS workoutCount,
+               CASE
+                   WHEN MAX(SetEntry.loggedAt) IS NULL OR
+                        MAX(CASE WHEN SetEntry.id IS NULL THEN Workout.startedAt END) > MAX(SetEntry.loggedAt)
+                   THEN MAX(CASE WHEN SetEntry.id IS NULL THEN WorkoutMovement.id END)
+               END AS lastUnloggedEntryId
         FROM Movement
         LEFT JOIN WorkoutMovement ON WorkoutMovement.movementId = Movement.id
         LEFT JOIN Workout ON Workout.id = WorkoutMovement.workoutId

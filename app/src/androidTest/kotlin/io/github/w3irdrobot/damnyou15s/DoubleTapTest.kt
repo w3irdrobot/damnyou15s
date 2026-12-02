@@ -21,7 +21,7 @@ import org.junit.Test
 import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 
-private const val DIPS = "Dips"
+private const val DIPS = "Bench Dips"
 
 // A quick double tap; the final review saw both bugs at 0.08 to 0.6 s.
 private const val DOUBLE_TAP_GAP_MILLIS = 150L
@@ -74,9 +74,23 @@ class DoubleTapTest {
     }
 
     @Test
+    fun doubleTapOnThePickerBackArrowStaysInTheWorkout() {
+        compose.startWorkout()
+        compose.waitForIdle()
+        compose.tapTwice(compose.onNodeWithText("Add movement"))
+        compose.waitForText("ALL MOVEMENTS")
+
+        compose.tapTwice(compose.onNodeWithContentDescription("Back"))
+
+        compose.waitForText("Nothing logged yet")
+        compose.onNodeWithText("Nothing logged yet").assertIsDisplayed()
+    }
+
+    @Test
     fun doubleTapOnAMovementAddsItOnceAndStaysInTheWorkout() {
         compose.startWorkout()
         compose.onNodeWithText("Add movement").performClick()
+        compose.searchMovements("dips")
         compose.waitForText(DIPS)
 
         compose.tapTwice(compose.onNodeWithText(DIPS))
