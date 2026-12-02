@@ -5,6 +5,7 @@ import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.w3irdrobot.damnyou15s.data.MovementKind
 import io.github.w3irdrobot.damnyou15s.data.SetEntry
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
 import io.github.w3irdrobot.damnyou15s.data.WorkoutWithMovements
@@ -35,6 +36,7 @@ import java.time.Instant
 data class MovementUi(
     val workoutMovementId: Long,
     val name: String,
+    val kind: MovementKind,
     val sets: List<SetEntry>,
     val summary: String,
     val count: String,
@@ -132,7 +134,9 @@ class ActiveWorkoutViewModel(
             return
         }
         val state = uiState.value as? ActiveWorkoutUiState.Active ?: return
-        val movementId = state.openMovementId ?: return
+        val movement = state.openMovement ?: return
+        if (movement.kind != MovementKind.WEIGHT_REPS) return
+        val movementId = movement.workoutMovementId
         val typed = state.input
         val reps = typed.repsCount
         if (!typed.isLoggable || reps == null) {
@@ -172,6 +176,7 @@ class ActiveWorkoutViewModel(
                 MovementUi(
                     workoutMovementId = entry.workoutMovement.id,
                     name = entry.movement.name,
+                    kind = entry.movement.kind,
                     sets = entry.sets,
                     summary = setsSummary(entry.sets),
                     count = setCount(entry.sets.size),

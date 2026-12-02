@@ -37,6 +37,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.w3irdrobot.damnyou15s.R
+import io.github.w3irdrobot.damnyou15s.data.MovementKind
 import io.github.w3irdrobot.damnyou15s.ui.components.AppButton
 import io.github.w3irdrobot.damnyou15s.ui.components.BackButton
 import io.github.w3irdrobot.damnyou15s.ui.components.ButtonSize
@@ -232,6 +233,19 @@ private fun OpenMovement(
     input: SetInput,
     onLogSet: () -> Unit,
 ) {
+    val unavailableMessage =
+        when (movement.kind) {
+            MovementKind.DISTANCE -> "Distance logging isn’t available yet."
+            MovementKind.TIME -> "Time logging isn’t available yet."
+            MovementKind.WEIGHT_REPS -> null
+        }
+    if (unavailableMessage != null) {
+        MovementCard(name = movement.name) {
+            movement.sets.forEach { set -> SetRow(set) }
+            Text(unavailableMessage, Modifier.padding(Spacing.s4), color = Palette.inkMuted)
+        }
+        return
+    }
     val focusManager = LocalFocusManager.current
     val logButton = remember { BringIntoViewRequester() }
     val keypadHeight = WindowInsets.ime.getBottom(LocalDensity.current)
