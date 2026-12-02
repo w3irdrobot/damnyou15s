@@ -1,6 +1,7 @@
 package io.github.w3irdrobot.damnyou15s.format
 
 import java.math.BigDecimal
+import java.math.MathContext
 import java.math.RoundingMode
 
 // Weights are stored in grams (D-004). Two decimals of a pound or a kilogram
@@ -22,3 +23,23 @@ fun gramsToWeightText(
         .divide(unit.gramsPerUnit, WEIGHT_DECIMALS, RoundingMode.HALF_UP)
         .stripTrailingZeros()
         .toPlainString()
+
+/** Grams as an amount in [unit], for chart geometry. */
+fun gramsToWeight(
+    grams: Int,
+    unit: WeightUnit,
+): Double = BigDecimal(grams).divide(unit.gramsPerUnit, MathContext.DECIMAL64).toDouble()
+
+/** The finest gridline step [weightAxisText] names exactly: one decimal. */
+const val WEIGHT_AXIS_STEP = 0.1
+
+/**
+ * A weight axis label in any unit: one decimal, trailing zeros dropped ("183",
+ * "183.5"). The chart puts gridlines on multiples of [WEIGHT_AXIS_STEP], so
+ * rounding only drops floating-point noise such as 184.60000000000002.
+ */
+fun weightAxisText(amount: Double): String =
+    withoutTrailingZeros(BigDecimal.valueOf(amount).setScale(1, RoundingMode.HALF_UP))
+
+/** "200" for 200.0, "184.6" for 184.6, never scientific notation. */
+private fun withoutTrailingZeros(value: BigDecimal): String = value.stripTrailingZeros().toPlainString()

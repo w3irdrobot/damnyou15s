@@ -36,6 +36,20 @@ class WeightTest {
     }
 
     @Test
+    fun axisLabelsDropTrailingZeros() {
+        assertEquals("183", weightAxisText(183.0))
+        assertEquals("183.5", weightAxisText(183.5))
+        // A gridline at 1846 steps of 0.1 is 184.60000000000002 as a Double.
+        assertEquals("184.6", weightAxisText(1846 * WEIGHT_AXIS_STEP))
+    }
+
+    @Test
+    fun gramsReadAsAnAmountInEitherUnitForTheChart() {
+        assertEquals(184.6, gramsToWeight(weightToGrams(BigDecimal("184.6"), WeightUnit.LB), WeightUnit.LB), 0.0011)
+        assertEquals(83.733, gramsToWeight(83_733, WeightUnit.KG), 1e-9)
+    }
+
+    @Test
     fun everyHundredthOfAPoundSurvivesTheRoundTrip() {
         assertEquals(emptyList<Int>(), roundTripMismatches(WeightUnit.LB, maxHundredths = 200_000))
     }
