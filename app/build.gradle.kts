@@ -30,6 +30,8 @@ android {
 
     buildFeatures {
         compose = true
+        // Settings shows the version name.
+        buildConfig = true
     }
 
     testOptions {

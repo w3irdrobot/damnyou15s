@@ -28,6 +28,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import io.github.w3irdrobot.damnyou15s.AppContainer
+import io.github.w3irdrobot.damnyou15s.BuildConfig
 import io.github.w3irdrobot.damnyou15s.R
 import io.github.w3irdrobot.damnyou15s.ui.history.HistoryScreen
 import io.github.w3irdrobot.damnyou15s.ui.history.HistoryViewModel
@@ -35,6 +36,8 @@ import io.github.w3irdrobot.damnyou15s.ui.history.WorkoutDetailScreen
 import io.github.w3irdrobot.damnyou15s.ui.history.WorkoutDetailViewModel
 import io.github.w3irdrobot.damnyou15s.ui.home.HomeScreen
 import io.github.w3irdrobot.damnyou15s.ui.home.HomeViewModel
+import io.github.w3irdrobot.damnyou15s.ui.settings.SettingsScreen
+import io.github.w3irdrobot.damnyou15s.ui.settings.SettingsViewModel
 import io.github.w3irdrobot.damnyou15s.ui.summary.StopSummaryScreen
 import io.github.w3irdrobot.damnyou15s.ui.summary.StopSummaryViewModel
 import io.github.w3irdrobot.damnyou15s.ui.theme.Palette
@@ -52,6 +55,9 @@ object HistoryRoute
 
 @Serializable
 object ActiveWorkoutRoute
+
+@Serializable
+object SettingsRoute
 
 @Serializable
 data class MovementPickerRoute(
@@ -129,6 +135,14 @@ private fun AppDestinations(
                 viewModel = viewModel { HomeViewModel(container.workoutRepository, container.clock) },
                 notificationPermission = container.notificationPermission,
                 onOpenWorkout = { entry.ifResumed { navController.navigate(ActiveWorkoutRoute) } },
+                onOpenSettings = { entry.ifResumed { navController.navigate(SettingsRoute) } },
+            )
+        }
+        composable<SettingsRoute> { entry ->
+            SettingsScreen(
+                viewModel = viewModel { SettingsViewModel(container.unitSettings, container.appScope) },
+                version = BuildConfig.VERSION_NAME,
+                onBack = { entry.ifResumed { navController.popBackStack() } },
             )
         }
         composable<HistoryRoute> { entry ->
