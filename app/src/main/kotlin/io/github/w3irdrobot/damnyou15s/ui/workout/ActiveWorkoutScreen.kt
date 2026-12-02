@@ -35,7 +35,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.w3irdrobot.damnyou15s.R
@@ -261,6 +264,7 @@ private fun OpenMovement(
         name = movement.name,
         contentPadding = PaddingValues(start = Spacing.s2, top = Spacing.s2, end = Spacing.s2, bottom = Spacing.s4),
     ) {
+        movement.lastTime?.let { LastTimeLine(it) }
         movement.sets.forEach { set -> SetRow(set, movement.kind, movement.units) }
         Row(
             modifier = Modifier.padding(start = Spacing.s2, top = Spacing.s4, end = Spacing.s2, bottom = Spacing.s3),
@@ -360,5 +364,21 @@ private fun RowScope.TimeField(
         error = error,
         onFocus = { onFocus(state) },
         outputTransformation = DigitsAsClock,
+    )
+}
+
+/** "Last time, Nov 24: 225 × 5 · 225 × 5 · 225 × 4", the sets in the brighter ink, as drawn. */
+@Composable
+private fun LastTimeLine(lastTime: LastTime) {
+    val text =
+        buildAnnotatedString {
+            append("${lastTime.label} ")
+            withStyle(SpanStyle(color = Palette.ink)) { append(lastTime.sets) }
+        }
+    Text(
+        text = text,
+        modifier = Modifier.padding(start = Spacing.s2, end = Spacing.s2, bottom = Spacing.s2),
+        style = MaterialTheme.typography.bodyMedium,
+        color = Palette.inkMuted,
     )
 }

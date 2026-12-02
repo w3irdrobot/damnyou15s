@@ -180,6 +180,29 @@ class LogWorkoutTest {
     }
 
     @Test
+    fun theOpenMovementShowsWhatWasLoggedLastTime() {
+        compose.startWorkoutWithOneSet()
+        compose.logSet(2)
+        compose.onNodeWithText("Stop").performClick()
+        compose.onNodeWithText("Finish").performClick()
+        compose.waitForText("Done")
+        compose.onNodeWithText("Done").performClick()
+
+        compose.startWorkout()
+        compose.addMovement(BENCH_PRESS)
+
+        compose.waitForText("Last time, Today: 225 × 5 · 225 × 5")
+    }
+
+    @Test
+    fun aMovementNeverLoggedBeforeShowsNoLastTime() {
+        compose.startWorkout()
+        compose.addMovement(BENCH_PRESS)
+
+        compose.onNodeWithText("Last time", substring = true).assertDoesNotExist()
+    }
+
+    @Test
     fun aSetWithoutWeightIsLoggedAsBodyweight() {
         compose.startWorkout()
         compose.addMovement(BENCH_PRESS)

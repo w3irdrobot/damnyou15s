@@ -12,6 +12,7 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.w3irdrobot.damnyou15s.data.DistanceScale
+import io.github.w3irdrobot.damnyou15s.data.LastSession
 import io.github.w3irdrobot.damnyou15s.data.MovementKind
 import io.github.w3irdrobot.damnyou15s.data.SetEntry
 import io.github.w3irdrobot.damnyou15s.data.UnitSettings
@@ -23,6 +24,7 @@ import io.github.w3irdrobot.damnyou15s.format.durationToDigits
 import io.github.w3irdrobot.damnyou15s.format.formatClockTime
 import io.github.w3irdrobot.damnyou15s.format.formatDuration
 import io.github.w3irdrobot.damnyou15s.format.formatElapsed
+import io.github.w3irdrobot.damnyou15s.format.formatRecentDay
 import io.github.w3irdrobot.damnyou15s.format.movementCount
 import io.github.w3irdrobot.damnyou15s.format.setCount
 import io.github.w3irdrobot.damnyou15s.format.setsSummary
@@ -37,6 +39,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -53,6 +56,14 @@ data class MovementUi(
     val units: DisplayUnits,
     val summary: String,
     val count: String,
+    /** The sets from the last earlier workout with this movement; null if it was never logged. */
+    val lastTime: LastTime?,
+)
+
+/** "Last time, Nov 24:" then "225 × 5 · 225 × 5 · 225 × 4", drawn in two colors. */
+data class LastTime(
+    val label: String,
+    val sets: String,
 )
 
 sealed interface ActiveWorkoutUiState {
@@ -105,6 +116,12 @@ class ActiveWorkoutViewModel(
             if (active == null) flowOf(null) else repository.workout(active.id)
         }
 
+    /** The workout with each movement's last session before it, read again as the workout changes. */
+    private val workoutWithHistory =
+        workout.mapLatest { current ->
+            current?.let { WorkoutWithHistory(it, lastSessionsBefore(it)) }
+        }
+
     /** The last Log tap's write; further taps are ignored while it runs. */
     private var logging: Job? = null
 
@@ -140,11 +157,11 @@ class ActiveWorkoutViewModel(
         }
 
     val uiState: StateFlow<ActiveWorkoutUiState> =
-        combine(workout, fieldText, ticker(clock)) { workout, text, now ->
+        combine(workoutWithHistory, fieldText, ticker(clock)) { log, text, now ->
             when {
-                workout == null -> ActiveWorkoutUiState.NoActiveWorkout
+                log == null -> ActiveWorkoutUiState.NoActiveWorkout
                 text.units == null -> ActiveWorkoutUiState.Loading
-                else -> activeState(workout, text, text.units, now)
+                else -> activeState(log, text, text.units, now)
             }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), ActiveWorkoutUiState.Loading)
 
@@ -314,18 +331,38 @@ class ActiveWorkoutViewModel(
         }
     }
 
+    private suspend fun lastSessionsBefore(workout: WorkoutWithMovements): Map<Long, LastSession> =
+        workout.movements
+            .mapNotNull { entry ->
+                val movementId = entry.movement.id
+                val session = repository.lastSession(movementId, before = workout.workout.startedAt)
+                session?.let { movementId to it }
+            }.toMap()
+
+    private fun lastTime(
+        session: LastSession,
+        kind: MovementKind,
+        units: DisplayUnits,
+        now: Instant,
+    ): LastTime {
+        val day = formatRecentDay(session.startedAt, now, clock.zone)
+        return LastTime(label = "Last time, $day:", sets = setsSummary(session.sets, kind, units))
+    }
+
     private fun activeState(
-        workout: WorkoutWithMovements,
+        log: WorkoutWithHistory,
         text: FieldText,
         units: DisplayUnits,
         now: Instant,
     ): ActiveWorkoutUiState.Active {
+        val workout = log.workout
         val startedAt = workout.workout.startedAt
         val elapsed = Duration.between(startedAt, now)
         val movements =
             workout.movements.map { entry ->
                 val kind = entry.movement.kind
                 val movementUnits = units.forScale(entry.movement.distanceScale)
+                val lastSession = log.lastSessions[entry.movement.id]
                 MovementUi(
                     workoutMovementId = entry.workoutMovement.id,
                     movementId = entry.movement.id,
@@ -335,6 +372,7 @@ class ActiveWorkoutViewModel(
                     units = movementUnits,
                     summary = setsSummary(entry.sets, kind, movementUnits),
                     count = setCount(entry.sets.size),
+                    lastTime = lastSession?.let { lastTime(it, kind, movementUnits, now) },
                 )
             }
         val open =
@@ -351,6 +389,12 @@ class ActiveWorkoutViewModel(
         )
     }
 }
+
+private data class WorkoutWithHistory(
+    val workout: WorkoutWithMovements,
+    /** By movement id; a movement never logged before has none. */
+    val lastSessions: Map<Long, LastSession>,
+)
 
 /**
  * The open movement's text fields; its kind decides which ones show. The

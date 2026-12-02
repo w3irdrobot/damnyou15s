@@ -90,6 +90,20 @@ abstract class WorkoutDao {
         return insertSet(withValues)
     }
 
+    /**
+     * The movement's sets from the latest workout started before [before]
+     * that logged any, or null if none did. A workout where it was added but
+     * nothing was logged is skipped.
+     */
+    @Transaction
+    open suspend fun lastSession(
+        movementId: Long,
+        before: Instant,
+    ): LastSession? {
+        val workout = latestWorkoutLogging(movementId, before) ?: return null
+        return LastSession(startedAt = workout.startedAt, sets = setsOf(workout.id, movementId))
+    }
+
     @Insert
     protected abstract suspend fun insertWorkout(workout: Workout): Long
 
@@ -113,6 +127,35 @@ abstract class WorkoutDao {
 
     @Query("SELECT COALESCE(MAX(position), 0) FROM WorkoutMovement WHERE workoutId = :workoutId")
     protected abstract suspend fun lastMovementPosition(workoutId: Long): Int
+
+    @Query(
+        """
+        SELECT Workout.* FROM Workout
+        JOIN WorkoutMovement ON WorkoutMovement.workoutId = Workout.id
+        WHERE WorkoutMovement.movementId = :movementId
+          AND Workout.startedAt < :before
+          AND EXISTS (SELECT 1 FROM SetEntry WHERE SetEntry.workoutMovementId = WorkoutMovement.id)
+        ORDER BY Workout.startedAt DESC
+        LIMIT 1
+        """,
+    )
+    protected abstract suspend fun latestWorkoutLogging(
+        movementId: Long,
+        before: Instant,
+    ): Workout?
+
+    @Query(
+        """
+        SELECT SetEntry.* FROM SetEntry
+        JOIN WorkoutMovement ON WorkoutMovement.id = SetEntry.workoutMovementId
+        WHERE WorkoutMovement.workoutId = :workoutId AND WorkoutMovement.movementId = :movementId
+        ORDER BY SetEntry.position
+        """,
+    )
+    protected abstract suspend fun setsOf(
+        workoutId: Long,
+        movementId: Long,
+    ): List<SetEntry>
 
     @Query("SELECT COALESCE(MAX(position), 0) FROM SetEntry WHERE workoutMovementId = :workoutMovementId")
     protected abstract suspend fun lastSetPosition(workoutMovementId: Long): Int

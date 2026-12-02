@@ -29,6 +29,8 @@ import java.time.ZoneOffset
 
 private const val DATABASE_FILE = "workout-dao-test.db"
 private val START = Instant.parse("2026-12-01T23:32:00Z")
+private val NOV_24 = Instant.parse("2026-11-24T23:32:00Z")
+private val NOV_27 = Instant.parse("2026-11-27T23:32:00Z")
 private const val BENCH_PRESS = "Barbell Bench Press - Medium Grip"
 private const val BACK_SQUAT = "Barbell Squat"
 private const val ROWING = "Rowing, Stationary"
@@ -220,6 +222,41 @@ class WorkoutDaoTest {
                     .single { it.movement.id == benchId }
                     .movement
             assertNull(bench.distanceScale)
+        }
+
+    @Test
+    fun lastSessionIsTheLatestEarlierWorkoutThatLoggedTheMovement() =
+        runTest {
+            logBench(at = NOV_24, reps = listOf(5, 5, 4))
+            logBench(at = NOV_27, reps = listOf(6))
+            val current = repository.startWorkout()
+            val benchId = pickMovement(current, BENCH_PRESS)
+            repository.logSet(benchId, SetValues.WeightReps(weightGrams = GRAMS_225_LB, reps = 8))
+
+            val last = repository.lastSession(seededId(BENCH_PRESS), before = START)
+
+            assertEquals(NOV_27, last?.startedAt)
+            assertEquals(listOf(6), last?.sets?.map { it.reps })
+        }
+
+    @Test
+    fun lastSessionSkipsAWorkoutWhereTheMovementHadNoSets() =
+        runTest {
+            logBench(at = NOV_24, reps = listOf(5, 5, 4))
+            logBench(at = NOV_27, reps = emptyList())
+
+            val last = repository.lastSession(seededId(BENCH_PRESS), before = START)
+
+            assertEquals(NOV_24, last?.startedAt)
+            assertEquals(listOf(5, 5, 4), last?.sets?.map { it.reps })
+        }
+
+    @Test
+    fun aMovementNeverLoggedBeforeHasNoLastSession() =
+        runTest {
+            logBench(at = NOV_24, reps = listOf(5))
+
+            assertNull(repository.lastSession(seededId(BACK_SQUAT), before = START))
         }
 
     @Test
@@ -460,8 +497,22 @@ class WorkoutDaoTest {
             .allowMainThreadQueries()
             .build()
 
-    private fun repositoryOn(database: AppDatabase) =
-        WorkoutRepository(database, Clock.fixed(START, ZoneOffset.UTC)) {
-            readBundledMovements(context.assets)
-        }
+    private fun repositoryOn(
+        database: AppDatabase,
+        now: Instant = START,
+    ) = WorkoutRepository(database, Clock.fixed(now, ZoneOffset.UTC)) {
+        readBundledMovements(context.assets)
+    }
+
+    /** A finished workout started [at] with bench press sets of [reps] at 225 lb; none still adds the movement. */
+    private suspend fun logBench(
+        at: Instant,
+        reps: List<Int>,
+    ) {
+        val past = repositoryOn(database, now = at)
+        val workoutId = past.startWorkout()
+        val benchId = past.addMovement(workoutId, seededId(BENCH_PRESS))
+        reps.forEach { past.logSet(benchId, SetValues.WeightReps(weightGrams = GRAMS_225_LB, reps = it)) }
+        past.finishWorkout(workoutId)
+    }
 }

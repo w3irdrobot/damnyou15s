@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.Clock
+import java.time.Instant
 
 private val NAME_WHITESPACE = Regex("[\\p{javaWhitespace}\\p{Zs}]+")
 
@@ -71,6 +72,11 @@ class WorkoutRepository(
             workoutDao.addMovement(workoutId, movementId)
         }
     }
+
+    suspend fun lastSession(
+        movementId: Long,
+        before: Instant,
+    ): LastSession? = workoutDao.lastSession(movementId, before)
 
     /** Switches a distance movement between mi/km and ft/m; its sets keep their stored millimeters (D-023). */
     suspend fun setDistanceScale(
