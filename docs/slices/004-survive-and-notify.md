@@ -1,6 +1,6 @@
 ---
 id: "004"
-status: in_progress
+status: done
 depends_on: ["001"]
 blockers: []
 ---
@@ -84,4 +84,45 @@ needs an API 26 system image in the dev shell; add it in this slice.
 
 ## Results
 
-Not started.
+Done 2026-12-02, merged to `master` as six signed commits, `853ab48` ("Add an
+API 26 emulator to the dev shell") through `0be4081` ("Fail the instrumented
+test run when it executes no tests"). Implementer Maple inkling-2-small for
+three rounds, then Claude Opus 5.5 for the fix pass, the rebase onto slice 002,
+and the tooling fix; reviewer Codex gpt-6.2-sol; independent final review and
+re-check by Claude Fable 5.2. Evidence is in the PM's git-ignored
+`.pm/evidence/004/`.
+
+Foreground service type: `specialUse`, recorded as D-029.
+
+Acceptance criteria, all met:
+
+- Force-stop and relaunch keep the workout, its sets, and its start time:
+  checked by hand on API 35 and API 26 by the final reviewer (force-stop, a
+  real SIGKILL with a new PID, and a reboot), with the database rows unchanged.
+- The notification shows elapsed time and the current movement as in D-024,
+  updates only while the screen is on, and a tap opens the workout without
+  stacking a second activity: `dumpsys notification`, shade screenshots,
+  `WorkoutNotificationTest`, `NotificationTapTest`.
+- Logging and stopping work with the permission denied: instrumented denial
+  and no-repeat tests; the system "Don't allow" path walked by hand in the
+  earlier rounds.
+- Stop removes the notification: by hand on both images.
+- Service type declared; no crash at service start on API 26 and API 35; boot
+  start works on API 35.
+- Format, lint, maintainability, history: every commit passes `check`; 38
+  instrumented tests pass on API 35 (counted from the result XML); the final
+  reviewer passed readability.
+
+Tooling changed here: slice 002's private adb server port made Gradle's test
+worker miss the emulator, so `connectedCheck` could pass while running nothing.
+The dev shell is back on the shared adb server, the emulator keeps its fixed
+console port 5556, `scripts/emulator.sh stop` stops only our emulator, and the
+new `checkConnectedTestsRan` task fails a device run that executed no tests.
+
+Carried to slice 005: a delayed Stop of one workout can consume the next
+workout's service start (narrow timing; the notification can go missing, no
+data is lost), and a `NotificationGateTest` that ignores its latch results.
+Noted for slice 006: a double tap on Stop on API 26 dismisses the dialog.
+
+Not checked: CI, the full instrumented suite on API 26 after the rebase, and
+the phone items in the [index](README.md).
