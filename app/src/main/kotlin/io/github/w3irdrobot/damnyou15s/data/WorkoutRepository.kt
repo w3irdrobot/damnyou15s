@@ -8,10 +8,6 @@ import kotlinx.coroutines.sync.withLock
 import java.time.Clock
 import java.time.Instant
 
-private val NAME_WHITESPACE = Regex("[\\p{javaWhitespace}\\p{Zs}]+")
-
-private fun String.normalizedMovementName(): String = trim().replace(NAME_WHITESPACE, " ")
-
 /** The workout log as the screens use it. */
 class WorkoutRepository(
     private val database: AppDatabase,
@@ -61,11 +57,10 @@ class WorkoutRepository(
         require(name.isNotBlank())
         seedMovements()
         return database.withTransaction {
-            val normalizedName = name.normalizedMovementName()
-            // Compare in Kotlin to use the same whitespace and Unicode case rules for all names.
-            if (movementDao.names().any { it.normalizedMovementName().equals(normalizedName, ignoreCase = true) }) {
+            if (movementDao.names().any { isSameMovementName(it, name) }) {
                 return@withTransaction null
             }
+            val normalizedName = name.normalizedMovementName()
             val distanceScale = if (kind == MovementKind.DISTANCE) DistanceScale.LONG else null
             val movement = Movement(name = normalizedName, kind = kind, distanceScale = distanceScale, isCustom = true)
             val movementId = movementDao.insert(movement)

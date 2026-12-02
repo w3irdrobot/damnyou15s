@@ -5,12 +5,15 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import io.github.w3irdrobot.damnyou15s.data.AppDatabase
+import io.github.w3irdrobot.damnyou15s.data.MovementKind
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
 import io.github.w3irdrobot.damnyou15s.data.readBundledMovements
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -22,6 +25,9 @@ import java.time.ZoneOffset
 private val START = Instant.parse("2026-12-01T23:32:00Z")
 private const val BENCH = "Barbell Bench Press - Medium Grip"
 private const val DUMBBELL_BENCH = "Dumbbell Bench Press"
+
+// A name the create sheet accepts that has no letters or digits to search by.
+private const val SYMBOLS_ONLY = "!!!"
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)
@@ -91,6 +97,40 @@ class MovementRankingTest {
             val matches = rankMovements(entries.reversed(), "bench").movements
 
             assertEquals(entries, matches)
+        }
+
+    @Test
+    fun createIsOfferedWhenMatchesHaveOtherNames() =
+        runTest {
+            val results = rankMovements(repository.movements.first(), "bench press")
+
+            assertTrue(results.movements.isNotEmpty())
+            assertTrue(results.offersCreate)
+        }
+
+    @Test
+    fun createIsNotOfferedForAnExistingNameInOtherCaseAndSpacing() =
+        runTest {
+            val results = rankMovements(repository.movements.first(), "  barbell  bench PRESS - medium grip ")
+
+            assertFalse(results.offersCreate)
+        }
+
+    @Test
+    fun createIsNotOfferedWithoutAQuery() =
+        runTest {
+            assertFalse(rankMovements(repository.movements.first(), " ").offersCreate)
+        }
+
+    @Test
+    fun aNameOfOnlySymbolsIsFoundByTypingItWhole() =
+        runTest {
+            repository.createMovement(repository.startWorkout(), SYMBOLS_ONLY, MovementKind.WEIGHT_REPS)
+
+            val results = rankMovements(repository.movements.first(), SYMBOLS_ONLY)
+
+            assertEquals(listOf(SYMBOLS_ONLY), results.movements.map { it.movement.name })
+            assertFalse(results.offersCreate)
         }
 
     private suspend fun assertBenchMatch(

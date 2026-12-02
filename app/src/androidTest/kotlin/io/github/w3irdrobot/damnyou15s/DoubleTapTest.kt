@@ -5,12 +5,15 @@ import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -24,6 +27,9 @@ import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 
 private const val DIPS = "Bench Dips"
+
+// Matches a screenful of movements but names none of them, so Create is offered below them.
+private const val PARTIAL_NAME = "bench press"
 
 // A quick double tap; the final review saw both bugs at 0.08 to 0.6 s.
 private const val DOUBLE_TAP_GAP_MILLIS = 150L
@@ -135,6 +141,27 @@ class DoubleTapTest {
 
         compose.waitForText("Log set 1")
         assertEquals(mapOf("Landmine Twist" to 0), runBlocking { repository.activeWorkoutMovements() })
+    }
+
+    @Test
+    fun doubleTapOnCreateBelowTheResultsOpensTheSheetAndAddsNothingElse() {
+        compose.startWorkout()
+        compose.onNodeWithText("Add movement").performClick()
+        compose.waitForText("ALL MOVEMENTS")
+        compose.searchMovements(PARTIAL_NAME)
+        compose.waitForText(BENCH_PRESS)
+        val createRow = hasText("Create “$PARTIAL_NAME”")
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(createRow)
+        // The keypad is up, so the first tap closing it moves the list under the second.
+        compose.waitUntil(WAIT_MILLIS) { compose.isKeypadShowing() }
+
+        compose.tapTwice(compose.onNode(createRow))
+
+        compose.waitForText("Create and add")
+        compose.onAllNodes(hasText("New movement")).assertCountEquals(1)
+        compose.onNodeWithText("Create and add").performClick()
+        compose.waitForText("Log set 1")
+        assertEquals(mapOf(PARTIAL_NAME to 0), runBlocking { repository.activeWorkoutMovements() })
     }
 
     @Test

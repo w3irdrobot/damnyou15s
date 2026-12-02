@@ -32,6 +32,7 @@ import io.github.w3irdrobot.damnyou15s.R
 import io.github.w3irdrobot.damnyou15s.data.MovementUsage
 import io.github.w3irdrobot.damnyou15s.ui.components.AppButton
 import io.github.w3irdrobot.damnyou15s.ui.components.ButtonSize
+import io.github.w3irdrobot.damnyou15s.ui.components.ButtonTone
 import io.github.w3irdrobot.damnyou15s.ui.components.SearchField
 import io.github.w3irdrobot.damnyou15s.ui.components.SectionLabel
 import io.github.w3irdrobot.damnyou15s.ui.ifResumed
@@ -54,6 +55,29 @@ fun MovementPickerScreen(
     val focusManager = LocalFocusManager.current
     var customName by rememberSaveable { mutableStateOf<String?>(null) }
 
+    // Once Create is tapped, taps on the list are ignored until the sheet is
+    // dismissed: the keypad closing slides the list down, and a second tap
+    // meant for Create would land on whichever movement moved under it.
+    val startCreating: () -> Unit = {
+        val isCreating = customName != null
+        if (!isCreating) {
+            lifecycleOwner.ifResumed {
+                focusManager.clearFocus()
+                viewModel.clearDuplicateName()
+                customName = query.trim()
+            }
+        }
+    }
+    val pick: (Long) -> Unit = { movementId ->
+        val isCreating = customName != null
+        if (!isCreating) {
+            lifecycleOwner.ifResumed {
+                focusManager.clearFocus()
+                viewModel.pick(movementId, onPicked)
+            }
+        }
+    }
+
     Column(
         Modifier
             .fillMaxSize()
@@ -68,22 +92,12 @@ fun MovementPickerScreen(
         )
         val current = results
         if (current != null && current.query == query) {
-            if (query.isNotBlank() && current.movements.isEmpty()) {
-                NoMovement(query, sheetOpen = customName != null) {
-                    lifecycleOwner.ifResumed {
-                        focusManager.clearFocus()
-                        viewModel.clearDuplicateName()
-                        customName = query.trim()
-                    }
-                }
+            val isNoMatch = current.movements.isEmpty() && current.offersCreate
+            if (isNoMatch) {
+                NoMovement(query, sheetOpen = customName != null, onCreate = startCreating)
             } else {
                 key(query) {
-                    MovementResults(current, query, viewModel::recentDay) {
-                        lifecycleOwner.ifResumed {
-                            focusManager.clearFocus()
-                            viewModel.pick(it, onPicked)
-                        }
-                    }
+                    MovementResults(current, query, viewModel::recentDay, onCreate = startCreating, onPick = pick)
                 }
             }
         }
@@ -108,6 +122,7 @@ private fun MovementResults(
     results: PickerResults,
     query: String,
     recentDay: (MovementUsage) -> String?,
+    onCreate: () -> Unit,
     onPick: (Long) -> Unit,
 ) {
     val topPadding = if (query.isBlank()) Spacing.s1 else 0.dp
@@ -123,6 +138,17 @@ private fun MovementResults(
         }
         items(results.movements, key = { it.movement.id }) {
             MovementRow(it, if (query.isBlank()) null else recentDay(it), onPick)
+        }
+        if (results.offersCreate) {
+            item {
+                AppButton(
+                    text = createLabel(query),
+                    onClick = onCreate,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.s4, vertical = Spacing.s2),
+                    tone = ButtonTone.Text,
+                    icon = R.drawable.ic_add,
+                )
+            }
         }
     }
 }
@@ -181,15 +207,8 @@ private fun NoMovement(
                 )
             }
             item {
-                val name = query.trim()
-                val label =
-                    if (name.length > MAX_CREATE_LABEL_NAME_LENGTH) {
-                        "${name.take(MAX_CREATE_LABEL_NAME_LENGTH - 1)}…"
-                    } else {
-                        name
-                    }
                 AppButton(
-                    text = "Create “$label”",
+                    text = createLabel(query),
                     onClick = onCreate,
                     modifier = Modifier.fillMaxWidth().padding(top = Spacing.s5),
                     size = ButtonSize.Large,
@@ -198,4 +217,12 @@ private fun NoMovement(
             }
         }
     }
+}
+
+/** "Create “Bench Press”", the name shortened to fit one line. */
+private fun createLabel(query: String): String {
+    val name = query.trim()
+    val isTooLong = name.length > MAX_CREATE_LABEL_NAME_LENGTH
+    val shown = if (isTooLong) "${name.take(MAX_CREATE_LABEL_NAME_LENGTH - 1)}…" else name
+    return "Create “$shown”"
 }

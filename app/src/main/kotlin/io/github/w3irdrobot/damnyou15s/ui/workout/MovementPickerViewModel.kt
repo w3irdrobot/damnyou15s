@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.w3irdrobot.damnyou15s.data.MovementKind
 import io.github.w3irdrobot.damnyou15s.data.MovementUsage
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
+import io.github.w3irdrobot.damnyou15s.data.isSameMovementName
 import io.github.w3irdrobot.damnyou15s.format.formatRecentDay
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,6 +31,8 @@ data class PickerResults(
     val query: String,
     val recent: List<MovementUsage>,
     val movements: List<MovementUsage>,
+    /** Whether to offer creating the typed name: no movement has exactly that name (D-030). */
+    val offersCreate: Boolean,
 )
 
 class MovementPickerViewModel(
@@ -85,10 +88,16 @@ internal fun rankMovements(
 ): PickerResults {
     if (query.isBlank()) {
         val recent = entries.filter { it.lastUsed != null }.sortedWith(byUsage).take(RECENT_LIMIT)
-        return PickerResults(query, recent, (entries - recent.toSet()).sortedWith(byName))
+        return PickerResults(query, recent, (entries - recent.toSet()).sortedWith(byName), offersCreate = false)
     }
+    val hasExactName = entries.any { isSameMovementName(it.movement.name, query) }
+    val offersCreate = !hasExactName
     val prefixes = WORD.findAll(query).map { it.value }.toList()
-    if (prefixes.isEmpty()) return PickerResults(query, emptyList(), emptyList())
+    if (prefixes.isEmpty()) {
+        // A name of only symbols, like "!!!", has no words to match; typed whole, it is found.
+        val exactMatches = entries.filter { isSameMovementName(it.movement.name, query) }
+        return PickerResults(query, emptyList(), exactMatches, offersCreate)
+    }
 
     val matches =
         entries.filter { entry ->
@@ -97,5 +106,5 @@ internal fun rankMovements(
                 prefixes.all { prefix -> words.any { it.startsWith(prefix, ignoreCase = true) } }
             matchesEveryPrefix
         }
-    return PickerResults(query, emptyList(), matches.sortedWith(byUsage))
+    return PickerResults(query, emptyList(), matches.sortedWith(byUsage), offersCreate)
 }
