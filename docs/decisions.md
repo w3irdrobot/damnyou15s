@@ -435,6 +435,9 @@ Added during slice 009 (PM calls):
 - Deleting a body weight entry offers Undo in a snackbar, like deleting a set.
 - A body weight entry cannot be dated in the future.
 - The entry sheet's Delete button uses the color the frame draws.
+- A new body weight entry is stamped when it is saved, and no entry can be
+  saved with a time after now. Whole body weights read without a decimal
+  ("200 lb"), as D-025 says for weights.
 
 **Why:** A frame sweep before slice 001 found these gaps and
 contradictions; leaving them to each builder would get them decided several
