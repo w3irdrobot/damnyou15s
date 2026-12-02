@@ -1,10 +1,13 @@
 package io.github.w3irdrobot.damnyou15s
 
+import android.Manifest
+import android.os.Build
 import android.view.KeyEvent
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
+import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -26,11 +29,22 @@ internal const val LOG_COOLDOWN_MILLIS = 1_200L
 
 internal typealias AppRule = AndroidComposeTestRule<ActivityScenarioRule<MainActivity>, MainActivity>
 
-internal fun AppRule.waitForText(
+internal fun ComposeTestRule.waitForText(
     text: String,
     substring: Boolean = false,
 ) {
     waitUntil(WAIT_MILLIS) { onAllNodes(hasText(text, substring = substring)).fetchSemanticsNodes().isNotEmpty() }
+}
+
+/** Grants what the notification needs on API 33+, as if the user had allowed it. */
+internal fun grantNotificationPermission() {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        instrumentation.uiAutomation.grantRuntimePermission(
+            instrumentation.targetContext.packageName,
+            Manifest.permission.POST_NOTIFICATIONS,
+        )
+    }
 }
 
 internal fun AppRule.startWorkout() {

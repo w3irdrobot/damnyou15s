@@ -2,6 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <!-- Backup stays off until slice 010 opts in to system backup and device
          transfer with its own rules. -->
     <application
@@ -12,9 +16,25 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.DamnYou15s"
         tools:ignore="DataExtractionRules">
+        <!-- The notification is the reason for the service. specialUse, not
+             health: the workout log reads no sensors, and health would mean
+             declaring a sensor permission or asking for activity recognition,
+             both unused. -->
+        <service
+            android:name=".notify.WorkoutService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Ongoing, user-visible tracking of an active workout session with an ongoing notification" />
+        </service>
+        <!-- singleTop: when the notification tap started the task, its intent
+             is the task's root, and the launcher icon would otherwise stack a
+             second MainActivity instead of bringing this one forward. -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

@@ -12,6 +12,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -71,12 +72,32 @@ data class WorkoutDetailRoute(
 private const val PICKED_MOVEMENT_KEY = "pickedWorkoutMovementId"
 
 @Composable
-fun AppNavHost(container: AppContainer) {
+fun AppNavHost(
+    container: AppContainer,
+    openWorkout: Boolean = false,
+    onOpenWorkoutHandled: () -> Unit = {},
+) {
     val navController = rememberNavController()
     val currentEntry by navController.currentBackStackEntryAsState()
     val destination = currentEntry?.destination
     val isOnHome = destination?.hasRoute<HomeRoute>() == true
     val isOnHistory = destination?.hasRoute<HistoryRoute>() == true
+
+    // Set when the ongoing notification is tapped: bring the running workout
+    // to the top. If it is already in the stack (e.g. under the add-movement
+    // picker), pop back to it instead of stacking a second copy — otherwise
+    // the picker stays under the workout and Done can reopen it for a
+    // finished workout. Returns false only when the workout is not in the
+    // stack at all, which is when it needs to be created.
+    LaunchedEffect(openWorkout) {
+        if (openWorkout) {
+            val alreadyInStack = navController.popBackStack(ActiveWorkoutRoute, inclusive = false)
+            if (!alreadyInStack) {
+                navController.navigate(ActiveWorkoutRoute) { launchSingleTop = true }
+            }
+            onOpenWorkoutHandled()
+        }
+    }
 
     Column(Modifier.fillMaxSize()) {
         AppDestinations(navController, container, Modifier.weight(1f))
