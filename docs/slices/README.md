@@ -71,7 +71,8 @@ Updated 2026-12-02.
   will need his OK.
 - PM briefs, evidence, and reports are in the git-ignored `.pm/` directory.
 - Implementer and reviewer pool: Claude Opus, Codex Sol, and Maple's
-  inkling-2-small, GLM, and DeepSeek. Kimi was removed on 2026-12-01 because it
+  inkling-2-small, GLM, and DeepSeek. Maple's Ergo joined on 2026-12-02 as an implementer
+  only, never a reviewer. Kimi was removed on 2026-12-01 because it
   is no longer available. Gemini Neon joins once Alex re-authenticates the
   Antigravity provider on this node (it reported "Authentication required" on
   2026-12-01).
