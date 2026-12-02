@@ -31,7 +31,11 @@ private const val DATABASE_FILE = "workout-dao-test.db"
 private val START = Instant.parse("2026-12-01T23:32:00Z")
 private const val BENCH_PRESS = "Barbell Bench Press - Medium Grip"
 private const val BACK_SQUAT = "Barbell Squat"
+private const val ROWING = "Rowing, Stationary"
+private const val PLANK = "Plank"
+private const val WALKING_LUNGE = "Bodyweight Walking Lunge"
 private const val GRAMS_225_LB = 102_058
+private const val MM_PER_MILE = 1_609_344
 
 // The race lost every round before the add was one transaction; 200 rounds make a pass meaningful.
 private const val CONCURRENT_PICK_ROUNDS = 200
@@ -61,7 +65,7 @@ class WorkoutDaoTest {
         runTest {
             val workoutId = repository.startWorkout()
             val benchId = pickMovement(workoutId, BENCH_PRESS)
-            repository.logSet(benchId, weightGrams = GRAMS_225_LB, reps = 5)
+            repository.logSet(benchId, SetValues.WeightReps(weightGrams = GRAMS_225_LB, reps = 5))
 
             database.close()
             database = openFileDatabase()
@@ -123,14 +127,69 @@ class WorkoutDaoTest {
         }
 
     @Test
+    fun distanceAndTimedSetsAreReadBackInMillimetersAndSeconds() =
+        runTest {
+            val workoutId = repository.startWorkout()
+            val rowingId = pickMovement(workoutId, ROWING)
+            val plankId = pickMovement(workoutId, PLANK)
+            repository.logSet(rowingId, SetValues.Distance(distanceMm = MM_PER_MILE, durationSeconds = 478))
+            repository.logSet(rowingId, SetValues.Distance(distanceMm = null, durationSeconds = 478))
+            repository.logSet(plankId, SetValues.Time(durationSeconds = 105))
+
+            database.close()
+            database = openFileDatabase()
+
+            val movements =
+                database
+                    .workoutDao()
+                    .observeWorkout(workoutId)
+                    .first()!!
+                    .movements
+            val rowing = movements[0].sets
+            assertEquals(listOf(MM_PER_MILE, null), rowing.map { it.distanceMm })
+            assertEquals(listOf(478, 478), rowing.map { it.durationSeconds })
+            val plank = movements[1].sets.single()
+            assertEquals(105, plank.durationSeconds)
+            assertNull(plank.weightGrams)
+            assertNull(plank.reps)
+            assertNull(plank.distanceMm)
+        }
+
+    @Test
+    fun aSetLoggedAsDoneIsStoredBlankAndCountsAsASet() =
+        runTest {
+            val workoutId = repository.startWorkout()
+            val lungeId = pickMovement(workoutId, WALKING_LUNGE)
+            repository.logSet(lungeId, SetValues.Distance(distanceMm = null, durationSeconds = null))
+            repository.logSet(lungeId, SetValues.Distance(distanceMm = null, durationSeconds = null))
+
+            val workout = repository.workout(workoutId).first()!!
+
+            assertTrue(
+                workout.movements
+                    .single()
+                    .sets
+                    .all { it.isBlank },
+            )
+            assertEquals(
+                listOf(1, 2),
+                workout.movements
+                    .single()
+                    .sets
+                    .map { it.position },
+            )
+            assertEquals(2, workout.setCount)
+        }
+
+    @Test
     fun setsAndMovementsAreNumberedInTheOrderTheyAreAdded() =
         runTest {
             val workoutId = repository.startWorkout()
             val squatId = pickMovement(workoutId, BACK_SQUAT)
             val benchId = pickMovement(workoutId, BENCH_PRESS)
-            repository.logSet(benchId, weightGrams = GRAMS_225_LB, reps = 5)
-            repository.logSet(squatId, weightGrams = null, reps = 10)
-            repository.logSet(benchId, weightGrams = GRAMS_225_LB, reps = 4)
+            repository.logSet(benchId, SetValues.WeightReps(weightGrams = GRAMS_225_LB, reps = 5))
+            repository.logSet(squatId, SetValues.WeightReps(weightGrams = null, reps = 10))
+            repository.logSet(benchId, SetValues.WeightReps(weightGrams = GRAMS_225_LB, reps = 4))
 
             val workout = repository.workout(workoutId).first()!!
 

@@ -1,45 +1,114 @@
 package io.github.w3irdrobot.damnyou15s.format
 
+import io.github.w3irdrobot.damnyou15s.data.MovementKind
 import io.github.w3irdrobot.damnyou15s.data.SetEntry
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.Instant
 
 private const val GRAMS_225_LB = 102_058
+private const val MM_PER_MILE = 1_609_344
+private const val MM_HALF_MILE = 804_672
+private const val MM_40_FT = 12_192
 private val POUNDS = DisplayUnits(weight = WeightUnit.LB)
 private val KILOGRAMS = DisplayUnits(weight = WeightUnit.KG)
+private val MILES = DisplayUnits(distance = DistanceUnit.MI)
+private val FEET = DisplayUnits(distance = DistanceUnit.FT)
 
 private fun set(
+    weightGrams: Int? = null,
+    reps: Int? = null,
+    distanceMm: Int? = null,
+    durationSeconds: Int? = null,
+) = SetEntry(
+    workoutMovementId = 1,
+    position = 1,
+    loggedAt = Instant.EPOCH,
+    weightGrams = weightGrams,
+    reps = reps,
+    distanceMm = distanceMm,
+    durationSeconds = durationSeconds,
+)
+
+private fun weightSet(
     weightGrams: Int?,
     reps: Int,
-) = SetEntry(workoutMovementId = 1, position = 1, loggedAt = Instant.EPOCH, weightGrams = weightGrams, reps = reps)
+) = set(weightGrams = weightGrams, reps = reps)
 
 class SetsTest {
     @Test
     fun weightedSetReadsWeightTimesReps() {
-        assertEquals("225 × 5", setSummary(set(GRAMS_225_LB, 5), POUNDS))
+        assertEquals("225 × 5", setSummary(weightSet(GRAMS_225_LB, 5), MovementKind.WEIGHT_REPS, POUNDS))
     }
 
     @Test
     fun weightedSetReadsInTheWeightSetting() {
-        assertEquals("102.06 × 5", setSummary(set(GRAMS_225_LB, 5), KILOGRAMS))
+        assertEquals("102.06 × 5", setSummary(weightSet(GRAMS_225_LB, 5), MovementKind.WEIGHT_REPS, KILOGRAMS))
     }
 
     @Test
     fun bodyweightSetReadsAsReps() {
-        assertEquals("8 reps", setSummary(set(weightGrams = null, reps = 8), POUNDS))
+        assertEquals("8 reps", setSummary(weightSet(weightGrams = null, reps = 8), MovementKind.WEIGHT_REPS, POUNDS))
     }
 
     @Test
     fun aBodyweightSetOfOneRepSaysRep() {
-        assertEquals("1 rep", setSummary(set(weightGrams = null, reps = 1), POUNDS))
+        assertEquals("1 rep", setSummary(weightSet(weightGrams = null, reps = 1), MovementKind.WEIGHT_REPS, POUNDS))
     }
 
     @Test
     fun setsJoinWithMiddleDots() {
-        val sets = listOf(set(GRAMS_225_LB, 5), set(GRAMS_225_LB, 5), set(GRAMS_225_LB, 4))
+        val sets = listOf(weightSet(GRAMS_225_LB, 5), weightSet(GRAMS_225_LB, 5), weightSet(GRAMS_225_LB, 4))
 
-        assertEquals("225 × 5 · 225 × 5 · 225 × 4", setsSummary(sets, POUNDS))
+        assertEquals("225 × 5 · 225 × 5 · 225 × 4", setsSummary(sets, MovementKind.WEIGHT_REPS, POUNDS))
+    }
+
+    @Test
+    fun aDistanceWithATimeReadsDistanceInTime() {
+        val set = set(distanceMm = MM_PER_MILE, durationSeconds = 478)
+
+        assertEquals("1.0 mi in 7:58", setSummary(set, MovementKind.DISTANCE, MILES))
+    }
+
+    @Test
+    fun aDistanceAloneReadsWithItsUnit() {
+        assertEquals("0.5 mi", setSummary(set(distanceMm = MM_HALF_MILE), MovementKind.DISTANCE, MILES))
+    }
+
+    @Test
+    fun aShortDistanceReadsInWholeFeet() {
+        assertEquals("40 ft", setSummary(set(distanceMm = MM_40_FT), MovementKind.DISTANCE, FEET))
+    }
+
+    @Test
+    fun aDistanceMovementsTimeAloneReadsAsATime() {
+        assertEquals("7:58", setSummary(set(durationSeconds = 478), MovementKind.DISTANCE, MILES))
+    }
+
+    @Test
+    fun timedSetsJoinAsClocks() {
+        val sets = listOf(set(durationSeconds = 90), set(durationSeconds = 75))
+
+        assertEquals("1:30 · 1:15", setsSummary(sets, MovementKind.TIME, POUNDS))
+    }
+
+    @Test
+    fun aMovementOfBlankSetsReadsAsSetsDone() {
+        val sets = listOf(set(), set(), set())
+
+        assertEquals("3 sets done", setsSummary(sets, MovementKind.DISTANCE, MILES))
+    }
+
+    @Test
+    fun aBlankSetAmongOthersReadsDone() {
+        val sets = listOf(set(distanceMm = MM_HALF_MILE), set())
+
+        assertEquals("0.5 mi · Done", setsSummary(sets, MovementKind.DISTANCE, MILES))
+    }
+
+    @Test
+    fun aMovementWithNoSetsHasNoSummary() {
+        assertEquals("", setsSummary(emptyList(), MovementKind.DISTANCE, MILES))
     }
 
     @Test

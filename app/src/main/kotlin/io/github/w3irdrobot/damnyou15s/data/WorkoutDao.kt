@@ -61,23 +61,33 @@ abstract class WorkoutDao {
         )
     }
 
+    /** Adds a set after the movement's last one. The position read and the insert share a transaction. */
     @Transaction
     open suspend fun logSet(
         workoutMovementId: Long,
-        weightGrams: Int?,
-        reps: Int,
+        values: SetValues,
         loggedAt: Instant,
     ): Long {
         val position = lastSetPosition(workoutMovementId) + 1
-        val set =
-            SetEntry(
-                workoutMovementId = workoutMovementId,
-                position = position,
-                loggedAt = loggedAt,
-                weightGrams = weightGrams,
-                reps = reps,
-            )
-        return insertSet(set)
+        val set = SetEntry(workoutMovementId = workoutMovementId, position = position, loggedAt = loggedAt)
+        val withValues =
+            when (values) {
+                is SetValues.WeightReps -> {
+                    set.copy(weightGrams = values.weightGrams, reps = values.reps)
+                }
+
+                is SetValues.Distance -> {
+                    set.copy(
+                        distanceMm = values.distanceMm,
+                        durationSeconds = values.durationSeconds,
+                    )
+                }
+
+                is SetValues.Time -> {
+                    set.copy(durationSeconds = values.durationSeconds)
+                }
+            }
+        return insertSet(withValues)
     }
 
     @Insert

@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.w3irdrobot.damnyou15s.data.MovementKind
 import io.github.w3irdrobot.damnyou15s.data.SetEntry
 import io.github.w3irdrobot.damnyou15s.format.DisplayUnits
 import io.github.w3irdrobot.damnyou15s.format.WeightUnit
@@ -60,7 +61,7 @@ class SetRowTest {
             )
         compose.setContent {
             DamnYouTheme {
-                SetRow(set, DisplayUnits(), modifier = Modifier.width(CARD_CONTENT_WIDTH))
+                SetRow(set, MovementKind.WEIGHT_REPS, DisplayUnits(), modifier = Modifier.width(CARD_CONTENT_WIDTH))
             }
         }
     }

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -38,6 +39,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.w3irdrobot.damnyou15s.R
+import io.github.w3irdrobot.damnyou15s.data.DistanceScale
 import io.github.w3irdrobot.damnyou15s.data.MovementKind
 import io.github.w3irdrobot.damnyou15s.ui.components.AppButton
 import io.github.w3irdrobot.damnyou15s.ui.components.BackButton
@@ -197,12 +199,13 @@ private fun WorkoutLog(
         verticalArrangement = Arrangement.spacedBy(Spacing.s3),
     ) {
         items(state.movements, key = { it.workoutMovementId }) { movement ->
-            if (movement.workoutMovementId == state.openMovementId) {
+            val input = state.input
+            val isOpen = movement.workoutMovementId == state.openMovementId
+            if (isOpen && input != null) {
                 OpenMovement(
                     movement = movement,
-                    weightField = viewModel.weightField,
-                    repsField = viewModel.repsField,
-                    input = state.input,
+                    fields = viewModel.fields,
+                    input = input,
                     onLogSet = viewModel::logSet,
                 )
             } else {
@@ -229,29 +232,18 @@ private fun WorkoutLog(
 @Composable
 private fun OpenMovement(
     movement: MovementUi,
-    weightField: TextFieldState,
-    repsField: TextFieldState,
+    fields: SetFields,
     input: SetInput,
     onLogSet: () -> Unit,
 ) {
-    val unavailableMessage =
-        when (movement.kind) {
-            MovementKind.DISTANCE -> "Distance logging isn’t available yet."
-            MovementKind.TIME -> "Time logging isn’t available yet."
-            MovementKind.WEIGHT_REPS -> null
-        }
-    if (unavailableMessage != null) {
-        MovementCard(name = movement.name) {
-            movement.sets.forEach { set -> SetRow(set, movement.units) }
-            Text(unavailableMessage, Modifier.padding(Spacing.s4), color = Palette.inkMuted)
-        }
-        return
-    }
     val focusManager = LocalFocusManager.current
     val logButton = remember { BringIntoViewRequester() }
     val keypadHeight = WindowInsets.ime.getBottom(LocalDensity.current)
     var focusedField by remember { mutableStateOf<TextFieldState?>(null) }
-    val hasErrorLine = input.weightError != null || input.repsError != null
+    val errors = listOf(input.weightError, input.repsError, input.distanceError, input.timeError)
+    val hasErrorLine = errors.any { it != null }
+    val setNumber = movement.sets.size + 1
+    val logLabel = if (input.isDone) "Log set $setNumber as done" else "Log set $setNumber"
 
     // Keeps the Log button in view as the keypad opens (frame CLVgI3-NLv), as
     // an error line pushes it down, and as each logged set adds a row above it.
@@ -266,31 +258,20 @@ private fun OpenMovement(
         name = movement.name,
         contentPadding = PaddingValues(start = Spacing.s2, top = Spacing.s2, end = Spacing.s2, bottom = Spacing.s4),
     ) {
-        movement.sets.forEach { set -> SetRow(set, movement.units) }
+        movement.sets.forEach { set -> SetRow(set, movement.kind, movement.units) }
         Row(
             modifier = Modifier.padding(start = Spacing.s2, top = Spacing.s4, end = Spacing.s2, bottom = Spacing.s3),
             horizontalArrangement = Arrangement.spacedBy(Spacing.s2),
         ) {
-            NumberField(
-                label = "Weight",
-                state = weightField,
-                modifier = Modifier.weight(1f),
-                unit = input.weightUnit.label,
-                keyboardType = KeyboardType.Decimal,
-                error = input.weightError,
-                onFocus = { focusedField = weightField },
-                inputTransformation = CommaAsDecimalPoint,
-            )
-            NumberField(
-                label = "Reps",
-                state = repsField,
-                modifier = Modifier.weight(1f),
-                error = input.repsError,
-                onFocus = { focusedField = repsField },
-            )
+            val onFocus = { field: TextFieldState -> focusedField = field }
+            when (movement.kind) {
+                MovementKind.WEIGHT_REPS -> WeightRepsFields(fields, input, onFocus)
+                MovementKind.DISTANCE -> DistanceFields(fields, input, onFocus)
+                MovementKind.TIME -> TimeField(fields.time, input.timeError, onFocus)
+            }
         }
         AppButton(
-            text = "Log set ${movement.sets.size + 1}",
+            text = logLabel,
             onClick = {
                 // Logging closes the keypad; the fields keep the values for the next set.
                 focusManager.clearFocus()
@@ -305,4 +286,66 @@ private fun OpenMovement(
             enabled = input.isLoggable,
         )
     }
+}
+
+@Composable
+private fun RowScope.WeightRepsFields(
+    fields: SetFields,
+    input: SetInput,
+    onFocus: (TextFieldState) -> Unit,
+) {
+    NumberField(
+        label = "Weight",
+        state = fields.weight,
+        modifier = Modifier.weight(1f),
+        unit = input.units.weight.label,
+        keyboardType = KeyboardType.Decimal,
+        error = input.weightError,
+        onFocus = { onFocus(fields.weight) },
+        inputTransformation = fields.weightInput,
+    )
+    NumberField(
+        label = "Reps",
+        state = fields.reps,
+        modifier = Modifier.weight(1f),
+        error = input.repsError,
+        onFocus = { onFocus(fields.reps) },
+    )
+}
+
+@Composable
+private fun RowScope.DistanceFields(
+    fields: SetFields,
+    input: SetInput,
+    onFocus: (TextFieldState) -> Unit,
+) {
+    // Feet and meters are whole numbers (D-025), so their keypad has no point.
+    val isLongScale = input.units.distance.scale == DistanceScale.LONG
+    NumberField(
+        label = "Distance",
+        state = fields.distance,
+        modifier = Modifier.weight(1f),
+        unit = input.units.distance.label,
+        keyboardType = if (isLongScale) KeyboardType.Decimal else KeyboardType.Number,
+        error = input.distanceError,
+        onFocus = { onFocus(fields.distance) },
+        inputTransformation = fields.distanceInput,
+    )
+    TimeField(fields.time, input.timeError, onFocus)
+}
+
+@Composable
+private fun RowScope.TimeField(
+    state: TextFieldState,
+    error: String?,
+    onFocus: (TextFieldState) -> Unit,
+) {
+    NumberField(
+        label = "Time",
+        state = state,
+        modifier = Modifier.weight(1f),
+        error = error,
+        onFocus = { onFocus(state) },
+        outputTransformation = DigitsAsClock,
+    )
 }

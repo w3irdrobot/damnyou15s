@@ -61,9 +61,10 @@ class StopSummaryViewModel(
         val range = formatTimeRange(startedAt, endedAt, clock.zone)
         val movements =
             workout.movements.map { entry ->
+                val movementUnits = units.forScale(entry.movement.distanceScale)
                 SummaryMovement(
                     name = entry.movement.name,
-                    summary = setsSummary(entry.sets, units),
+                    summary = setsSummary(entry.sets, entry.movement.kind, movementUnits),
                     count = setCount(entry.sets.size),
                 )
             }

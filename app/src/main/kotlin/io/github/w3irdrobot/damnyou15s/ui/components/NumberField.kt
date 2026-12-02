@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.selectAll
@@ -81,6 +82,7 @@ fun NumberField(
     keyboardType: KeyboardType = KeyboardType.Number,
     error: String? = null,
     inputTransformation: InputTransformation? = null,
+    outputTransformation: OutputTransformation? = null,
     onFocus: () -> Unit = {},
 ) {
     var isFocused by remember { mutableStateOf(false) }
@@ -156,6 +158,7 @@ fun NumberField(
                                 isFocused = focusState.isFocused
                             },
                     inputTransformation = inputTransformation,
+                    outputTransformation = outputTransformation,
                     textStyle = MaterialTheme.typography.displayMedium.copy(color = Palette.ink),
                     keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = ImeAction.Next),
                     lineLimits = TextFieldLineLimits.SingleLine,

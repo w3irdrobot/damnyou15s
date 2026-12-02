@@ -31,6 +31,9 @@ fun formatElapsed(elapsed: Duration): String {
     return "%d:%02d".format(Locale.US, minutes, seconds)
 }
 
+/** A distance or timed set's time, like a clock: "1:45", "9:41", "1:02:44". */
+fun formatSetDuration(seconds: Int): String = formatElapsed(Duration.ofSeconds(seconds.toLong()))
+
 /** A finished workout's length to the nearest minute: "48 min", "1 hr 3 min". */
 fun formatDuration(duration: Duration): String {
     val totalMinutes = duration.plusSeconds(SECONDS_PER_MINUTE / 2).toMinutes()

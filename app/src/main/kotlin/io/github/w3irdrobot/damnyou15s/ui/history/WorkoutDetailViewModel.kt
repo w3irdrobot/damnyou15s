@@ -2,6 +2,7 @@ package io.github.w3irdrobot.damnyou15s.ui.history
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.w3irdrobot.damnyou15s.data.MovementKind
 import io.github.w3irdrobot.damnyou15s.data.SetEntry
 import io.github.w3irdrobot.damnyou15s.data.UnitSettings
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
@@ -22,7 +23,9 @@ import java.time.Duration
 data class DetailMovement(
     val workoutMovementId: Long,
     val name: String,
+    val kind: MovementKind,
     val sets: List<SetEntry>,
+    /** The movement's units, its distance scale applied. */
     val units: DisplayUnits,
 )
 
@@ -62,7 +65,13 @@ class WorkoutDetailViewModel(
         val duration = formatDuration(Duration.between(startedAt, endedAt))
         val movements =
             workout.movements.map { entry ->
-                DetailMovement(entry.workoutMovement.id, entry.movement.name, entry.sets, units)
+                DetailMovement(
+                    workoutMovementId = entry.workoutMovement.id,
+                    name = entry.movement.name,
+                    kind = entry.movement.kind,
+                    sets = entry.sets,
+                    units = units.forScale(entry.movement.distanceScale),
+                )
             }
         return WorkoutDetailUiState(
             title = formatDay(startedAt, clock.instant(), clock.zone),

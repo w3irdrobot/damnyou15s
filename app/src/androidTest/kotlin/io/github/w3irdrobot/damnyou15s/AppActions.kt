@@ -11,6 +11,7 @@ import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -143,6 +144,27 @@ internal fun AppRule.logSet(number: Int) {
     onNodeWithText(button).performClick()
     waitForText("Log set ${number + 1}")
     Thread.sleep(LOG_COOLDOWN_MILLIS)
+}
+
+/** Logs a distance or timed set with its fields blank, which the button offers as done. */
+internal fun AppRule.logSetAsDone(number: Int) {
+    val button = "Log set $number as done"
+    waitForText(button)
+    onNodeWithText(button).performClick()
+    waitForText("Log set ${number + 1} as done")
+    Thread.sleep(LOG_COOLDOWN_MILLIS)
+}
+
+/** Replaces a field's value, as a tap that selects it and typing would. */
+internal fun AppRule.replaceText(
+    field: String,
+    text: String,
+) {
+    val node = onNodeWithContentDescription(field)
+    node.performTextClearance()
+    if (text.isNotEmpty()) {
+        node.performTextInput(text)
+    }
 }
 
 internal suspend fun WorkoutRepository.activeWorkoutMovements(): Map<String, Int> {

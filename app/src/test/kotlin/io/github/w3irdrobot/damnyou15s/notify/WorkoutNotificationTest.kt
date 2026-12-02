@@ -6,6 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import io.github.w3irdrobot.damnyou15s.MainActivity
 import io.github.w3irdrobot.damnyou15s.data.AppDatabase
 import io.github.w3irdrobot.damnyou15s.data.MovementKind
+import io.github.w3irdrobot.damnyou15s.data.SetValues
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
 import io.github.w3irdrobot.damnyou15s.data.readBundledMovements
 import kotlinx.coroutines.flow.first
@@ -87,7 +88,7 @@ class WorkoutNotificationTest {
         runBlocking {
             val workoutId = repository.startWorkout()
             val movement = addMovement(workoutId, "Bench Press")
-            repeat(3) { repository.logSet(movement, weightGrams = 102_058, reps = 5) }
+            repeat(3) { repository.logSet(movement, SetValues.WeightReps(weightGrams = 102_058, reps = 5)) }
             val content = notificationContent(storedWorkout(workoutId), START.plusSeconds(7 * 60 + 42))
             assertEquals("Workout 7:42", content.title)
             assertEquals("Bench Press, 3 sets", content.text)
@@ -106,7 +107,7 @@ class WorkoutNotificationTest {
         runBlocking {
             val workoutId = repository.startWorkout()
             val movement = addMovement(workoutId, "Bench Press")
-            repository.logSet(movement, weightGrams = 102_058, reps = 5)
+            repository.logSet(movement, SetValues.WeightReps(weightGrams = 102_058, reps = 5))
             val content = notificationContent(storedWorkout(workoutId), START.plusSeconds(60))
             assertEquals("Bench Press, 1 set", content.text)
         }
@@ -119,14 +120,14 @@ class WorkoutNotificationTest {
             val bench = addMovement(workoutId, "Bench Press")
             // Log squat, then bench, then back to the squat: the notification
             // must follow the logged work, not the insertion order.
-            repository.logSet(squat, weightGrams = 140_000, reps = 5)
-            repository.logSet(bench, weightGrams = 102_058, reps = 5)
-            repository.logSet(squat, weightGrams = 140_000, reps = 5)
+            repository.logSet(squat, SetValues.WeightReps(weightGrams = 140_000, reps = 5))
+            repository.logSet(bench, SetValues.WeightReps(weightGrams = 102_058, reps = 5))
+            repository.logSet(squat, SetValues.WeightReps(weightGrams = 140_000, reps = 5))
             assertEquals(
                 "Back Squat, 2 sets",
                 notificationContent(storedWorkout(workoutId), START).text,
             )
-            repository.logSet(bench, weightGrams = 102_058, reps = 5)
+            repository.logSet(bench, SetValues.WeightReps(weightGrams = 102_058, reps = 5))
             assertEquals(
                 "Bench Press, 2 sets",
                 notificationContent(storedWorkout(workoutId), START).text,

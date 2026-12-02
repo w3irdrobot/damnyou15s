@@ -50,7 +50,7 @@ fun WorkoutDetailScreen(
             }
             items(state.movements, key = { it.workoutMovementId }) { movement ->
                 MovementCard(name = movement.name) {
-                    movement.sets.forEach { set -> SetRow(set, movement.units) }
+                    movement.sets.forEach { set -> SetRow(set, movement.kind, movement.units) }
                 }
             }
         }

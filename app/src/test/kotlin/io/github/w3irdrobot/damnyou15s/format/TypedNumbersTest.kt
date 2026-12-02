@@ -81,6 +81,44 @@ class TypedNumbersTest {
 
     private val rejectedKilograms = listOf("0", "1000.01", "1001", "2000", "1.234", "5.", "")
 
+    private val acceptedLongDistances =
+        mapOf(
+            "1" to 1_609_344,
+            "0.5" to 804_672,
+            "1.25" to 2_011_680,
+            ".5" to 804_672,
+            "999.99" to 1_609_327_907,
+        )
+
+    private val rejectedLongDistances =
+        listOf("0", "0.00", "1000", "1.255", "5.", ".", "+1", "-1", "1e2", "1,5", " 1", "١", "")
+
+    private val acceptedShortDistances =
+        mapOf(
+            "40" to 12_192,
+            "1" to 305,
+            "99999" to 30_479_695,
+        )
+
+    private val rejectedShortDistances = listOf("0", "00", "40.5", "40.", ".5", "100000", "+40", "-40", "4e1", "")
+
+    private val acceptedDurations =
+        mapOf(
+            "1" to 1,
+            "45" to 45,
+            "145" to 105,
+            "0145" to 105,
+            "959" to 599,
+            "1000" to 600,
+            // Ninety minutes may be typed as minutes alone.
+            "9000" to 5_400,
+            "13000" to 5_400,
+            "995959" to 359_999,
+        )
+
+    private val rejectedDurations =
+        listOf("0", "0000", "60", "190", "16000", "1000000", "1:45", "1.5", "+5", "-5", " 5", "٥", "")
+
     @Test
     fun plainWeightsAreStoredAsTheirGrams() {
         val stored = acceptedWeights.keys.associateWith { typedWeightToGrams(it, WeightUnit.LB) }
@@ -124,9 +162,70 @@ class TypedNumbersTest {
     }
 
     @Test
+    fun milesWithUpToTwoDecimalsAreStoredAsTheirMillimeters() {
+        val stored = acceptedLongDistances.keys.associateWith { typedDistanceToMm(it, DistanceUnit.MI) }
+
+        assertEquals(acceptedLongDistances, stored)
+    }
+
+    @Test
+    fun anyOtherMilesTextIsRejected() {
+        val accepted = rejectedLongDistances.filter { typedDistanceToMm(it, DistanceUnit.MI) != null }
+
+        assertEquals(emptyList<String>(), accepted)
+    }
+
+    @Test
+    fun wholeFeetAreStoredAsTheirMillimeters() {
+        val stored = acceptedShortDistances.keys.associateWith { typedDistanceToMm(it, DistanceUnit.FT) }
+
+        assertEquals(acceptedShortDistances, stored)
+    }
+
+    @Test
+    fun feetWithDecimalsOrOtherwiseMalformedAreRejected() {
+        val accepted = rejectedShortDistances.filter { typedDistanceToMm(it, DistanceUnit.FT) != null }
+
+        assertEquals(emptyList<String>(), accepted)
+    }
+
+    @Test
+    fun timeDigitsFillFromTheRight() {
+        val read = acceptedDurations.keys.associateWith(::typedDurationSeconds)
+
+        assertEquals(acceptedDurations, read)
+    }
+
+    @Test
+    fun timesWithSixtySecondsOrOtherwiseMalformedAreRejected() {
+        val accepted = rejectedDurations.filter { typedDurationSeconds(it) != null }
+
+        assertEquals(emptyList<String>(), accepted)
+    }
+
+    @Test
+    fun aStoredTimeIsPrefilledAsTheDigitsThatTypeIt() {
+        assertEquals("145", durationToDigits(105))
+        assertEquals("13000", durationToDigits(5_400))
+        assertEquals(105, typedDurationSeconds(durationToDigits(105)))
+    }
+
+    @Test
     fun theLimitMessageNamesTheUnitInUse() {
         assertEquals(Typed.Invalid("Up to 2000 lb"), readWeight("2001", WeightUnit.LB))
         assertEquals(Typed.Invalid("Up to 1000 kg"), readWeight("1001", WeightUnit.KG))
+    }
+
+    @Test
+    fun aShortDistanceWithDecimalsSaysWholeNumber() {
+        assertEquals(Typed.Invalid("Whole number"), readDistance("40.5", DistanceUnit.FT))
+    }
+
+    @Test
+    fun aTimeSaysWhichPartIsTooLarge() {
+        assertEquals(Typed.Invalid("Up to 59 seconds"), readDuration("190"))
+        assertEquals(Typed.Invalid("Up to 59 minutes"), readDuration("16000"))
+        assertEquals(Typed.Invalid("More than 0"), readDuration("0000"))
     }
 
     @Test
@@ -134,5 +233,16 @@ class TypedNumbersTest {
         assertEquals(Typed.Blank, readWeight("", WeightUnit.LB))
         assertEquals(Typed.Value(102_058), readWeight("225", WeightUnit.LB))
         assertEquals(Typed.Value(5), readReps("5"))
+        assertEquals(Typed.Value(12_192), readDistance("40", DistanceUnit.FT))
+        assertEquals(Typed.Value(105), readDuration("145"))
+    }
+
+    @Test
+    fun timeDigitsSplitFromTheRight() {
+        val clock = ClockDigits.of("13000")
+
+        assertEquals(listOf("1", "30", "00"), listOf(clock.hours, clock.minutes, clock.seconds))
+        assertEquals(listOf("", "", "5"), ClockDigits.of("5").let { listOf(it.hours, it.minutes, it.seconds) })
+        assertEquals("0", ClockDigits.of("5").secondsPadding)
     }
 }

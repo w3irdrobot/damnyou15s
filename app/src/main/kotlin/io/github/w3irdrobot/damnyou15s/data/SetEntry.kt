@@ -33,3 +33,7 @@ data class SetEntry(
     val distanceMm: Int? = null,
     val durationSeconds: Int? = null,
 )
+
+/** Logged with nothing filled in, which only distance and timed sets can be (D-020). It shows as Done. */
+val SetEntry.isBlank: Boolean
+    get() = weightGrams == null && reps == null && distanceMm == null && durationSeconds == null

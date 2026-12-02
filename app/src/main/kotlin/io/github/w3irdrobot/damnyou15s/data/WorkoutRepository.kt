@@ -74,7 +74,6 @@ class WorkoutRepository(
 
     suspend fun logSet(
         workoutMovementId: Long,
-        weightGrams: Int?,
-        reps: Int,
-    ): Long = workoutDao.logSet(workoutMovementId, weightGrams, reps, clock.instant())
+        values: SetValues,
+    ): Long = workoutDao.logSet(workoutMovementId, values, clock.instant())
 }

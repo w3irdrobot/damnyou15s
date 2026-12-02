@@ -11,31 +11,42 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import io.github.w3irdrobot.damnyou15s.data.MovementKind
 import io.github.w3irdrobot.damnyou15s.data.SetEntry
+import io.github.w3irdrobot.damnyou15s.data.isBlank
 import io.github.w3irdrobot.damnyou15s.format.DisplayUnits
+import io.github.w3irdrobot.damnyou15s.format.formatSetDuration
 import io.github.w3irdrobot.damnyou15s.format.gramsToWeightText
+import io.github.w3irdrobot.damnyou15s.format.mmToDistanceText
 import io.github.w3irdrobot.damnyou15s.format.repsUnit
 import io.github.w3irdrobot.damnyou15s.ui.theme.Palette
 
 private val ROW_HEIGHT = 44.dp
 private val INDEX_WIDTH = 28.dp
 
-// The frames' weight column. Weights wider than it, such as "1999.99 lb",
-// push the rest of their row over rather than wrap the unit.
+// The frames' first value column: weight, or distance with no × after it.
+// Values wider than it, such as "1999.99 lb", push the rest of their row over
+// rather than wrap the unit.
 private val WEIGHT_MIN_WIDTH = 74.dp
+private val DISTANCE_MIN_WIDTH = 92.dp
 private val TIMES_WIDTH = 28.dp
 private val UNIT_GAP = 4.dp
 
-/** One logged weight × reps set: "1   225 lb   ×   5 reps". */
+/**
+ * One logged set, laid out by its movement's kind as the canvas's SetRow:
+ * "1   225 lb   ×   5 reps", "1   1.25 mi   9:41", "1   1:30", or "1   Done"
+ * for a distance or timed set logged blank (D-020).
+ */
 @Composable
 fun SetRow(
     set: SetEntry,
+    kind: MovementKind,
     units: DisplayUnits,
     modifier: Modifier = Modifier,
 ) {
-    val weightGrams = set.weightGrams
     Row(
         modifier =
             modifier
@@ -49,24 +60,75 @@ fun SetRow(
             style = MaterialTheme.typography.bodyMedium,
             color = Palette.inkFaint,
         )
-        // A bodyweight set leaves the weight column empty.
-        Row(Modifier.widthIn(min = WEIGHT_MIN_WIDTH).alignByBaseline()) {
-            if (weightGrams != null) {
-                NumberWithUnit(number = gramsToWeightText(weightGrams, units.weight), unit = units.weight.label)
-            }
+        if (set.isBlank) {
+            DoneValues()
+            return@Row
         }
-        Text(
-            text = if (weightGrams != null) "×" else "",
-            modifier = Modifier.width(TIMES_WIDTH).alignByBaseline(),
-            style = MaterialTheme.typography.bodyLarge,
-            color = Palette.inkFaint,
-            textAlign = TextAlign.Center,
-        )
-        Row(Modifier.weight(1f).alignByBaseline()) {
-            val reps = set.reps ?: 0
-            NumberWithUnit(number = reps.toString(), unit = repsUnit(reps))
+        when (kind) {
+            MovementKind.WEIGHT_REPS -> WeightRepsValues(set, units)
+            MovementKind.DISTANCE -> DistanceValues(set, units)
+            MovementKind.TIME -> TimeValue(set.durationSeconds)
         }
     }
+}
+
+@Composable
+private fun RowScope.WeightRepsValues(
+    set: SetEntry,
+    units: DisplayUnits,
+) {
+    val weightGrams = set.weightGrams
+    // A bodyweight set leaves the weight column empty.
+    Row(Modifier.widthIn(min = WEIGHT_MIN_WIDTH).alignByBaseline()) {
+        if (weightGrams != null) {
+            NumberWithUnit(number = gramsToWeightText(weightGrams, units.weight), unit = units.weight.label)
+        }
+    }
+    Text(
+        text = if (weightGrams != null) "×" else "",
+        modifier = Modifier.width(TIMES_WIDTH).alignByBaseline(),
+        style = MaterialTheme.typography.bodyLarge,
+        color = Palette.inkFaint,
+        textAlign = TextAlign.Center,
+    )
+    Row(Modifier.weight(1f).alignByBaseline()) {
+        val reps = set.reps ?: 0
+        NumberWithUnit(number = reps.toString(), unit = repsUnit(reps))
+    }
+}
+
+/** A blank distance leaves its column empty, as a bodyweight set leaves the weight's. */
+@Composable
+private fun RowScope.DistanceValues(
+    set: SetEntry,
+    units: DisplayUnits,
+) {
+    val distanceMm = set.distanceMm
+    Row(Modifier.widthIn(min = DISTANCE_MIN_WIDTH).alignByBaseline()) {
+        if (distanceMm != null) {
+            NumberWithUnit(number = mmToDistanceText(distanceMm, units.distance), unit = units.distance.label)
+        }
+    }
+    TimeValue(set.durationSeconds)
+}
+
+@Composable
+private fun RowScope.TimeValue(durationSeconds: Int?) {
+    Row(Modifier.weight(1f).alignByBaseline()) {
+        if (durationSeconds != null) {
+            Number(formatSetDuration(durationSeconds))
+        }
+    }
+}
+
+@Composable
+private fun RowScope.DoneValues() {
+    Text(
+        text = "Done",
+        modifier = Modifier.weight(1f).alignByBaseline(),
+        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+        color = Palette.inkMuted,
+    )
 }
 
 @Composable
@@ -74,7 +136,7 @@ private fun RowScope.NumberWithUnit(
     number: String,
     unit: String,
 ) {
-    Text(number, modifier = Modifier.alignByBaseline(), style = MaterialTheme.typography.headlineSmall, maxLines = 1)
+    Number(number)
     Text(
         text = unit,
         modifier = Modifier.padding(start = UNIT_GAP).alignByBaseline(),
@@ -82,4 +144,9 @@ private fun RowScope.NumberWithUnit(
         color = Palette.inkMuted,
         maxLines = 1,
     )
+}
+
+@Composable
+private fun RowScope.Number(text: String) {
+    Text(text, modifier = Modifier.alignByBaseline(), style = MaterialTheme.typography.headlineSmall, maxLines = 1)
 }

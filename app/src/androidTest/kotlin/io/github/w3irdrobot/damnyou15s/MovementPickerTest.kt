@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
@@ -55,8 +56,8 @@ class MovementPickerTest {
         time.assertIsSelected()
         compose.onNodeWithText("Create and add").performClick()
 
-        compose.waitForText("Time logging isn’t available yet.")
-        compose.onNodeWithText("Log set 1").assertDoesNotExist()
+        compose.waitForText("Log set 1 as done")
+        compose.onNodeWithContentDescription("Time").assertIsDisplayed()
 
         openPicker()
         compose.waitForText("RECENT")
