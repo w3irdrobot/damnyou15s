@@ -1,14 +1,20 @@
 package io.github.w3irdrobot.damnyou15s
 
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
+private const val CUSTOM_NAME = "Landmine Twist"
 private const val BENCH_VARIANT = "Bench Dips"
 private const val LATER_BENCH = "Dumbbell Bench Press"
 
@@ -39,9 +45,52 @@ class MovementPickerTest {
         assertAbove(BENCH_PRESS, BENCH_VARIANT)
     }
 
+    @Test
+    fun newTimedMovementAppearsInTheWorkoutRecentsAndSearch() {
+        compose.startWorkout()
+        openPicker()
+        openCustomSheet()
+        val time = compose.onNodeWithText("Time")
+        time.performClick()
+        time.assertIsSelected()
+        compose.onNodeWithText("Create and add").performClick()
+
+        compose.waitForText("Time logging isn’t available yet.")
+        compose.onNodeWithText("Log set 1").assertDoesNotExist()
+
+        openPicker()
+        compose.waitForText("RECENT")
+        assertAbove(CUSTOM_NAME, "ALL MOVEMENTS")
+        compose.searchMovements("TwIs")
+        compose.waitForText(CUSTOM_NAME)
+        compose.onNodeWithText(CUSTOM_NAME).assertIsDisplayed()
+    }
+
+    @Test
+    fun nameMatchingAnExistingMovementIsRefusedAfterEditingTheSheet() {
+        compose.startWorkout()
+        openPicker()
+        openCustomSheet()
+        val nameField = hasSetTextAction() and !hasContentDescription("Search movements")
+        compose.onNode(nameField).performTextReplacement("  ${BENCH_PRESS.lowercase()}  ")
+        compose.onNodeWithText("Create and add").performClick()
+
+        compose.waitForText("A movement with that name already exists.")
+        compose.onNodeWithText("A movement with that name already exists.").assertIsDisplayed()
+    }
+
     private fun openPicker() {
         compose.onNodeWithText("Add movement").performClick()
         compose.waitForText("ALL MOVEMENTS")
+    }
+
+    private fun openCustomSheet() {
+        compose.searchMovements(CUSTOM_NAME)
+        compose.waitForText("Create “$CUSTOM_NAME”")
+        compose.waitUntil(WAIT_MILLIS) { compose.isKeypadShowing() }
+        compose.onNodeWithText("Create “$CUSTOM_NAME”").performClick()
+        compose.waitForText("New movement")
+        compose.waitUntil(WAIT_MILLIS) { !compose.isKeypadShowing() }
     }
 
     private fun assertAbove(

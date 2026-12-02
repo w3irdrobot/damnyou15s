@@ -55,7 +55,8 @@ private fun numeral(
  * - display 64 → displayLarge; numeral-lg 44 → displayMedium;
  *   numeral 32 → headlineLarge; numeral-sm 24 → headlineSmall
  * - title 20 → titleLarge; body 16 → bodyLarge; body-sm 14 → bodyMedium
- * - label 12 → labelSmall (the nav), and [CapsLabel] for uppercase labels
+ * - label 12 → bodySmall (filled text-field label), labelSmall (the nav),
+ *   and [CapsLabel] for uppercase labels
  * - Button text: 16 → labelLarge, 14 → labelMedium
  */
 val AppTypography =
@@ -68,6 +69,7 @@ val AppTypography =
         titleMedium = sans(size = 16, weight = FontWeight.SemiBold),
         bodyLarge = sans(size = 16),
         bodyMedium = sans(size = 14),
+        bodySmall = sans(size = 12),
         labelLarge = sans(size = 16, weight = FontWeight.SemiBold, letterSpacing = 0.01f),
         labelMedium = sans(size = 14, weight = FontWeight.SemiBold, letterSpacing = 0.01f),
         labelSmall = sans(size = 12, weight = FontWeight.Medium),

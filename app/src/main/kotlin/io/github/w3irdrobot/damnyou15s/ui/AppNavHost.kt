@@ -15,8 +15,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -180,14 +180,14 @@ private fun AppDestinations(
 }
 
 /**
- * Runs a screen's navigation only while it is the resumed one. During a screen
+ * Runs a screen action only while it is resumed. During a screen
  * change both screens are on screen and the outgoing one still takes taps, so
  * a double tap would otherwise navigate twice: pop past Home to a blank
  * screen, or pop the workout along with the picker.
  */
-private inline fun NavBackStackEntry.ifResumed(navigate: () -> Unit) {
+internal inline fun LifecycleOwner.ifResumed(action: () -> Unit) {
     if (lifecycle.currentState == Lifecycle.State.RESUMED) {
-        navigate()
+        action()
     }
 }
 

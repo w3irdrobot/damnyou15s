@@ -10,6 +10,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -84,6 +85,22 @@ class DoubleTapTest {
 
         compose.waitForText("Nothing logged yet")
         compose.onNodeWithText("Nothing logged yet").assertIsDisplayed()
+    }
+
+    @Test
+    fun doubleTapOnCreateAndAddStoresOneCustomMovement() {
+        compose.startWorkout()
+        compose.onNodeWithText("Add movement").performClick()
+        compose.waitForText("ALL MOVEMENTS")
+        compose.onNodeWithContentDescription("Search movements").performTextInput("Landmine Twist")
+        compose.waitForText("Create “Landmine Twist”")
+        compose.tapTwice(compose.onNodeWithText("Create “Landmine Twist”"))
+        compose.waitForText("Create and add")
+
+        compose.tapTwice(compose.onNodeWithText("Create and add"))
+
+        compose.waitForText("Log set 1")
+        assertEquals(mapOf("Landmine Twist" to 0), runBlocking { repository.activeWorkoutMovements() })
     }
 
     @Test

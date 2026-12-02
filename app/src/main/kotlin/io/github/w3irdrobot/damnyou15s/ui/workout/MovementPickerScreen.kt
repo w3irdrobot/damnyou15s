@@ -18,20 +18,27 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.w3irdrobot.damnyou15s.R
 import io.github.w3irdrobot.damnyou15s.data.MovementUsage
+import io.github.w3irdrobot.damnyou15s.ui.components.AppButton
+import io.github.w3irdrobot.damnyou15s.ui.components.ButtonSize
 import io.github.w3irdrobot.damnyou15s.ui.components.SearchField
 import io.github.w3irdrobot.damnyou15s.ui.components.SectionLabel
+import io.github.w3irdrobot.damnyou15s.ui.ifResumed
 import io.github.w3irdrobot.damnyou15s.ui.theme.Palette
 import io.github.w3irdrobot.damnyou15s.ui.theme.Spacing
 
+private const val MAX_CREATE_LABEL_NAME_LENGTH = 28
 private val ROW_MIN_HEIGHT = 52.dp
 
 @Composable
@@ -42,8 +49,10 @@ fun MovementPickerScreen(
 ) {
     val query = viewModel.queryField.text.toString()
     val results by viewModel.results.collectAsStateWithLifecycle()
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val duplicate by viewModel.duplicateName.collectAsStateWithLifecycle()
+    val lifecycleOwner = LocalLifecycleOwner.current
     val focusManager = LocalFocusManager.current
+    var customName by rememberSaveable { mutableStateOf<String?>(null) }
 
     Column(
         Modifier
@@ -59,15 +68,38 @@ fun MovementPickerScreen(
         )
         val current = results
         if (current != null && current.query == query) {
-            key(query) {
-                MovementResults(current, query, viewModel::recentDay) {
-                    if (lifecycle.currentState == Lifecycle.State.RESUMED) {
+            if (query.isNotBlank() && current.movements.isEmpty()) {
+                NoMovement(query, sheetOpen = customName != null) {
+                    lifecycleOwner.ifResumed {
                         focusManager.clearFocus()
-                        viewModel.pick(it, onPicked)
+                        viewModel.clearDuplicateName()
+                        customName = query.trim()
+                    }
+                }
+            } else {
+                key(query) {
+                    MovementResults(current, query, viewModel::recentDay) {
+                        lifecycleOwner.ifResumed {
+                            focusManager.clearFocus()
+                            viewModel.pick(it, onPicked)
+                        }
                     }
                 }
             }
         }
+    }
+    customName?.let { initialName ->
+        NewMovementSheet(
+            initialName = initialName,
+            duplicate = duplicate,
+            onEdit = viewModel::clearDuplicateName,
+            onDismiss = { customName = null },
+            onCreate = { name, kind ->
+                lifecycleOwner.ifResumed {
+                    viewModel.create(name, kind, onPicked)
+                }
+            },
+        )
     }
 }
 
@@ -119,6 +151,51 @@ private fun MovementRow(
         )
         if (date != null) {
             Text(date, style = MaterialTheme.typography.bodyMedium, color = Palette.inkMuted)
+        }
+    }
+}
+
+@Composable
+private fun NoMovement(
+    query: String,
+    sheetOpen: Boolean,
+    onCreate: () -> Unit,
+) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().padding(horizontal = Spacing.s6),
+        verticalArrangement = Arrangement.spacedBy(Spacing.s2),
+    ) {
+        item {
+            Text(
+                text = "No movement by that name",
+                modifier = Modifier.padding(top = Spacing.s6),
+                style = MaterialTheme.typography.titleLarge,
+            )
+        }
+        if (!sheetOpen) {
+            item {
+                Text(
+                    "Add it as your own and it will show up here from now on.",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = Palette.inkMuted,
+                )
+            }
+            item {
+                val name = query.trim()
+                val label =
+                    if (name.length > MAX_CREATE_LABEL_NAME_LENGTH) {
+                        "${name.take(MAX_CREATE_LABEL_NAME_LENGTH - 1)}…"
+                    } else {
+                        name
+                    }
+                AppButton(
+                    text = "Create “$label”",
+                    onClick = onCreate,
+                    modifier = Modifier.fillMaxWidth().padding(top = Spacing.s5),
+                    size = ButtonSize.Large,
+                    icon = R.drawable.ic_add,
+                )
+            }
         }
     }
 }

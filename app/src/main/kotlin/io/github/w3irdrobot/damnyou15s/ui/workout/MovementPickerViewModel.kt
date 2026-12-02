@@ -4,11 +4,14 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.w3irdrobot.damnyou15s.data.MovementKind
 import io.github.w3irdrobot.damnyou15s.data.MovementUsage
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
 import io.github.w3irdrobot.damnyou15s.format.formatRecentDay
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -34,8 +37,10 @@ class MovementPickerViewModel(
     private val repository: WorkoutRepository,
     private val clock: Clock,
 ) : ViewModel() {
-    private var write: Job? = null
+    private var pickOrCreateJob: Job? = null
     val queryField = TextFieldState()
+    private val mutableDuplicateName = MutableStateFlow(false)
+    val duplicateName = mutableDuplicateName.asStateFlow()
 
     val results =
         combine(repository.movements, snapshotFlow { queryField.text.toString() }, ::rankMovements)
@@ -48,8 +53,29 @@ class MovementPickerViewModel(
         movementId: Long,
         onPicked: (Long) -> Unit,
     ) {
-        if (write?.isActive == true) return
-        write = viewModelScope.launch { onPicked(repository.addMovement(workoutId, movementId)) }
+        if (pickOrCreateJob?.isActive == true) return
+        pickOrCreateJob = viewModelScope.launch { onPicked(repository.addMovement(workoutId, movementId)) }
+    }
+
+    fun clearDuplicateName() {
+        mutableDuplicateName.value = false
+    }
+
+    fun create(
+        name: String,
+        kind: MovementKind,
+        onPicked: (Long) -> Unit,
+    ) {
+        if (pickOrCreateJob?.isActive == true || name.isBlank()) return
+        pickOrCreateJob =
+            viewModelScope.launch {
+                val entryId = repository.createMovement(workoutId, name, kind)
+                if (entryId == null) {
+                    mutableDuplicateName.value = true
+                } else {
+                    onPicked(entryId)
+                }
+            }
     }
 }
 
