@@ -2,7 +2,7 @@
 # Boot or stop the headless emulator the dev shell provides.
 #
 #   scripts/emulator.sh start [api]   write the AVD, boot it, wait for boot
-#   scripts/emulator.sh stop          shut it down and stop the adb server
+#   scripts/emulator.sh stop          shut this emulator down
 #
 # The API level defaults to 35 (the level the frames and tests run on); pass
 # 26 to boot the minimum supported level instead. Both AVDs live under
@@ -10,6 +10,10 @@
 #
 # The AVD matches the approved frames: 1170x2532 px at 480 dpi, which is a
 # 390x844 dp screen.
+#
+# The emulator uses console port 5556 so it never takes 5554, the first port
+# other projects' emulators get. It registers with the default adb server,
+# which other projects share, so stop kills only this emulator, not the server.
 set -euo pipefail
 
 if [[ "${DEBUG:-0}" == "1" ]]; then
@@ -22,7 +26,7 @@ readonly CONSOLE_PORT=5556
 readonly EMULATOR_SERIAL="emulator-$CONSOLE_PORT"
 
 require_dev_shell() {
-	if [[ -z "${DY15_EMULATOR_SDK:-}" || -z "${ANDROID_AVD_HOME:-}" || "${ANDROID_ADB_SERVER_PORT:-}" != "5038" ]]; then
+	if [[ -z "${DY15_EMULATOR_SDK:-}" || -z "${ANDROID_AVD_HOME:-}" ]]; then
 		printf 'Run this inside the dev shell: nix develop -c %s\n' "$0" >&2
 		exit 1
 	fi
@@ -45,7 +49,7 @@ configure_api() {
 }
 
 emulator_adb() {
-	adb -P "$ANDROID_ADB_SERVER_PORT" -s "$EMULATOR_SERIAL" "$@"
+	adb -s "$EMULATOR_SERIAL" "$@"
 }
 
 # Rewritten on every start so a change to the profile reaches existing AVDs.
@@ -91,7 +95,7 @@ wait_for_boot() {
 
 start() {
 	write_avd
-	adb -P "$ANDROID_ADB_SERVER_PORT" start-server
+	adb start-server
 	local log_file="$ANDROID_USER_HOME/emulator.log"
 	ANDROID_SDK_ROOT="$DY15_EMULATOR_SDK" ANDROID_HOME="$DY15_EMULATOR_SDK" \
 		nohup "$DY15_EMULATOR_SDK/emulator/emulator" -avd "$AVD_NAME" \
@@ -115,9 +119,6 @@ stop() {
 	emulator_adb emu kill
 	# The kill returns before the emulator exits; wait so the next job starts clean.
 	emulator_adb wait-for-disconnect
-	# The adb server outlives the shell that started it and inherits its open
-	# files, so a lock held around this script would stay held until it exits.
-	adb -P "$ANDROID_ADB_SERVER_PORT" kill-server
 }
 
 main() {

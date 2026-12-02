@@ -59,7 +59,6 @@
         shellHook = ''
           export JAVA_HOME=${jdk}
           export ANDROID_HOME=${buildSdk.androidsdk}/libexec/android-sdk
-          export ANDROID_ADB_SERVER_PORT=5038
           export ANDROID_SDK_ROOT="$ANDROID_HOME"
           export DY15_EMULATOR_SDK=${emulatorSdk.androidsdk}/libexec/android-sdk
           # Caches, the AVD, and emulator data stay out of the repo and off the

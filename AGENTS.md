@@ -55,9 +55,11 @@ since gesture navigation arrived in API 29. Only one emulator runs at a time.
 Each start rewrites the AVD's config and wipes its data. The AndroidX test
 orchestrator clears app data between instrumented tests.
 
-The dev shell uses a private adb server on port 5038
-(`ANDROID_ADB_SERVER_PORT`). Either emulator uses console port 5556 and appears
-as `emulator-5556`. Stop it from the same dev shell.
+Either emulator uses console port 5556 and appears as `emulator-5556`, so it
+never takes 5554 from another project's emulator. It registers with the default
+adb server on port 5037, which other projects on the machine share. `stop`
+kills only `emulator-5556` and leaves the adb server running; never run
+`adb kill-server` here.
 
 The emulator is a heavy job. Check `uptime` and `free -g` before starting it,
 and stop it when done.
