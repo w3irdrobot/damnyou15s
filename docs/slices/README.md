@@ -54,7 +54,11 @@ Updated 2026-12-02.
   - 003 on `slice/003-distance-time-units` (`003-distance-time-units`,
     workspace `wks_6da1534859daae3f`), from `0be4081`.
   Whichever of 003 and 009 merges second converts the other's screens to the
-  unit setting. Do not archive a workspace before its branch is merged.
+  unit setting. At about 14:59 UTC on 2026-12-02 Paseo dropped every sub-agent
+  (both teams' managers, implementers, and reviewers); the work on disk
+  survived, and fresh managers resumed both slices from their evidence: 009
+  had passed its team review in round 3 and needs its report, 003 was in its
+  last implementation round. Do not archive a workspace before its branch is merged.
 - Next: 012 when a slot frees (worktree `012-signed-release`, workspace
   `wks_6464e7fd3372a01b`, no team yet), then 005 and 006 once 003 lands.
   Two teams at a time; each team runs one heavy job at a time.
