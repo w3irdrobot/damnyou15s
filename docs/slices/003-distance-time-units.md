@@ -24,7 +24,9 @@ schema version 1, so this slice adds no migration. The other Settings rows arriv
 
 ## Dependencies and decisions
 
-Depends on 002. Decisions D-003, D-004, D-020, D-023, D-025, D-027. Canonical units are integer
+Depends on 002. Decisions D-003, D-004, D-020, D-023, D-025, D-027, D-030.
+Added on 2026-12-02 (D-030): the picker's `Create "<name>"` row whenever no
+movement has exactly the typed name; it lands with this slice's fix pass. Canonical units are integer
 grams, millimeters, and seconds. Each distance movement has a long or short scale
 (mi/km or ft/m); the frames draw only mi, so the tappable unit in the distance
 field is not drawn: keep the field as designed and make its unit label the

@@ -427,6 +427,9 @@ Added during slice 002 (PM calls):
 - The create sheet's line "You can change this until the first set is logged."
   waits for slice 008, which adds changing a kind.
 
+Added during slice 004 (Alex, 2026-12-02): the workout notification shows its
+full text on the lock screen.
+
 Added during slice 009 (PM calls):
 
 - Deleting a body weight entry offers Undo in a snackbar, like deleting a set.
@@ -508,3 +511,19 @@ service with the workout open.
 
 **Tradeoff:** Publishing on Google Play would need a special-use declaration in
 the Play Console. The app ships as an APK, so that does not apply today.
+
+## D-030 — The picker offers Create whenever no name matches exactly
+
+Accepted: 2026-12-02
+
+**Choice:** Below the search results, the movement picker shows a quiet
+`Create "<typed name>"` row whenever no movement has exactly the typed name
+(case and inner spacing ignored), not only when nothing matches at all. The
+no-match state in `ZrezHVGpEt` is unchanged.
+
+**Why:** The bundled list has no plain "Bench Press", "Back Squat", or "Dips";
+"bench press" matches 21 variants, so the custom movement Alex would name that
+way could not be created, and the StrengthLog import would later create it
+anyway, splitting his bench history. Alex chose the row on 2026-12-02.
+
+**Tradeoff:** A row the approved search frame (`36YyvqoEu9`) does not draw.

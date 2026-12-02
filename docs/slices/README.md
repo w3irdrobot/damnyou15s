@@ -39,11 +39,12 @@ run counts as one.
 Updated 2026-12-02.
 
 - Repo: `master` in `/home/w3irdrobot/projects/workoutapp`; `origin` is
-  `https://github.com/w3irdrobot/damnyou15s.git` (private, empty). Nothing has
-  been pushed; every push waits for Alex.
-- Done: 001 (`8552d8a`), 002 (`b1c230c`), 004 (`0be4081`). Their Paseo
-  worktrees under `/home/w3irdrobot/projects/.paseo-worktrees/1bs0ysse/`
-  (`00N-*` and `00N-final-review`) can be archived; evidence is copied to the
+  `https://github.com/w3irdrobot/damnyou15s.git` (private). Alex approved on
+  2026-12-02 pushing `master` after each merged slice; tags and releases still
+  need his OK. First push 2026-12-02 at `b455960`.
+- Done: 001 (`8552d8a`), 002 (`b1c230c`), 004 (`0be4081`). Their worktrees
+  were archived on 2026-12-02 with Alex's OK (he approved archiving future
+  slices' worktrees once merged and their evidence saved); evidence is in the
   git-ignored `.pm/evidence/<id>/` in this checkout.
 - In progress, each in its own Paseo worktree under
   `/home/w3irdrobot/projects/.paseo-worktrees/1bs0ysse/` with a Sonnet slice
@@ -66,10 +67,8 @@ Updated 2026-12-02.
   `/home/w3irdrobot/.cache/damnyou15s/emulator.lock` (`flock -o` plus a stop
   trap). Device test counts come from the result XML; a run with 0 tests fails
   (`checkConnectedTestsRan`).
-- Waiting on Alex: approval for the first push (needed to verify CI), and
-  whether the picker gets a `Create "<name>"` row when no movement has exactly
-  the typed name. The signing setup for 012 is in place (D-028); the first tag
-  push and release still need his OK.
+- Waiting on Alex: nothing right now. The first tag push and release (012)
+  will need his OK.
 - PM briefs, evidence, and reports are in the git-ignored `.pm/` directory.
 - Implementer and reviewer pool: Claude Opus, Codex Sol, and Maple's
   inkling-2-small, GLM, and DeepSeek. Kimi was removed on 2026-12-01 because it
@@ -107,8 +106,6 @@ From 004:
 - [ ] The notification with the screen off and back on, and after leaving the
       app in the background for a long time (battery restrictions).
 - [ ] Reboot with a workout open: the notification comes back.
-- [ ] The notification shows on the lock screen with the movement and set
-      count. Fine, or should it be hidden there?
 
 From 002:
 
