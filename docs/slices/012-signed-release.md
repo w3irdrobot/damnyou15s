@@ -20,7 +20,9 @@ of this slice.
 
 ## Dependencies and decisions
 
-Depends on 001. Decisions D-015, D-019, D-028. The keystore never touches the build
+Depends on 001. Decisions D-015, D-019, D-028. CI's first run (2026-12-02, run 46910571428) failed
+because the default dev shell's emulator and system images filled the GitHub
+runner's disk; this slice first gives CI a lighter dev shell without them. The keystore never touches the build
 server or an agent: Alex generates it and stores it (D-028). The workflow
 fetches two Bitwarden Secrets Manager secrets with `bitwarden/sm-action`, pinned
 by commit SHA (v3.0.1 was reported at `1238aae8fc64b212641190a9227c8a734ab1a793`;
