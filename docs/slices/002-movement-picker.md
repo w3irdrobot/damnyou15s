@@ -1,6 +1,6 @@
 ---
 id: "002"
-status: in_progress
+status: done
 depends_on: ["001"]
 blockers: []
 ---
@@ -85,4 +85,52 @@ only knows "800+".
 
 ## Results
 
-Not started.
+Done 2026-12-02, merged to `master` as nine signed commits, `3588edc`
+("Isolate the Android emulator and adb server ports") through `b1c230c`
+("Guard rapid system Back in the picker and history"). Implementer Codex
+gpt-6.2-sol, reviewer Claude Opus 5.5, three review rounds plus one authorized
+fix pass; independent final review and re-check by Claude Fable 5.2. Evidence
+is in the PM's git-ignored `.pm/evidence/002/`.
+
+The dataset: free-exercise-db `dist/exercises.json`, vendored at a pinned
+commit with its SHA-256 and the Unlicense, matched byte for byte against
+upstream by the final reviewer. 876 exercises: 853 weight × reps, 16 distance,
+7 time. Both walking lunges are distance with the short scale. No two names are
+equal after trimming and case-folding, so the schema stays at version 1 with no
+unique name index; the duplicate check and insert share one transaction. The
+seed asset (79,388 bytes) is generated from the dataset and the checked-in
+override list, and a test checks it equals the generator's output. No images
+or instructions ship.
+
+Acceptance criteria, all met:
+
+- Every movement listed, seeded count equals the dataset:
+  `WorkoutDaoTest.seedCountMatchesTheVendoredDatasetAcrossRestarts` (876).
+- "bench" finds variants, used ranks first: `MovementPickerTest.pickerOpensWithRecentFirstAndRanksUsedBenchVariantAboveUnusedMatches`
+  and the ranking tests.
+- No query shows most recent first: same test, and frame screenshots. A
+  movement added with no sets ranks by when it was added among other
+  zero-set movements, but below a movement that already has a set in the same
+  workout; fixing that needs a time-added column, not worth a schema change.
+- Custom movement added, found later, in recents:
+  `newTimedMovementAppearsInTheWorkoutRecentsAndSearch`.
+- Duplicate names refused ignoring case and inner spacing:
+  `nameMatchingAnExistingMovementIsRefusedAfterEditingTheSheet`,
+  `creatingADuplicateOfABuiltInNameReturnsNull`.
+- Seeding idempotent: the seed-count test across restarts and three
+  force-stops on the emulator.
+- Format, lint, maintainability, history: `check` passes (77 JVM tests), 33
+  instrumented tests pass on API 35, every commit builds, and the final
+  reviewer judged it maintainable.
+
+Also done here: slice 001's follow-ups (Log stays visible when switching fields,
+guarded system Back from the picker and workout detail, correct errors for
+zero-padded numbers) and private adb and emulator ports (5038, 5556).
+
+Decisions made along the way are in D-026's slice 002 addendum. Upgrading
+over a slice 001 install duplicates seven starter names; 001 builds never left
+the build server, so that path is treated as throwaway. Distance and time
+movements can be picked but not logged until slice 003.
+
+Not checked: CI (nothing pushed), API 26 for this slice, and the phone items in
+the [index](README.md).

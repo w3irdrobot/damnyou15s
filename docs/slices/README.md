@@ -15,7 +15,7 @@ note). Those parts are left out, and the screenshot comparison judges only what
 the slice is responsible for (D-027).
 
 1. [001 — Start a workout, log sets, stop, and see it in history](001-log-a-workout.md) — done.
-2. [002 — Pick movements from the bundled list, and add custom ones](002-movement-picker.md) — in progress; depends on 001.
+2. [002 — Pick movements from the bundled list, and add custom ones](002-movement-picker.md) — done; depends on 001.
 3. [003 — Log distance and timed movements, and choose units](003-distance-time-units.md) — planned; depends on 002.
 4. [004 — The active workout survives an app kill and shows a notification](004-survive-and-notify.md) — in progress; depends on 001.
 5. [005 — Rest timer](005-rest-timer.md) — planned; depends on 003, 004.
@@ -41,13 +41,12 @@ Updated 2026-12-01.
 - Repo: initialized on `master` by the PM; `origin` is
   `https://github.com/w3irdrobot/damnyou15s.git` (private, empty). Nothing has
   been pushed; every push waits for Alex.
+- Done: 002, merged at `b1c230c` (worktrees `002-movement-picker` and
+  `002-final-review` can be archived; evidence in `.pm/evidence/002/`).
 - Done: 001, merged at `8552d8a`. Its Paseo worktrees (`001-log-a-workout`,
   `001-final-review`) can be archived; evidence is copied to `.pm/evidence/001/`.
 - In progress, from `master` at `f2b34ce`, each with a Sonnet slice manager and
   evidence in its worktree's `.pm/evidence/<id>/`:
-  - 002 on `slice/002-movement-picker` in
-    `/home/w3irdrobot/projects/.paseo-worktrees/1bs0ysse/002-movement-picker`
-    (workspace `wks_5a3bc570435275f4`). Also carries 001's follow-ups.
   - 004 on `slice/004-survive-and-notify` in
     `/home/w3irdrobot/projects/.paseo-worktrees/1bs0ysse/004-survive-and-notify`
     (workspace `wks_3f8306c291cca454`).
@@ -98,3 +97,8 @@ From 004:
 - [ ] Reboot with a workout open: the notification comes back.
 - [ ] The notification shows on the lock screen with the movement and set
       count. Fine, or should it be hidden there?
+
+From 002:
+
+- [ ] The picker with your real recents: does the movement you want sit on
+      top? Typing on the real keyboard.
