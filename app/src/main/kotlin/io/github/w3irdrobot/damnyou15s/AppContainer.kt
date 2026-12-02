@@ -3,6 +3,7 @@ package io.github.w3irdrobot.damnyou15s
 import android.content.Context
 import androidx.datastore.preferences.preferencesDataStoreFile
 import io.github.w3irdrobot.damnyou15s.data.AppDatabase
+import io.github.w3irdrobot.damnyou15s.data.BodyWeightRepository
 import io.github.w3irdrobot.damnyou15s.data.UnitSettings
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
 import io.github.w3irdrobot.damnyou15s.data.readBundledMovements
@@ -31,4 +32,6 @@ class AppContainer(
 
     // DataStore allows one instance per file, so the container owns it.
     val unitSettings = UnitSettings.open(context.preferencesDataStoreFile(SETTINGS_FILE))
+
+    val bodyWeightRepository = BodyWeightRepository(database)
 }

@@ -21,8 +21,10 @@ abstract class AppDatabase : RoomDatabase() {
 
     abstract fun workoutDao(): WorkoutDao
 
+    abstract fun bodyWeightDao(): BodyWeightDao
+
     companion object {
-        private const val FILE_NAME = "damnyou15s.db"
+        internal const val FILE_NAME = "damnyou15s.db"
 
         fun open(context: Context): AppDatabase =
             Room.databaseBuilder(context, AppDatabase::class.java, FILE_NAME).build()
