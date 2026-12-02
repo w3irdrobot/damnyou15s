@@ -10,7 +10,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.w3irdrobot.damnyou15s.data.SetEntry
-import io.github.w3irdrobot.damnyou15s.format.typedPoundsToGrams
+import io.github.w3irdrobot.damnyou15s.format.DisplayUnits
+import io.github.w3irdrobot.damnyou15s.format.WeightUnit
+import io.github.w3irdrobot.damnyou15s.format.typedWeightToGrams
 import io.github.w3irdrobot.damnyou15s.ui.components.SetRow
 import io.github.w3irdrobot.damnyou15s.ui.theme.DamnYouTheme
 import org.junit.Assert.assertEquals
@@ -53,12 +55,12 @@ class SetRowTest {
                 workoutMovementId = 1,
                 position = 1,
                 loggedAt = Instant.EPOCH,
-                weightGrams = typedPoundsToGrams(weight),
+                weightGrams = typedWeightToGrams(weight, WeightUnit.LB),
                 reps = reps,
             )
         compose.setContent {
             DamnYouTheme {
-                SetRow(set, modifier = Modifier.width(CARD_CONTENT_WIDTH))
+                SetRow(set, DisplayUnits(), modifier = Modifier.width(CARD_CONTENT_WIDTH))
             }
         }
     }

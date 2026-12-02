@@ -26,9 +26,10 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
+import io.github.w3irdrobot.damnyou15s.format.WeightUnit
 import io.github.w3irdrobot.damnyou15s.format.formatDay
 import io.github.w3irdrobot.damnyou15s.format.formatDuration
-import io.github.w3irdrobot.damnyou15s.format.typedPoundsToGrams
+import io.github.w3irdrobot.damnyou15s.format.typedWeightToGrams
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -203,7 +204,7 @@ class LogWorkoutTest {
         compose.logSet(1)
 
         val set = runBlocking { repository.activeSets().single() }
-        assertEquals(typedPoundsToGrams("184.6"), set.weightGrams)
+        assertEquals(typedWeightToGrams("184.6", WeightUnit.LB), set.weightGrams)
     }
 
     @Test

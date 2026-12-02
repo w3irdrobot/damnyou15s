@@ -1,7 +1,9 @@
 package io.github.w3irdrobot.damnyou15s
 
 import android.content.Context
+import androidx.datastore.preferences.preferencesDataStoreFile
 import io.github.w3irdrobot.damnyou15s.data.AppDatabase
+import io.github.w3irdrobot.damnyou15s.data.UnitSettings
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
 import io.github.w3irdrobot.damnyou15s.data.readBundledMovements
 import io.github.w3irdrobot.damnyou15s.notify.NotificationPermission
@@ -9,6 +11,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import java.time.Clock
+
+private const val SETTINGS_FILE = "settings"
 
 /** The app's shared objects, wired by hand (DESIGN: no Hilt). */
 class AppContainer(
@@ -24,4 +28,7 @@ class AppContainer(
     val workoutRepository = WorkoutRepository(database, clock) { readBundledMovements(context.assets) }
 
     val notificationPermission = NotificationPermission(context)
+
+    // DataStore allows one instance per file, so the container owns it.
+    val unitSettings = UnitSettings.open(context.preferencesDataStoreFile(SETTINGS_FILE))
 }

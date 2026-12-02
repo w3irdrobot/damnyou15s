@@ -4,34 +4,60 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.math.BigDecimal
 
+private const val GRAMS_225_LB = 102_058
+
 class WeightTest {
     @Test
     fun poundsConvertToTheNearestGram() {
-        assertEquals(102_058, poundsToGrams(BigDecimal("225")))
-        assertEquals(5, poundsToGrams(BigDecimal("0.01")))
+        assertEquals(GRAMS_225_LB, weightToGrams(BigDecimal("225"), WeightUnit.LB))
+        assertEquals(5, weightToGrams(BigDecimal("0.01"), WeightUnit.LB))
+    }
+
+    @Test
+    fun kilogramsConvertToExactGrams() {
+        assertEquals(100_000, weightToGrams(BigDecimal("100"), WeightUnit.KG))
+        assertEquals(10, weightToGrams(BigDecimal("0.01"), WeightUnit.KG))
     }
 
     @Test
     fun wholePoundsDisplayWithoutDecimals() {
-        assertEquals("225", gramsToPoundsText(102_058))
+        assertEquals("225", gramsToWeightText(GRAMS_225_LB, WeightUnit.LB))
     }
 
     @Test
     fun fractionalPoundsDisplayAsTyped() {
-        assertEquals("184.6", gramsToPoundsText(poundsToGrams(BigDecimal("184.6"))))
-        assertEquals("22.25", gramsToPoundsText(poundsToGrams(BigDecimal("22.25"))))
+        assertEquals("184.6", roundTrip("184.6", WeightUnit.LB))
+        assertEquals("22.25", roundTrip("22.25", WeightUnit.LB))
+    }
+
+    @Test
+    fun aPoundWeightShowsInKilogramsToTwoDecimals() {
+        assertEquals("102.06", gramsToWeightText(GRAMS_225_LB, WeightUnit.KG))
     }
 
     @Test
     fun everyHundredthOfAPoundSurvivesTheRoundTrip() {
-        val hundredths = 1..200_000
-        val mismatches =
-            hundredths.filter { hundredth ->
-                val pounds = BigDecimal.valueOf(hundredth.toLong(), 2)
-                val shown = gramsToPoundsText(poundsToGrams(pounds))
-                shown.toBigDecimal().compareTo(pounds) != 0
-            }
-
-        assertEquals(emptyList<Int>(), mismatches)
+        assertEquals(emptyList<Int>(), roundTripMismatches(WeightUnit.LB, maxHundredths = 200_000))
     }
+
+    @Test
+    fun everyHundredthOfAKilogramSurvivesTheRoundTrip() {
+        assertEquals(emptyList<Int>(), roundTripMismatches(WeightUnit.KG, maxHundredths = 100_000))
+    }
+
+    private fun roundTrip(
+        typed: String,
+        unit: WeightUnit,
+    ): String = gramsToWeightText(weightToGrams(BigDecimal(typed), unit), unit)
+
+    /** The hundredths of [unit], up to [maxHundredths], that do not read back as entered. */
+    private fun roundTripMismatches(
+        unit: WeightUnit,
+        maxHundredths: Int,
+    ): List<Int> =
+        (1..maxHundredths).filter { hundredth ->
+            val amount = BigDecimal.valueOf(hundredth.toLong(), 2)
+            val shown = gramsToWeightText(weightToGrams(amount, unit), unit)
+            shown.toBigDecimal().compareTo(amount) != 0
+        }
 }

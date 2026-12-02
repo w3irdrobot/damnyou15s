@@ -105,7 +105,9 @@ upgrade, take the SHA-256 Gradle publishes for the new `-bin.zip`.
 ## Conventions
 
 - Values are stored in integer canonical units: grams, millimeters, seconds
-  (D-004, D-023). Weights display in lb until slice 003 adds the setting.
+  (D-004, D-023). Screens show and take them in the lb/kg and mi/km settings
+  from `UnitSettings`; a distance movement on the short scale shows ft or m.
+  A unit change never rewrites a stored value.
 - Numbers, durations, and dates follow the frames (D-025); the helpers are in
   `format/`.
 - Room schema version 1 holds the whole data model (D-027). Any later schema

@@ -70,16 +70,27 @@ class TypedNumbersTest {
     private val rejectedReps =
         listOf("0", "000", "1000", "+5", "-3", "1.5", "1e2", "1,0", " 5", "5 ", "٥", "５", "")
 
+    private val acceptedKilograms =
+        mapOf(
+            "100" to 100_000,
+            "102.06" to 102_060,
+            ".5" to 500,
+            "0.01" to 10,
+            "1000" to 1_000_000,
+        )
+
+    private val rejectedKilograms = listOf("0", "1000.01", "1001", "2000", "1.234", "5.", "")
+
     @Test
     fun plainWeightsAreStoredAsTheirGrams() {
-        val stored = acceptedWeights.keys.associateWith(::typedPoundsToGrams)
+        val stored = acceptedWeights.keys.associateWith { typedWeightToGrams(it, WeightUnit.LB) }
 
         assertEquals(acceptedWeights, stored)
     }
 
     @Test
     fun anyOtherWeightTextIsRejected() {
-        val accepted = rejectedWeights.filter { typedPoundsToGrams(it) != null }
+        val accepted = rejectedWeights.filter { typedWeightToGrams(it, WeightUnit.LB) != null }
 
         assertEquals(emptyList<String>(), accepted)
     }
@@ -96,5 +107,32 @@ class TypedNumbersTest {
         val accepted = rejectedReps.filter { typedReps(it) != null }
 
         assertEquals(emptyList<String>(), accepted)
+    }
+
+    @Test
+    fun plainKilogramsAreStoredAsTheirGrams() {
+        val stored = acceptedKilograms.keys.associateWith { typedWeightToGrams(it, WeightUnit.KG) }
+
+        assertEquals(acceptedKilograms, stored)
+    }
+
+    @Test
+    fun kilogramsOverOneThousandOrOtherwiseMalformedAreRejected() {
+        val accepted = rejectedKilograms.filter { typedWeightToGrams(it, WeightUnit.KG) != null }
+
+        assertEquals(emptyList<String>(), accepted)
+    }
+
+    @Test
+    fun theLimitMessageNamesTheUnitInUse() {
+        assertEquals(Typed.Invalid("Up to 2000 lb"), readWeight("2001", WeightUnit.LB))
+        assertEquals(Typed.Invalid("Up to 1000 kg"), readWeight("1001", WeightUnit.KG))
+    }
+
+    @Test
+    fun aBlankFieldReadsAsBlankAndAnAcceptedOneAsItsValue() {
+        assertEquals(Typed.Blank, readWeight("", WeightUnit.LB))
+        assertEquals(Typed.Value(102_058), readWeight("225", WeightUnit.LB))
+        assertEquals(Typed.Value(5), readReps("5"))
     }
 }

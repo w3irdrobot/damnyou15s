@@ -142,7 +142,10 @@ private fun AppDestinations(
         composable<ActiveWorkoutRoute> { entry ->
             val pickedMovement = entry.savedStateHandle.getStateFlow<Long?>(PICKED_MOVEMENT_KEY, null)
             ActiveWorkoutScreen(
-                viewModel = viewModel { ActiveWorkoutViewModel(container.workoutRepository, container.clock) },
+                viewModel =
+                    viewModel {
+                        ActiveWorkoutViewModel(container.workoutRepository, container.unitSettings, container.clock)
+                    },
                 pickedMovement = pickedMovement,
                 onPickedMovementHandled = { entry.savedStateHandle.set<Long?>(PICKED_MOVEMENT_KEY, null) },
                 onBack = { entry.ifResumed { navController.popBackStack() } },
@@ -185,6 +188,7 @@ private fun AppDestinations(
                         StopSummaryViewModel(
                             route.workoutId,
                             container.workoutRepository,
+                            container.unitSettings,
                             container.clock,
                         )
                     },
@@ -199,6 +203,7 @@ private fun AppDestinations(
                         WorkoutDetailViewModel(
                             route.workoutId,
                             container.workoutRepository,
+                            container.unitSettings,
                             container.clock,
                         )
                     },

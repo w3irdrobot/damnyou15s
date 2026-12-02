@@ -2,16 +2,23 @@ package io.github.w3irdrobot.damnyou15s.ui.workout
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.w3irdrobot.damnyou15s.data.MovementKind
 import io.github.w3irdrobot.damnyou15s.data.SetEntry
+import io.github.w3irdrobot.damnyou15s.data.UnitSettings
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
 import io.github.w3irdrobot.damnyou15s.data.WorkoutWithMovements
+import io.github.w3irdrobot.damnyou15s.format.DisplayUnits
 import io.github.w3irdrobot.damnyou15s.format.formatClockTime
 import io.github.w3irdrobot.damnyou15s.format.formatDuration
 import io.github.w3irdrobot.damnyou15s.format.formatElapsed
+import io.github.w3irdrobot.damnyou15s.format.gramsToWeightText
 import io.github.w3irdrobot.damnyou15s.format.movementCount
 import io.github.w3irdrobot.damnyou15s.format.setCount
 import io.github.w3irdrobot.damnyou15s.format.setsSummary
@@ -38,6 +45,7 @@ data class MovementUi(
     val name: String,
     val kind: MovementKind,
     val sets: List<SetEntry>,
+    val units: DisplayUnits,
     val summary: String,
     val count: String,
 )
@@ -74,6 +82,7 @@ private const val LOG_COOLDOWN_MILLIS = 1_000L
 @OptIn(ExperimentalCoroutinesApi::class)
 class ActiveWorkoutViewModel(
     private val repository: WorkoutRepository,
+    private val unitSettings: UnitSettings,
     private val clock: Clock,
 ) : ViewModel() {
     private val workout =
@@ -89,19 +98,30 @@ class ActiveWorkoutViewModel(
 
     val weightField = TextFieldState()
     val repsField = TextFieldState()
-    private val input =
-        snapshotFlow { SetInput(weight = weightField.text.toString(), reps = repsField.text.toString()) }
+
+    /**
+     * The unit settings the workout shows. They change in the same snapshot as
+     * the field text is rewritten in them, so the sets and the fields always
+     * show the same units. Null until the settings are read.
+     */
+    private var shownUnits by mutableStateOf<DisplayUnits?>(null)
+
+    private val fieldText =
+        snapshotFlow {
+            FieldText(units = shownUnits, weight = weightField.text.toString(), reps = repsField.text.toString())
+        }
 
     val uiState: StateFlow<ActiveWorkoutUiState> =
-        combine(workout, chosenMovementId, input, ticker(clock)) { workout, chosenId, input, now ->
-            if (workout == null) {
-                ActiveWorkoutUiState.NoActiveWorkout
-            } else {
-                activeState(workout, chosenId, input, now)
+        combine(workout, chosenMovementId, fieldText, ticker(clock)) { workout, chosenId, text, now ->
+            when {
+                workout == null -> ActiveWorkoutUiState.NoActiveWorkout
+                text.units == null -> ActiveWorkoutUiState.Loading
+                else -> activeState(workout, chosenId, text, text.units, now)
             }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), ActiveWorkoutUiState.Loading)
 
     init {
+        viewModelScope.launch { unitSettings.units.collect(::showIn) }
         // Coming back to a running workout prefills from the last movement's last set.
         viewModelScope.launch {
             val current = workout.filterNotNull().first()
@@ -110,7 +130,7 @@ class ActiveWorkoutViewModel(
                     .lastOrNull()
                     ?.sets
                     ?.lastOrNull()
-            prefill(SetInput.from(lastSet))
+            prefill(lastSet)
         }
     }
 
@@ -120,7 +140,7 @@ class ActiveWorkoutViewModel(
         viewModelScope.launch {
             val current = workout.filterNotNull().first()
             val movement = current.movements.firstOrNull { it.workoutMovement.id == workoutMovementId }
-            prefill(SetInput.from(movement?.sets?.lastOrNull()))
+            prefill(movement?.sets?.lastOrNull())
         }
     }
 
@@ -158,15 +178,40 @@ class ActiveWorkoutViewModel(
         }
     }
 
-    private fun prefill(input: SetInput) {
-        weightField.setTextAndPlaceCursorAtEnd(input.weight)
-        repsField.setTextAndPlaceCursorAtEnd(input.reps)
+    /** Fills the fields from [lastSet] in the units shown, once the settings are read. */
+    private suspend fun prefill(lastSet: SetEntry?) {
+        val units = snapshotFlow { shownUnits }.filterNotNull().first()
+        val input = SetInput.from(lastSet, units.weight)
+        Snapshot.withMutableSnapshot {
+            weightField.setTextAndPlaceCursorAtEnd(input.weight)
+            repsField.setTextAndPlaceCursorAtEnd(input.reps)
+        }
+    }
+
+    /**
+     * Shows the workout in [units]. A weight in the field is rewritten in the
+     * new unit in the same snapshot: it was typed in the unit the field showed,
+     * so it keeps its amount rather than being read in the new one. One that
+     * is not valid is cleared.
+     */
+    private fun showIn(units: DisplayUnits) {
+        val previous = shownUnits
+        val isWeightUnitChange = previous != null && previous.weight != units.weight
+        val typed = previous?.let { SetInput(weight = weightField.text.toString(), reps = "", weightUnit = it.weight) }
+        val convertedWeight = typed?.weightGrams?.let { gramsToWeightText(it, units.weight) }.orEmpty()
+        Snapshot.withMutableSnapshot {
+            shownUnits = units
+            if (isWeightUnitChange) {
+                weightField.setTextAndPlaceCursorAtEnd(convertedWeight)
+            }
+        }
     }
 
     private fun activeState(
         workout: WorkoutWithMovements,
         chosenId: Long?,
-        input: SetInput,
+        text: FieldText,
+        units: DisplayUnits,
         now: Instant,
     ): ActiveWorkoutUiState.Active {
         val startedAt = workout.workout.startedAt
@@ -178,7 +223,8 @@ class ActiveWorkoutViewModel(
                     name = entry.movement.name,
                     kind = entry.movement.kind,
                     sets = entry.sets,
-                    summary = setsSummary(entry.sets),
+                    units = units,
+                    summary = setsSummary(entry.sets, units),
                     count = setCount(entry.sets.size),
                 )
             }
@@ -191,8 +237,15 @@ class ActiveWorkoutViewModel(
             since = "since ${formatClockTime(startedAt, clock.zone)}",
             movements = movements,
             openMovementId = openId,
-            input = input,
+            input = SetInput(weight = text.weight, reps = text.reps, weightUnit = units.weight),
             stopSummary = stopSummary,
         )
     }
 }
+
+/** What the fields hold and the units they are shown in, read in one snapshot. */
+private data class FieldText(
+    val units: DisplayUnits?,
+    val weight: String,
+    val reps: String,
+)

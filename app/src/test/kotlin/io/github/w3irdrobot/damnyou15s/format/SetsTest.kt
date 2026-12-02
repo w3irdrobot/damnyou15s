@@ -6,6 +6,8 @@ import org.junit.Test
 import java.time.Instant
 
 private const val GRAMS_225_LB = 102_058
+private val POUNDS = DisplayUnits(weight = WeightUnit.LB)
+private val KILOGRAMS = DisplayUnits(weight = WeightUnit.KG)
 
 private fun set(
     weightGrams: Int?,
@@ -15,24 +17,29 @@ private fun set(
 class SetsTest {
     @Test
     fun weightedSetReadsWeightTimesReps() {
-        assertEquals("225 × 5", setSummary(set(GRAMS_225_LB, 5)))
+        assertEquals("225 × 5", setSummary(set(GRAMS_225_LB, 5), POUNDS))
+    }
+
+    @Test
+    fun weightedSetReadsInTheWeightSetting() {
+        assertEquals("102.06 × 5", setSummary(set(GRAMS_225_LB, 5), KILOGRAMS))
     }
 
     @Test
     fun bodyweightSetReadsAsReps() {
-        assertEquals("8 reps", setSummary(set(weightGrams = null, reps = 8)))
+        assertEquals("8 reps", setSummary(set(weightGrams = null, reps = 8), POUNDS))
     }
 
     @Test
     fun aBodyweightSetOfOneRepSaysRep() {
-        assertEquals("1 rep", setSummary(set(weightGrams = null, reps = 1)))
+        assertEquals("1 rep", setSummary(set(weightGrams = null, reps = 1), POUNDS))
     }
 
     @Test
     fun setsJoinWithMiddleDots() {
         val sets = listOf(set(GRAMS_225_LB, 5), set(GRAMS_225_LB, 5), set(GRAMS_225_LB, 4))
 
-        assertEquals("225 × 5 · 225 × 5 · 225 × 4", setsSummary(sets))
+        assertEquals("225 × 5 · 225 × 5 · 225 × 4", setsSummary(sets, POUNDS))
     }
 
     @Test

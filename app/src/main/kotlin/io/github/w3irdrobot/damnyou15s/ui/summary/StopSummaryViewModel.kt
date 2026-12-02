@@ -2,8 +2,10 @@ package io.github.w3irdrobot.damnyou15s.ui.summary
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.w3irdrobot.damnyou15s.data.UnitSettings
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
 import io.github.w3irdrobot.damnyou15s.data.WorkoutWithMovements
+import io.github.w3irdrobot.damnyou15s.format.DisplayUnits
 import io.github.w3irdrobot.damnyou15s.format.formatDay
 import io.github.w3irdrobot.damnyou15s.format.formatElapsed
 import io.github.w3irdrobot.damnyou15s.format.formatTimeRange
@@ -12,7 +14,7 @@ import io.github.w3irdrobot.damnyou15s.format.setCount
 import io.github.w3irdrobot.damnyou15s.format.setsSummary
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import java.time.Clock
 import java.time.Duration
@@ -38,16 +40,21 @@ private const val STOP_TIMEOUT_MILLIS = 5_000L
 class StopSummaryViewModel(
     workoutId: Long,
     repository: WorkoutRepository,
+    unitSettings: UnitSettings,
     private val clock: Clock,
 ) : ViewModel() {
     /** Null while loading. */
     val uiState: StateFlow<StopSummaryUiState?> =
-        repository
-            .workout(workoutId)
-            .map { workout -> workout?.let(::summarize) }
+        combine(
+            repository.workout(workoutId),
+            unitSettings.units,
+        ) { workout, units -> workout?.let { summarize(it, units) } }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), null)
 
-    private fun summarize(workout: WorkoutWithMovements): StopSummaryUiState? {
+    private fun summarize(
+        workout: WorkoutWithMovements,
+        units: DisplayUnits,
+    ): StopSummaryUiState? {
         val startedAt = workout.workout.startedAt
         val endedAt = workout.workout.endedAt ?: return null
         val day = formatDay(startedAt, clock.instant(), clock.zone)
@@ -56,7 +63,7 @@ class StopSummaryViewModel(
             workout.movements.map { entry ->
                 SummaryMovement(
                     name = entry.movement.name,
-                    summary = setsSummary(entry.sets),
+                    summary = setsSummary(entry.sets, units),
                     count = setCount(entry.sets.size),
                 )
             }

@@ -14,7 +14,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.w3irdrobot.damnyou15s.data.SetEntry
-import io.github.w3irdrobot.damnyou15s.format.gramsToPoundsText
+import io.github.w3irdrobot.damnyou15s.format.DisplayUnits
+import io.github.w3irdrobot.damnyou15s.format.gramsToWeightText
 import io.github.w3irdrobot.damnyou15s.format.repsUnit
 import io.github.w3irdrobot.damnyou15s.ui.theme.Palette
 
@@ -31,6 +32,7 @@ private val UNIT_GAP = 4.dp
 @Composable
 fun SetRow(
     set: SetEntry,
+    units: DisplayUnits,
     modifier: Modifier = Modifier,
 ) {
     val weightGrams = set.weightGrams
@@ -50,7 +52,7 @@ fun SetRow(
         // A bodyweight set leaves the weight column empty.
         Row(Modifier.widthIn(min = WEIGHT_MIN_WIDTH).alignByBaseline()) {
             if (weightGrams != null) {
-                NumberWithUnit(number = gramsToPoundsText(weightGrams), unit = "lb")
+                NumberWithUnit(number = gramsToWeightText(weightGrams, units.weight), unit = units.weight.label)
             }
         }
         Text(

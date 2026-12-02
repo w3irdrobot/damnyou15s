@@ -242,7 +242,7 @@ private fun OpenMovement(
         }
     if (unavailableMessage != null) {
         MovementCard(name = movement.name) {
-            movement.sets.forEach { set -> SetRow(set) }
+            movement.sets.forEach { set -> SetRow(set, movement.units) }
             Text(unavailableMessage, Modifier.padding(Spacing.s4), color = Palette.inkMuted)
         }
         return
@@ -266,7 +266,7 @@ private fun OpenMovement(
         name = movement.name,
         contentPadding = PaddingValues(start = Spacing.s2, top = Spacing.s2, end = Spacing.s2, bottom = Spacing.s4),
     ) {
-        movement.sets.forEach { set -> SetRow(set) }
+        movement.sets.forEach { set -> SetRow(set, movement.units) }
         Row(
             modifier = Modifier.padding(start = Spacing.s2, top = Spacing.s4, end = Spacing.s2, bottom = Spacing.s3),
             horizontalArrangement = Arrangement.spacedBy(Spacing.s2),
@@ -275,7 +275,7 @@ private fun OpenMovement(
                 label = "Weight",
                 state = weightField,
                 modifier = Modifier.weight(1f),
-                unit = "lb",
+                unit = input.weightUnit.label,
                 keyboardType = KeyboardType.Decimal,
                 error = input.weightError,
                 onFocus = { focusedField = weightField },

@@ -2,23 +2,14 @@ package io.github.w3irdrobot.damnyou15s.ui.workout
 
 import androidx.compose.foundation.text.input.InputTransformation
 import io.github.w3irdrobot.damnyou15s.data.SetEntry
-import io.github.w3irdrobot.damnyou15s.format.MAX_REPS_DIGITS
-import io.github.w3irdrobot.damnyou15s.format.MAX_WEIGHT_DIGITS
-import io.github.w3irdrobot.damnyou15s.format.gramsToPoundsText
-import io.github.w3irdrobot.damnyou15s.format.typedPoundsToGrams
-import io.github.w3irdrobot.damnyou15s.format.typedReps
-import java.math.BigDecimal
-import java.math.BigInteger
+import io.github.w3irdrobot.damnyou15s.format.Typed
+import io.github.w3irdrobot.damnyou15s.format.WeightUnit
+import io.github.w3irdrobot.damnyou15s.format.gramsToWeightText
+import io.github.w3irdrobot.damnyou15s.format.readReps
+import io.github.w3irdrobot.damnyou15s.format.readWeight
 
 private const val COMMA = ','
 private const val DECIMAL_POINT = "."
-
-// Digits with at most one point: the shape a weight has before its rules apply.
-private val DECIMAL_TEXT = Regex("[0-9]*(\\.[0-9]*)?")
-private val DIGITS = Regex("[0-9]+")
-private const val MAX_DECIMALS = 2
-private val MAX_POUNDS = BigDecimal(2000)
-private val MAX_REPS = BigInteger.valueOf(999)
 
 /**
  * Keypads in many locales send a comma for the decimal separator; it means the
@@ -37,78 +28,47 @@ val CommaAsDecimalPoint =
         }
     }
 
-/** The weight and reps typed for the next set, as text. */
+/** The weight and reps typed for the next set, as text, with the unit the weight is typed in; each read once. */
 data class SetInput(
-    val weight: String = "",
-    val reps: String = "",
+    val weight: String,
+    val reps: String,
+    val weightUnit: WeightUnit,
 ) {
+    private val weightReading = readWeight(weight, weightUnit)
+    private val repsReading = readReps(reps)
+
+    /** Why the typed weight is not accepted, shown under the field; null when it is, or when blank. */
+    val weightError: String? = (weightReading as? Typed.Invalid)?.problem
+
+    /** Why the typed reps are not accepted, shown under the field; null when they are, or when blank. */
+    val repsError: String? = (repsReading as? Typed.Invalid)?.problem
+
     /** A blank weight is a bodyweight set, so only a typed weight can be wrong. */
     val isWeightInvalid: Boolean
-        get() = weight.isNotEmpty() && typedPoundsToGrams(weight) == null
+        get() = weightError != null
 
     val areRepsInvalid: Boolean
-        get() = reps.isNotEmpty() && typedReps(reps) == null
+        get() = repsError != null
 
-    /** Why the typed weight is not accepted, shown under the field; null when it is. */
-    val weightError: String?
-        get() = if (isWeightInvalid) weightProblem(weight) else null
+    val weightGrams: Int? = (weightReading as? Typed.Value)?.value
 
-    /** Why the typed reps are not accepted, shown under the field; null when they are. */
-    val repsError: String?
-        get() = if (areRepsInvalid) repsProblem(reps) else null
+    val repsCount: Int? = (repsReading as? Typed.Value)?.value
 
     /** Reps are always required. */
     val isLoggable: Boolean
-        get() = reps.isNotEmpty() && !areRepsInvalid && !isWeightInvalid
-
-    val weightGrams: Int?
-        get() = if (weight.isEmpty()) null else typedPoundsToGrams(weight)
-
-    val repsCount: Int?
-        get() = typedReps(reps)
+        get() = repsCount != null && !isWeightInvalid
 
     companion object {
         /** The fields prefilled from a set, so the next one starts the same. */
-        fun from(set: SetEntry?): SetInput {
+        fun from(
+            set: SetEntry?,
+            weightUnit: WeightUnit,
+        ): SetInput {
             if (set == null) {
-                return SetInput()
+                return SetInput(weight = "", reps = "", weightUnit = weightUnit)
             }
-            val weight = set.weightGrams?.let(::gramsToPoundsText).orEmpty()
-            return SetInput(weight = weight, reps = set.reps?.toString().orEmpty())
+            val weight = set.weightGrams?.let { gramsToWeightText(it, weightUnit) }.orEmpty()
+            return SetInput(weight = weight, reps = set.reps?.toString().orEmpty(), weightUnit = weightUnit)
         }
-    }
-}
-
-/*
- * The rules themselves are in TypedNumbers.kt; these only name the one a
- * rejected value broke, so each ends in a catch-all.
- */
-private fun weightProblem(text: String): String {
-    if (!DECIMAL_TEXT.matches(text)) {
-        return "Numbers only"
-    }
-    val decimals = text.substringAfter(DECIMAL_POINT, missingDelimiterValue = "")
-    val pounds = text.toBigDecimalOrNull()
-    return when {
-        decimals.length > MAX_DECIMALS -> "Up to 2 decimals"
-        text.endsWith(DECIMAL_POINT) -> "Add a digit after the point"
-        pounds == null -> "Not a weight"
-        pounds.signum() == 0 -> "More than 0"
-        pounds > MAX_POUNDS -> "Up to 2000 lb"
-        text.substringBefore(DECIMAL_POINT).length > MAX_WEIGHT_DIGITS -> "Up to $MAX_WEIGHT_DIGITS digits"
-        else -> "Not a weight"
-    }
-}
-
-private fun repsProblem(text: String): String {
-    if (!DIGITS.matches(text)) {
-        return "Whole number"
-    }
-    val count = text.toBigInteger()
-    return when {
-        count.signum() == 0 -> "At least 1"
-        count > MAX_REPS -> "Up to 999"
-        text.length > MAX_REPS_DIGITS -> "Up to $MAX_REPS_DIGITS digits"
-        else -> "1 to 999"
     }
 }
