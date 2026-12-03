@@ -19,7 +19,7 @@ the slice is responsible for (D-027).
 3. [003 — Log distance and timed movements, and choose units](003-distance-time-units.md) — done; depends on 002.
 4. [004 — The active workout survives an app kill and shows a notification](004-survive-and-notify.md) — done; depends on 001.
 5. [005 — Rest timer](005-rest-timer.md) — planned; depends on 003, 004.
-6. [006 — Edit and delete sets, movements, and workouts; add notes](006-edit-delete-notes.md) — planned; depends on 003.
+6. [006 — Edit and delete sets, movements, and workouts; add notes](006-edit-delete-notes.md) — in progress; depends on 003.
 7. [007 — PR markers](007-records.md) — planned; depends on 003, 006.
 8. [008 — See a movement's progression](008-movement-progress.md) — planned; depends on 002, 007.
 9. [009 — Track body weight](009-body-weight.md) — in progress; depends on 001.
@@ -42,7 +42,7 @@ Updated 2026-12-02.
   `https://github.com/w3irdrobot/damnyou15s.git` (private). Alex approved on
   2026-12-02 pushing `master` after each merged slice; tags and releases still
   need his OK. First push 2026-12-02 at `b455960`.
-- Done: 001 (`8552d8a`), 002 (`b1c230c`), 004 (`0be4081`). Their worktrees
+- Done: 001 (`8552d8a`), 002 (`b1c230c`), 004 (`0be4081`), 003 (`9198318`). Their worktrees
   were archived on 2026-12-02 with Alex's OK (he approved archiving future
   slices' worktrees once merged and their evidence saved); evidence is in the
   git-ignored `.pm/evidence/<id>/` in this checkout.
@@ -52,16 +52,16 @@ Updated 2026-12-02.
   - 009 on `slice/009-body-weight` (`009-body-weight`, workspace
     `wks_70cb5383f2d56cfe`), from `cc04ded`; told to rebase onto `0be4081`
     for the test tooling fix.
-  - 003 on `slice/003-distance-time-units` (`003-distance-time-units`,
-    workspace `wks_6da1534859daae3f`), from `0be4081`.
+  - 006 on `slice/006-edit-delete-notes` (`006-edit-delete-notes`,
+    workspace `wks_ada123375a5f86ae`), from `a7eeabc`.
   Whichever of 003 and 009 merges second converts the other's screens to the
   unit setting. At about 14:59 UTC on 2026-12-02 Paseo dropped every sub-agent
   (both teams' managers, implementers, and reviewers); the work on disk
   survived, and fresh managers resumed both slices from their evidence: 009
   had passed its team review in round 3 and needs its report, 003 was in its
   last implementation round. Do not archive a workspace before its branch is merged.
-- Next: 012 when a slot frees (worktree `012-signed-release`, workspace
-  `wks_6464e7fd3372a01b`, no team yet), then 005 and 006 once 003 lands.
+- Next: 012 (CI fix first) when 009 merges (worktree `012-signed-release`,
+  workspace `wks_6464e7fd3372a01b`, no team yet), then 005; 007 after 006.
   Two teams at a time; each team runs one heavy job at a time.
 - Teams share the one emulator through
   `/home/w3irdrobot/.cache/damnyou15s/emulator.lock` (`flock -o` plus a stop
