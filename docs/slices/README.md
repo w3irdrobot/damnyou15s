@@ -37,10 +37,19 @@ run counts as one.
 ## Current state
 
 **Hold (Alex, 2026-12-03 ~15:10 UTC): start no new slices or teams until he
-has restarted the agent process.** In flight at that point: slice 006's team
-(round 2 implementation, tracked on disk) and the Fable final re-check of 009
-at `f3098e5` in the `009-final-review` worktree. After the restart, resume each
-from its worktree's `.pm/` evidence.
+has restarted the agent process.** All work was stopped cleanly at about 17:15
+UTC; resume from disk:
+
+- 006 at `1a786bc` (worktree `006-edit-delete-notes`): round 2 implemented,
+  round 2 review stopped INCOMPLETE; see `.pm/evidence/006/MANAGER.md` and
+  `review-round-2.md`. An emulator from this team was once left running outside
+  the lock, which likely caused the "emulator drops off adb" flakes; never
+  leave it up between locked sessions.
+- 009 at `f3098e5` (worktrees `009-body-weight`, `009-final-review`): fixes and
+  the lb/kg wiring done; Fable's final re-check stopped part way, notes in
+  `009-final-review/.pm/final/FINAL-REVIEW.md` ("in progress"): `check` passed
+  at the first three commits; still to run are `check` at `42c571d` and
+  `f3098e5`, the JVM probes, and one full device session.
 
 Updated 2026-12-02.
 
