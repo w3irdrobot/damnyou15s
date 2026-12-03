@@ -36,6 +36,10 @@ run counts as one.
 
 ## Current state
 
+**Hold (Alex, 2026-12-03 evening): finish only what is already running (009's
+final re-check, and its merge if it passes; 006's round 2 review), then start
+nothing else until Alex says so: no new slices, rounds, or fix passes.**
+
 Alex restarted the agent process at about 17:10 UTC on 2026-12-03; work
 resumed from disk: a fresh Fable session finishes 009's final re-check at
 `f3098e5`, and a fresh 006 manager redoes the round 2 review at `1a786bc`.
