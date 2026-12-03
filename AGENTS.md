@@ -48,7 +48,8 @@ nix develop -c scripts/emulator.sh stop
 ```
 
 The default AVD is API 35 and matches the frames: 1170×2532 px at 480 dpi
-(390×844 dp), software rendering, gesture navigation, animations off.
+(390×844 dp), software rendering, gesture navigation, animations off, and no
+"isn't responding" dialogs, which a slow emulator shows for its own apps.
 `scripts/emulator.sh start 26` boots an API 26 AVD instead, to check the app on
 its minimum supported level; it has the same screen but button navigation,
 since gesture navigation arrived in API 29. Only one emulator runs at a time.

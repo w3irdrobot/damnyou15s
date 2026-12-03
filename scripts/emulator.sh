@@ -112,6 +112,10 @@ start() {
 	emulator_adb shell settings put global window_animation_scale 0
 	emulator_adb shell settings put global transition_animation_scale 0
 	emulator_adb shell settings put global animator_duration_scale 0
+	# A software-rendered emulator often finds System UI or the phone app "not
+	# responding" in its first minutes. The dialog takes focus from the app
+	# under test and swallows its taps, Back presses, and keypad.
+	emulator_adb shell settings put global hide_error_dialogs 1
 	printf 'Emulator %s is up (log: %s)\n' "$AVD_NAME" "$log_file" >&2
 }
 

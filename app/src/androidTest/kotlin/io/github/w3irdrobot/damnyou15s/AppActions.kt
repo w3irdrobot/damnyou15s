@@ -22,7 +22,11 @@ import kotlinx.coroutines.flow.first
 // Shared steps for the instrumented tests, written the way a person uses the app.
 
 internal const val BENCH_PRESS = "Barbell Bench Press - Medium Grip"
-internal const val WAIT_MILLIS = 10_000L
+
+// The longest a step may take to show. The emulator renders in software and can
+// take a second a frame while other builds run on the machine, so this is
+// generous; a wait still ends as soon as what it waits for shows.
+internal const val WAIT_MILLIS = 30_000L
 
 // The app ignores Log taps for a second after a set is logged; a bit longer here.
 internal const val LOG_COOLDOWN_MILLIS = 1_200L
