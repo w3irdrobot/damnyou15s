@@ -39,8 +39,9 @@ internal typealias AppRule = AndroidComposeTestRule<ActivityScenarioRule<MainAct
 internal fun ComposeTestRule.waitForText(
     text: String,
     substring: Boolean = false,
+    timeoutMillis: Long = WAIT_MILLIS,
 ) {
-    waitUntil(WAIT_MILLIS) { onAllNodes(hasText(text, substring = substring)).fetchSemanticsNodes().isNotEmpty() }
+    waitUntil(timeoutMillis) { onAllNodes(hasText(text, substring = substring)).fetchSemanticsNodes().isNotEmpty() }
 }
 
 /** Grants what the notification needs on API 33+, as if the user had allowed it. */
