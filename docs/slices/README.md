@@ -39,6 +39,10 @@ run counts as one.
 **Hold (Alex, 2026-12-03 evening): finish only what is already running (009's
 final re-check, and its merge if it passes; 006's round 2 review), then start
 nothing else until Alex says so: no new slices, rounds, or fix passes.**
+Both finished on 2026-12-03: 009 passed and merged at `4e1d668`; 006 stopped
+at `1a786bc` after a round 2 FAIL (see its `.pm/evidence/006/REPORT.md`), to
+resume when the hold lifts. `/tmp` filled at about 18:45 UTC with ~2,500 old
+`/tmp/nix-shell.*` directories (15 GB); waiting on Alex to clear it.
 
 Alex restarted the agent process at about 17:10 UTC on 2026-12-03; work
 resumed from disk: a fresh Fable session finishes 009's final re-check at
