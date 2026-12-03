@@ -15,26 +15,7 @@ import io.github.w3irdrobot.damnyou15s.format.readDuration
 import io.github.w3irdrobot.damnyou15s.format.readReps
 import io.github.w3irdrobot.damnyou15s.format.readWeight
 
-private const val COMMA = ','
-private const val DECIMAL_POINT = "."
 private const val CLOCK_SEPARATOR = ":"
-
-/**
- * Keypads in many locales send a comma for the decimal separator; it means the
- * same as a point here. A comma used for grouping, as in "1,200", becomes
- * "1.200", which the weight rules in TypedNumbers.kt reject for its third
- * decimal. Nothing else is filtered: a key that makes the value invalid stays
- * visible and keeps the set from being logged, so a dropped keystroke can
- * never turn into a different weight.
- */
-val CommaAsDecimalPoint =
-    InputTransformation {
-        for (index in 0 until length) {
-            if (charAt(index) == COMMA) {
-                replace(index, index + 1, DECIMAL_POINT)
-            }
-        }
-    }
 
 /**
  * Calls [onEdit] for every change the user makes to a field's text. Only input

@@ -30,7 +30,7 @@ private val DURATION_TEXT = Regex("[0-9]{1,$MAX_DURATION_DIGITS}")
 // Digits with at most one point: the shape a decimal has before its rules apply.
 private val DECIMAL_TEXT = Regex("[0-9]*(\\.[0-9]*)?")
 private val DIGITS = Regex("[0-9]+")
-private const val DECIMAL_POINT = "."
+internal const val DECIMAL_POINT = "."
 
 private val REPS_RANGE = 1..999
 private val MAX_REPS = BigInteger.valueOf(REPS_RANGE.last.toLong())

@@ -57,6 +57,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import io.github.w3irdrobot.damnyou15s.format.DECIMAL_POINT
 import io.github.w3irdrobot.damnyou15s.ui.theme.CapsLabel
 import io.github.w3irdrobot.damnyou15s.ui.theme.Palette
 import io.github.w3irdrobot.damnyou15s.ui.theme.Radius
@@ -68,6 +69,7 @@ private val UNDERLINE_WIDTH = 2.dp
 private val LABEL_GAP = 6.dp
 private val UNIT_TAP_PADDING = LABEL_GAP
 private const val EMPTY_VALUE = "—"
+private const val COMMA = ','
 
 /**
  * A type-in number with its label above and unit inside (ui-handoff). Focus
@@ -289,3 +291,20 @@ private val SelectionColors =
         handleColor = Palette.accent,
         backgroundColor = Palette.surfaceHighest,
     )
+
+/**
+ * Keypads in many locales send a comma for the decimal separator; it means the
+ * same as a point here. A comma used for grouping, as in "1,200", becomes
+ * "1.200", which the weight rules in TypedNumbers.kt reject for its third
+ * decimal. Nothing else is filtered: a key that makes the value invalid stays
+ * visible and keeps the value from being saved, so a dropped keystroke can
+ * never turn into a different weight.
+ */
+val CommaAsDecimalPoint =
+    InputTransformation {
+        for (index in 0 until length) {
+            if (charAt(index) == COMMA) {
+                replace(index, index + 1, DECIMAL_POINT)
+            }
+        }
+    }

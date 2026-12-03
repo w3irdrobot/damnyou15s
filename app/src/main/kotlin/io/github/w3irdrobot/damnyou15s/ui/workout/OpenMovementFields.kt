@@ -12,6 +12,7 @@ import androidx.compose.runtime.snapshots.Snapshot
 import io.github.w3irdrobot.damnyou15s.data.WorkoutMovementWithSets
 import io.github.w3irdrobot.damnyou15s.format.DisplayUnits
 import io.github.w3irdrobot.damnyou15s.format.durationToDigits
+import io.github.w3irdrobot.damnyou15s.ui.components.CommaAsDecimalPoint
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
