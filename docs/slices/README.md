@@ -36,22 +36,11 @@ run counts as one.
 
 ## Current state
 
-**Hold (Alex, 2026-12-03 ~15:10 UTC): start no new slices or teams until he
-has restarted the agent process.** All work was stopped cleanly at about 17:15
-UTC; resume from disk:
-
-- 006 at `1a786bc` (worktree `006-edit-delete-notes`): round 2 implemented,
-  round 2 review stopped INCOMPLETE; see `.pm/evidence/006/MANAGER.md` and
-  `review-round-2.md`. An emulator from this team was once left running outside
-  the lock, which likely caused the "emulator drops off adb" flakes; never
-  leave it up between locked sessions.
-- 009 at `f3098e5` (worktrees `009-body-weight`, `009-final-review`): fixes and
-  the lb/kg wiring done; Fable's final re-check stopped part way, notes in
-  `009-final-review/.pm/final/FINAL-REVIEW.md` ("in progress"): `check` passed
-  at the first three commits; still to run are `check` at `42c571d` and
-  `f3098e5`, the JVM probes, and one full device session.
-
-Updated 2026-12-02.
+Alex restarted the agent process at about 17:10 UTC on 2026-12-03; work
+resumed from disk: a fresh Fable session finishes 009's final re-check at
+`f3098e5`, and a fresh 006 manager redoes the round 2 review at `1a786bc`.
+Teams must never leave the emulator running outside a locked session (a
+leaked emulator caused the "emulator drops off adb" flakes).
 
 - Repo: `master` in `/home/w3irdrobot/projects/workoutapp`; `origin` is
   `https://github.com/w3irdrobot/damnyou15s.git` (private). Alex approved on
