@@ -16,7 +16,7 @@ the slice is responsible for (D-027).
 
 1. [001 — Start a workout, log sets, stop, and see it in history](001-log-a-workout.md) — done.
 2. [002 — Pick movements from the bundled list, and add custom ones](002-movement-picker.md) — done; depends on 001.
-3. [003 — Log distance and timed movements, and choose units](003-distance-time-units.md) — in progress; depends on 002.
+3. [003 — Log distance and timed movements, and choose units](003-distance-time-units.md) — done; depends on 002.
 4. [004 — The active workout survives an app kill and shows a notification](004-survive-and-notify.md) — done; depends on 001.
 5. [005 — Rest timer](005-rest-timer.md) — planned; depends on 003, 004.
 6. [006 — Edit and delete sets, movements, and workouts; add notes](006-edit-delete-notes.md) — planned; depends on 003.
@@ -112,3 +112,11 @@ From 002:
 
 - [ ] The picker with your real recents: does the movement you want sit on
       top? Typing on the real keyboard.
+
+From 003:
+
+- [ ] Switch to kg in Settings, back out right away, resume a workout, and
+      open a weight movement: the entry field and the rows both show kg. Same
+      for mi/km.
+- [ ] Log a run in miles and a sled push in feet (tap the unit in the distance
+      field); a timed plank typed 1, 4, 5; a set with nothing filled in.

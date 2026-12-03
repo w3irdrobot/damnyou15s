@@ -1,6 +1,6 @@
 ---
 id: "003"
-status: in_progress
+status: done
 depends_on: ["002"]
 blockers: []
 ---
@@ -101,4 +101,47 @@ frame's screen and compare them with the frames.
 
 ## Results
 
-Not started.
+Done 2026-12-03, merged to `master` as nine signed commits, `62e3234` ("Keep
+lint independent of new upstream releases") through `9198318` ("Keep the open
+movement's fields out of the workout view model"). Implementer Claude Opus 5.5
+(several agents, across the 2026-12-02 agent drop), reviewer Codex
+gpt-6.2-sol, three review rounds plus two authorized fix passes; independent
+final review and re-check by Claude Fable 5.2. Evidence is in the PM's
+git-ignored `.pm/evidence/003/`.
+
+Acceptance criteria, all met, checked by the final reviewer with values read
+back from the database:
+
+- Distance sets with distance only, distance and time, time only, or neither
+  ("Log set N as done", shown Done, counted), displayed as in the frames.
+- Tapping the distance unit switches the movement between long and short; it
+  persists and redisplays history without changing stored values. The unit
+  sits beside a blank field's dash so there is something to tap (D-023 note).
+- 40 ft reads 40 ft and 1 mi reads 1.0 mi (D-025).
+- A timed set typed 1, 4, 5 reads 1:45 and stores 105 seconds.
+- Switching lb/kg and mi/km changes every displayed value and the entry unit
+  without changing stored values; switching back shows the original numbers.
+  The entry field and the rows always read the same setting, including when
+  Settings is left before the setting is written.
+- Weight × reps still requires reps; weight may be blank.
+- Unit conversion and time parsing are unit tested with boundary values.
+- Format, lint, maintainability, history: every commit passes `check` (up to
+  159 JVM tests); one full `connectedCheck` at the head passed 62 of 62 in a
+  single run; the final reviewer passed readability.
+
+Also here: the "Last time" line (moved from 008), Settings behind the Home gear
+with the two unit rows and Version, the picker's `Create "<name>"` row (D-030),
+a guard against a corrupt settings file, lint checks that look up versions
+online disabled (Kotlin 2.5.0's release had broken `check`), and device tests
+that wait on conditions with room for a slow emulator.
+
+Notes: a movement named with no letters or digits is found by exact name; a
+long distance switched to feet can exceed the feet field's five digits (logging
+it untouched stores the right value; retyping is refused). One device test,
+`twoSystemBackPressesFromPickerStayInTheWorkout`, failed once and could not be
+reproduced in 15 forced orderings; watch it. Emulator runs hide system error
+dialogs; a crash still fails its test, so grep logcat for `ANR in` on device
+runs.
+
+Not checked: CI (fails on runner disk space until slice 012), API 26, and the
+phone items in the [index](README.md).
