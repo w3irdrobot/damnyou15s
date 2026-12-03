@@ -2,7 +2,10 @@ package io.github.w3irdrobot.damnyou15s
 
 import android.Manifest
 import android.os.Build
+import android.os.SystemClock
+import android.view.InputDevice
 import android.view.KeyEvent
+import android.view.MotionEvent
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -186,3 +189,38 @@ internal suspend fun WorkoutRepository.activeWorkoutMovements(): Map<String, Int
 
 internal suspend fun WorkoutRepository.activeSets() =
     activeWorkout.first()?.let { active -> workout(active.id).first()?.movements?.flatMap { it.sets } }.orEmpty()
+
+private const val SWIPE_STEPS = 16
+
+/** Drags the row named [contentDescription] from right to left, the way a thumb would. */
+internal fun AppRule.swipeLeft(contentDescription: String) {
+    val node = onNodeWithContentDescription(contentDescription).fetchSemanticsNode()
+    val bounds = node.boundsInWindow
+    val y = (bounds.top + bounds.bottom) / 2f
+    val fromX = bounds.right - 24f
+    val toX = bounds.left + 24f
+    val downTime = SystemClock.uptimeMillis()
+    injectTouch(downTime, MotionEvent.ACTION_DOWN, fromX, y)
+    for (step in 1..SWIPE_STEPS) {
+        val fraction = step.toFloat() / SWIPE_STEPS
+        injectTouch(downTime, MotionEvent.ACTION_MOVE, fromX + (toX - fromX) * fraction, y)
+    }
+    injectTouch(downTime, MotionEvent.ACTION_UP, toX, y)
+}
+
+/**
+ * Sends one touchscreen event of a gesture that went down at [downTime], the
+ * way the touchscreen does, so it passes through the app's window filters.
+ */
+internal fun injectTouch(
+    downTime: Long,
+    action: Int,
+    x: Float,
+    y: Float,
+) {
+    val event = MotionEvent.obtain(downTime, SystemClock.uptimeMillis(), action, x, y, 0)
+    event.source = InputDevice.SOURCE_TOUCHSCREEN
+    val injected = InstrumentationRegistry.getInstrumentation().uiAutomation.injectInputEvent(event, true)
+    event.recycle()
+    check(injected) { "The system refused a touch event ($action at $x, $y)" }
+}

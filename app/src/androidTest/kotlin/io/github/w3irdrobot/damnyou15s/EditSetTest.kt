@@ -1,0 +1,177 @@
+package io.github.w3irdrobot.damnyou15s
+
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextClearance
+import androidx.compose.ui.test.performTextInput
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.w3irdrobot.damnyou15s.data.SetEntry
+import io.github.w3irdrobot.damnyou15s.data.SetValues
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+// 104100 g is "229.5" lb; typed back it reads as 104099 g, so a save can only
+// land there if the field reparsed what was typed instead of reusing the stored grams.
+private const val ROUNDED_GRAMS = 104_100
+private const val REPARSED_GRAMS = 104_099
+
+@RunWith(AndroidJUnit4::class)
+class EditSetTest {
+    @get:Rule
+    val compose = createAndroidComposeRule<MainActivity>()
+
+    @Test
+    fun tappingASetOpensTheSheetAndSaveChangesTheSet() {
+        compose.startWorkout()
+        compose.addMovement(BENCH_PRESS)
+        compose.typeSet(weight = "225", reps = "5")
+        compose.logSet(1)
+        val before = runBlocking { repository.activeSets() }
+
+        compose.onNodeWithContentDescription("Set 1").performClick()
+        compose.waitForText("Medium Grip, set 1", substring = true)
+        // The log form behind the sheet has a "Reps" field too; the sheet's is the lower one.
+        val reps =
+            compose
+                .onAllNodesWithContentDescription("Reps")
+                .fetchSemanticsNodes()
+                .withIndex()
+                .maxByOrNull { it.value.boundsInWindow.top }!!
+        compose
+            .onAllNodesWithContentDescription("Reps")[reps.index]
+            .performTextClearance()
+        compose
+            .onAllNodesWithContentDescription("Reps")[reps.index]
+            .performTextInput("6")
+        compose.onNodeWithText("Save").performClick()
+
+        assertEquals(listOf(6), activeSetsOnceChanged(before).map { it.reps })
+    }
+
+    @Test
+    fun retypingTheDisplayedRoundedWeightSavesTheTypedValue() {
+        compose.startWorkout()
+        compose.addMovement(BENCH_PRESS)
+        val entryId =
+            runBlocking {
+                val workoutId = repository.activeWorkout.first()!!.id
+                repository
+                    .workout(workoutId)
+                    .first()!!
+                    .movements
+                    .single()
+                    .workoutMovement.id
+            }
+        runBlocking { repository.logSet(entryId, SetValues.WeightReps(ROUNDED_GRAMS, reps = 5)) }
+        compose.waitForText("Log set 2")
+        val before = runBlocking { repository.activeSets() }
+
+        compose.onNodeWithContentDescription("Set 1").performClick()
+        compose.waitForText("Medium Grip, set 1", substring = true)
+        // The log form behind the sheet has a "Weight" field too; the sheet's is the lower one.
+        val weights = compose.onAllNodesWithContentDescription("Weight")
+        val sheetIndex =
+            weights
+                .fetchSemanticsNodes()
+                .withIndex()
+                .maxByOrNull { it.value.boundsInWindow.top }!!
+                .index
+        assertEquals(
+            "229.5",
+            weights[sheetIndex]
+                .fetchSemanticsNode()
+                .config
+                .getOrNull(SemanticsProperties.EditableText)
+                ?.text,
+        )
+        weights[sheetIndex].performTextClearance()
+        weights[sheetIndex].performTextInput("229.5")
+        compose.onNodeWithText("Save").performClick()
+
+        val after = activeSetsOnceChanged(before)
+        assertEquals(listOf(REPARSED_GRAMS), after.map { it.weightGrams })
+        assertEquals(listOf(5), after.map { it.reps })
+    }
+
+    @Test
+    fun deleteSetFromTheSheetAndUndoBringsItBack() {
+        compose.startWorkout()
+        compose.addMovement(BENCH_PRESS)
+        compose.typeSet(weight = "225", reps = "5")
+        compose.logSet(1)
+
+        compose.onNodeWithContentDescription("Set 1").performClick()
+        compose.waitForText("Medium Grip, set 1", substring = true)
+        compose.onNodeWithText("Delete set").performClick()
+
+        compose.waitForText("Set 1 deleted")
+        assertEquals(0, runBlocking { repository.activeSets().size })
+
+        compose.onNodeWithText("Undo").performClick()
+        compose.waitForText("Log set 2")
+        assertEquals(listOf(1), runBlocking { repository.activeSets().map { it.position } })
+    }
+
+    @Test
+    fun swipeLeftOnASetDeletesItAndUndoRestoresIt() {
+        compose.startWorkout()
+        compose.addMovement(BENCH_PRESS)
+        compose.typeSet(weight = "225", reps = "5")
+        compose.logSet(1)
+
+        compose.swipeLeft("Set 1")
+
+        compose.waitForText("Set 1 deleted")
+        assertEquals(0, runBlocking { repository.activeSets().size })
+
+        compose.onNodeWithText("Undo").performClick()
+        compose.waitForText("Log set 2")
+        assertEquals(listOf(1), runBlocking { repository.activeSets().map { it.position } })
+    }
+
+    @Test
+    fun swipingOneOfThreeSetsLeavesTheOtherSetsAlone() {
+        compose.startWorkout()
+        compose.addMovement(BENCH_PRESS)
+        compose.typeSet(weight = "225", reps = "5")
+        compose.logSet(1)
+        compose.typeSet(weight = "225", reps = "5")
+        compose.logSet(2)
+        compose.typeSet(weight = "225", reps = "6")
+        compose.logSet(3)
+
+        compose.swipeLeft("Set 1")
+
+        // One swipe deletes one set; the two below it survive and close up.
+        compose.waitForText("Set 1 deleted")
+        assertEquals(
+            listOf(5, 6),
+            runBlocking { repository.activeSets().sortedBy { it.position }.map { it.reps } },
+        )
+    }
+
+    private val repository
+        get() =
+            androidx.test.core.app.ApplicationProvider
+                .getApplicationContext<DamnYouApplication>()
+                .container.workoutRepository
+
+    /**
+     * The workout's sets once they differ from [before]. The sheet closes
+     * before its write lands, so a read right after Save can still see the old
+     * row; an edit that stores nothing new times out here.
+     */
+    private fun activeSetsOnceChanged(before: List<SetEntry>): List<SetEntry> {
+        compose.waitUntil(WAIT_MILLIS) { runBlocking { repository.activeSets() } != before }
+        return runBlocking { repository.activeSets() }
+    }
+}

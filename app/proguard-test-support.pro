@@ -24,8 +24,10 @@
 -keep class io.github.w3irdrobot.damnyou15s.data.Movement { *; }
 -keep class io.github.w3irdrobot.damnyou15s.data.MovementKind { *; }
 -keep class io.github.w3irdrobot.damnyou15s.data.SetEntry { *; }
+-keep class io.github.w3irdrobot.damnyou15s.data.SetValues$WeightReps { *; }
 -keep class io.github.w3irdrobot.damnyou15s.data.UnitSettings { *; }
 -keep class io.github.w3irdrobot.damnyou15s.data.Workout { *; }
+-keep class io.github.w3irdrobot.damnyou15s.data.WorkoutMovement { *; }
 -keep class io.github.w3irdrobot.damnyou15s.data.WorkoutMovementWithSets { *; }
 -keep class io.github.w3irdrobot.damnyou15s.data.WorkoutRepository { *; }
 -keep class io.github.w3irdrobot.damnyou15s.data.WorkoutWithMovements { *; }
