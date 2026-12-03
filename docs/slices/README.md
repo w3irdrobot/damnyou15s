@@ -36,6 +36,12 @@ run counts as one.
 
 ## Current state
 
+**Hold (Alex, 2026-12-03 ~15:10 UTC): start no new slices or teams until he
+has restarted the agent process.** In flight at that point: slice 006's team
+(round 2 implementation, tracked on disk) and the Fable final re-check of 009
+at `f3098e5` in the `009-final-review` worktree. After the restart, resume each
+from its worktree's `.pm/` evidence.
+
 Updated 2026-12-02.
 
 - Repo: `master` in `/home/w3irdrobot/projects/workoutapp`; `origin` is
