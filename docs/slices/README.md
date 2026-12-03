@@ -22,7 +22,7 @@ the slice is responsible for (D-027).
 6. [006 — Edit and delete sets, movements, and workouts; add notes](006-edit-delete-notes.md) — in progress; depends on 003.
 7. [007 — PR markers](007-records.md) — planned; depends on 003, 006.
 8. [008 — See a movement's progression](008-movement-progress.md) — planned; depends on 002, 007.
-9. [009 — Track body weight](009-body-weight.md) — in progress; depends on 001.
+9. [009 — Track body weight](009-body-weight.md) — done; depends on 001.
 10. [010 — Export, restore, and system backup](010-export-restore-backup.md) — planned; depends on 006, 009.
 11. [011 — Import from StrengthLog](011-strengthlog-import.md) — planned; depends on 002, 003, 009.
 12. [012 — Signed releases on GitHub for Obtainium](012-signed-release.md) — planned; depends on 001.
@@ -50,7 +50,8 @@ leaked emulator caused the "emulator drops off adb" flakes).
   `https://github.com/w3irdrobot/damnyou15s.git` (private). Alex approved on
   2026-12-02 pushing `master` after each merged slice; tags and releases still
   need his OK. First push 2026-12-02 at `b455960`.
-- Done: 001 (`8552d8a`), 002 (`b1c230c`), 004 (`0be4081`), 003 (`9198318`). Their worktrees
+- Done: 001 (`8552d8a`), 002 (`b1c230c`), 004 (`0be4081`), 003 (`9198318`),
+  009 (`4e1d668`). Their worktrees
   were archived on 2026-12-02 with Alex's OK (he approved archiving future
   slices' worktrees once merged and their evidence saved); evidence is in the
   git-ignored `.pm/evidence/<id>/` in this checkout.
@@ -128,3 +129,8 @@ From 003:
       for mi/km.
 - [ ] Log a run in miles and a sled push in feet (tap the unit in the distance
       field); a timed plank typed 1, 4, 5; a set with nothing filled in.
+
+From 009:
+
+- [ ] Log your weight on the Body tab, edit one, delete one and Undo it;
+      switch to kg and back.

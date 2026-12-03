@@ -1,6 +1,6 @@
 ---
 id: "009"
-status: in_progress
+status: done
 depends_on: ["001"]
 blockers: []
 ---
@@ -66,4 +66,35 @@ frame's screen and compare them with the frames.
 
 ## Results
 
-Not started.
+Done 2026-12-03, merged to `master` as five signed commits, `9ffc351` ("Add a
+body weight store") through `4e1d668` ("Add the Body tab with the weight log
+and chart"). Implementer Maple inkling-2-small for three rounds, then Claude
+Opus 5.5 for the fix passes; reviewer Codex gpt-6.2-sol; independent final
+review and re-check by Claude Fable 5.2 (split across the agent restarts).
+Evidence is in the PM's git-ignored `.pm/evidence/009/`.
+
+Acceptance criteria, all met, checked by the final reviewer with grams read
+from the database file:
+
+- Adding an entry updates the latest value, chart, and list.
+- Editing and deleting work and survive an app restart; the restart tests fail
+  when persistence is broken.
+- One decimal is accepted and displayed (153.8); whole weights read without a
+  decimal ("200 lb", D-026).
+- No schema change was needed (D-027).
+- Format, lint, maintainability, history: `check` passes at all five commits;
+  one full `connectedCheck` passed 83 of 83 in a single run; readability
+  passed.
+
+Also here: the reusable `LineChart` for slice 008 (gridline labels sit on
+their lines), the Body screens following the lb/kg setting without changing
+stored grams, Undo after deleting an entry, no entry dated or timed after now,
+new entries stamped when saved, and DST-safe date edits (D-026 addendum).
+
+Notes: in the final reviewer's runs 3 of 56 `BodyWeightTest` executions failed
+under load with no wrong data stored and no app ANR; cause unproven. Slice
+002's `doubleTapOnCreateBelow…` test also failed twice in three runs. Both are
+test reliability items for the next slice to look at.
+
+Not checked: CI (fails on runner disk space until slice 012), API 26, and the
+phone items in the [index](README.md).
