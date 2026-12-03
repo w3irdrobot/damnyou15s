@@ -8,11 +8,13 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -21,11 +23,14 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -35,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
@@ -42,14 +48,20 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.w3irdrobot.damnyou15s.R
 import io.github.w3irdrobot.damnyou15s.data.MovementKind
+import io.github.w3irdrobot.damnyou15s.data.SetEntry
 import io.github.w3irdrobot.damnyou15s.ui.components.AppButton
 import io.github.w3irdrobot.damnyou15s.ui.components.BackButton
 import io.github.w3irdrobot.damnyou15s.ui.components.ButtonSize
 import io.github.w3irdrobot.damnyou15s.ui.components.ButtonTone
 import io.github.w3irdrobot.damnyou15s.ui.components.MovementCard
+import io.github.w3irdrobot.damnyou15s.ui.components.MovementMenu
 import io.github.w3irdrobot.damnyou15s.ui.components.MovementSummary
 import io.github.w3irdrobot.damnyou15s.ui.components.RestTimerBar
-import io.github.w3irdrobot.damnyou15s.ui.components.SetRow
+import io.github.w3irdrobot.damnyou15s.ui.components.SwipeSetRow
+import io.github.w3irdrobot.damnyou15s.ui.components.UndoSnackbarHost
+import io.github.w3irdrobot.damnyou15s.ui.sheets.EditSetSheet
+import io.github.w3irdrobot.damnyou15s.ui.sheets.NoteSheet
+import io.github.w3irdrobot.damnyou15s.ui.sheets.NoteTarget
 import io.github.w3irdrobot.damnyou15s.ui.theme.Palette
 import io.github.w3irdrobot.damnyou15s.ui.theme.Spacing
 import kotlinx.coroutines.flow.StateFlow
@@ -72,6 +84,8 @@ fun ActiveWorkoutScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val picked by pickedMovement.collectAsStateWithLifecycle()
     var isStopDialogOpen by rememberSaveable { mutableStateOf(false) }
+    var editingSet by remember { mutableStateOf<EditTarget?>(null) }
+    var noteTarget by remember { mutableStateOf<NoteTarget?>(null) }
 
     LaunchedEffect(picked) {
         val pickedId = picked ?: return@LaunchedEffect
@@ -102,14 +116,20 @@ fun ActiveWorkoutScreen(
                 WorkoutTopBar(
                     elapsed = state.elapsed,
                     since = state.since,
+                    hasNote = state.note != null,
                     onBack = onBack,
+                    onOpenNote = {
+                        noteTarget = NoteTarget.WorkoutNote(state.note.orEmpty())
+                    },
                     onStop = { isStopDialogOpen = true },
                 )
+                // The rest bar pads itself for the navigation bar, so the
+                // content above it, the Undo snackbar included, doesn't.
                 val contentInsets =
                     if (visibleRest == null) {
                         Modifier.navigationBarsPadding()
                     } else {
-                        Modifier
+                        Modifier.consumeWindowInsets(WindowInsets.navigationBars)
                     }
                 Box(
                     Modifier
@@ -122,9 +142,23 @@ fun ActiveWorkoutScreen(
                         WorkoutLog(
                             state = state,
                             viewModel = viewModel,
+                            editingSetId = editingSet?.set?.id,
+                            onEditSet = { movement, set -> editingSet = EditTarget(movement, set) },
+                            onDeleteSet = viewModel::deleteSet,
+                            onAddNote = { movement ->
+                                noteTarget =
+                                    NoteTarget.MovementNote(
+                                        movement.workoutMovementId,
+                                        movement.name,
+                                        movement.note.orEmpty(),
+                                    )
+                            },
+                            onRemoveMovement = viewModel::removeMovement,
                             onAddMovement = { onAddMovement(state.workoutId) },
                         )
                     }
+                    // Above the rest bar, as drawn.
+                    UndoSnackbarHost(viewModel.undo)
                 }
                 if (visibleRest != null) {
                     RestTimerBar(
@@ -148,14 +182,53 @@ fun ActiveWorkoutScreen(
             }
         }
     }
+
+    editingSet?.let { target ->
+        EditSetSheet(
+            set = target.set,
+            movementName = target.movement.name,
+            kind = target.movement.kind,
+            units = target.movement.units,
+            onDismiss = { editingSet = null },
+            onDelete = {
+                viewModel.deleteSet(target.set)
+                editingSet = null
+            },
+            onSave = { values ->
+                viewModel.updateSet(target.set.id, values)
+                editingSet = null
+            },
+        )
+    }
+    noteTarget?.let { target ->
+        NoteSheet(
+            target = target,
+            onDismiss = { noteTarget = null },
+            onSave = { text ->
+                when (target) {
+                    is NoteTarget.WorkoutNote -> viewModel.setWorkoutNote(text)
+                    is NoteTarget.MovementNote -> viewModel.setMovementNote(target.workoutMovementId, text)
+                }
+                noteTarget = null
+            },
+        )
+    }
 }
 
-/** The canvas's WorkoutTopBar: back, the running clock, and Stop. */
+/** The set being edited; its movement gives the kind and units for the sheet. */
+private data class EditTarget(
+    val movement: MovementUi,
+    val set: SetEntry,
+)
+
+/** The canvas's WorkoutTopBar: back, the running clock, the workout note, and Stop. */
 @Composable
 private fun WorkoutTopBar(
     elapsed: String,
     since: String,
+    hasNote: Boolean,
     onBack: () -> Unit,
+    onOpenNote: () -> Unit,
     onStop: () -> Unit,
 ) {
     Row(
@@ -178,6 +251,13 @@ private fun WorkoutTopBar(
                 modifier = Modifier.alignByBaseline(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = Palette.inkMuted,
+            )
+        }
+        IconButton(onClick = onOpenNote) {
+            Icon(
+                painter = painterResource(R.drawable.ic_note),
+                contentDescription = if (hasNote) "Edit workout note" else "Add workout note",
+                tint = if (hasNote) Palette.ink else Palette.inkMuted,
             )
         }
         AppButton(text = "Stop", onClick = onStop, tone = ButtonTone.Outlined, size = ButtonSize.Small)
@@ -215,6 +295,11 @@ private fun EmptyWorkout(onAddMovement: () -> Unit) {
 private fun WorkoutLog(
     state: ActiveWorkoutUiState.Active,
     viewModel: ActiveWorkoutViewModel,
+    editingSetId: Long?,
+    onEditSet: (MovementUi, SetEntry) -> Unit,
+    onDeleteSet: (SetEntry) -> Unit,
+    onAddNote: (MovementUi) -> Unit,
+    onRemoveMovement: (MovementUi) -> Unit,
     onAddMovement: () -> Unit,
 ) {
     LazyColumn(
@@ -230,8 +315,13 @@ private fun WorkoutLog(
                     movement = movement,
                     fields = viewModel.fields,
                     input = input,
+                    editingSetId = editingSetId,
                     onLogSet = viewModel::logSet,
                     onSwitchDistanceScale = viewModel::switchDistanceScale,
+                    onEditSet = onEditSet,
+                    onDeleteSet = onDeleteSet,
+                    onAddNote = onAddNote,
+                    onRemoveMovement = onRemoveMovement,
                 )
             } else {
                 MovementSummary(
@@ -259,8 +349,13 @@ private fun OpenMovement(
     movement: MovementUi,
     fields: SetFields,
     input: SetInput,
+    editingSetId: Long?,
     onLogSet: () -> Unit,
     onSwitchDistanceScale: () -> Unit,
+    onEditSet: (MovementUi, SetEntry) -> Unit,
+    onDeleteSet: (SetEntry) -> Unit,
+    onAddNote: (MovementUi) -> Unit,
+    onRemoveMovement: (MovementUi) -> Unit,
 ) {
     val focusManager = LocalFocusManager.current
     val logButton = remember { BringIntoViewRequester() }
@@ -283,9 +378,28 @@ private fun OpenMovement(
     MovementCard(
         name = movement.name,
         contentPadding = PaddingValues(start = Spacing.s2, top = Spacing.s2, end = Spacing.s2, bottom = Spacing.s4),
+        note = movement.note,
+        trailing = {
+            MovementMenu(
+                noteLabel = if (movement.note == null) "Add note" else "Edit note",
+                onAddNote = { onAddNote(movement) },
+                onRemove = { onRemoveMovement(movement) },
+            )
+        },
     ) {
         movement.lastTime?.let { LastTimeLine(it) }
-        movement.sets.forEach { set -> SetRow(set, movement.kind, movement.units) }
+        movement.sets.forEach { set ->
+            key(set.id) {
+                SwipeSetRow(
+                    set = set,
+                    kind = movement.kind,
+                    units = movement.units,
+                    selected = set.id == editingSetId,
+                    onClick = { onEditSet(movement, set) },
+                    onDelete = { onDeleteSet(set) },
+                )
+            }
+        }
         Row(
             modifier = Modifier.padding(start = Spacing.s2, top = Spacing.s4, end = Spacing.s2, bottom = Spacing.s3),
             horizontalArrangement = Arrangement.spacedBy(Spacing.s2),

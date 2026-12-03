@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import java.time.Clock
 import java.time.Duration
 
@@ -32,14 +33,16 @@ data class StopSummaryUiState(
     val duration: String,
     /** "4 movements · 13 sets" */
     val counts: String,
+    /** The workout's note, shown when it has one; the button below edits it. */
+    val note: String?,
     val movements: List<SummaryMovement>,
 )
 
 private const val STOP_TIMEOUT_MILLIS = 5_000L
 
 class StopSummaryViewModel(
-    workoutId: Long,
-    repository: WorkoutRepository,
+    private val workoutId: Long,
+    private val repository: WorkoutRepository,
     unitSettings: UnitSettings,
     private val clock: Clock,
 ) : ViewModel() {
@@ -50,6 +53,11 @@ class StopSummaryViewModel(
             unitSettings.units,
         ) { workout, units -> workout?.let { summarize(it, units) } }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), null)
+
+    /** Sets the workout's note; a blank note clears it. */
+    fun setNote(note: String) {
+        viewModelScope.launch { repository.updateWorkoutNote(workoutId, note) }
+    }
 
     private fun summarize(
         workout: WorkoutWithMovements,
@@ -72,6 +80,7 @@ class StopSummaryViewModel(
             dateAndTimes = "$day · $range",
             duration = formatElapsed(Duration.between(startedAt, endedAt)),
             counts = "${movementCount(movements.size)} · ${setCount(workout.setCount)}",
+            note = workout.workout.note,
             movements = movements,
         )
     }

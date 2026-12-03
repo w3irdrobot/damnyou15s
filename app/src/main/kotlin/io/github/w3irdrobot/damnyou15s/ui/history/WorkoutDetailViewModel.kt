@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.w3irdrobot.damnyou15s.data.MovementKind
 import io.github.w3irdrobot.damnyou15s.data.SetEntry
+import io.github.w3irdrobot.damnyou15s.data.SetValues
 import io.github.w3irdrobot.damnyou15s.data.UnitSettings
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
 import io.github.w3irdrobot.damnyou15s.data.WorkoutWithMovements
@@ -13,12 +14,17 @@ import io.github.w3irdrobot.damnyou15s.format.formatDuration
 import io.github.w3irdrobot.damnyou15s.format.formatTimeRange
 import io.github.w3irdrobot.damnyou15s.format.movementCount
 import io.github.w3irdrobot.damnyou15s.format.setCount
+import io.github.w3irdrobot.damnyou15s.ui.components.PendingUndo
+import io.github.w3irdrobot.damnyou15s.ui.components.UndoTracker
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import java.time.Clock
 import java.time.Duration
+import java.time.Instant
+import java.time.ZoneId
 
 data class DetailMovement(
     val workoutMovementId: Long,
@@ -27,6 +33,8 @@ data class DetailMovement(
     val sets: List<SetEntry>,
     /** The movement's units, its distance scale applied. */
     val units: DisplayUnits,
+    /** The movement's note, shown under its name. */
+    val note: String?,
 )
 
 data class WorkoutDetailUiState(
@@ -36,17 +44,31 @@ data class WorkoutDetailUiState(
     val times: String,
     /** "4 movements · 13 sets" */
     val counts: String,
+    /** The raw bounds, for the start and end editor. */
+    val startedAt: Instant,
+    val endedAt: Instant,
+    /** The workout's note, shown under the counts, when it has one. */
+    val note: String?,
     val movements: List<DetailMovement>,
 )
 
 private const val STOP_TIMEOUT_MILLIS = 5_000L
 
 class WorkoutDetailViewModel(
-    workoutId: Long,
-    repository: WorkoutRepository,
+    private val workoutId: Long,
+    private val repository: WorkoutRepository,
     unitSettings: UnitSettings,
     private val clock: Clock,
 ) : ViewModel() {
+    /** The pending undo for the last delete; the screen shows it as a snackbar. */
+    val undo = UndoTracker(viewModelScope)
+
+    /** The current time, for the time sheet's future check. */
+    fun now(): Instant = clock.instant()
+
+    /** The zone the app shows times in. */
+    val zone: ZoneId get() = clock.zone
+
     /** Null while loading. */
     val uiState: StateFlow<WorkoutDetailUiState?> =
         combine(
@@ -71,13 +93,83 @@ class WorkoutDetailViewModel(
                     kind = entry.movement.kind,
                     sets = entry.sets,
                     units = units.forScale(entry.movement.distanceScale),
+                    note = entry.workoutMovement.note,
                 )
             }
         return WorkoutDetailUiState(
             title = formatDay(startedAt, clock.instant(), clock.zone),
             times = "$range · $duration",
             counts = "${movementCount(movements.size)} · ${setCount(workout.setCount)}",
+            startedAt = startedAt,
+            endedAt = endedAt,
+            note = workout.workout.note,
             movements = movements,
         )
+    }
+
+    /** Rewrites a set in place. */
+    fun updateSet(
+        setId: Long,
+        values: SetValues,
+    ) {
+        viewModelScope.launch { repository.updateSet(setId, values) }
+    }
+
+    /** Deletes a set; the snackbar offers Undo. */
+    fun deleteSet(set: SetEntry) {
+        viewModelScope.launch {
+            repository.deleteSet(set.id)?.let { deleted ->
+                undo.track(
+                    PendingUndo("Set ${deleted.set.position} deleted") {
+                        repository.restoreSet(deleted)
+                    },
+                )
+            }
+        }
+    }
+
+    /** Removes a movement with its sets; the snackbar offers Undo. */
+    fun removeMovement(
+        workoutMovementId: Long,
+        name: String,
+    ) {
+        viewModelScope.launch {
+            repository.removeMovement(workoutMovementId)?.let { removed ->
+                undo.track(
+                    PendingUndo("$name removed") {
+                        repository.restoreMovement(removed)
+                    },
+                )
+            }
+        }
+    }
+
+    /** Sets the workout's note; a blank note clears it. */
+    fun setWorkoutNote(note: String) {
+        viewModelScope.launch { repository.updateWorkoutNote(workoutId, note) }
+    }
+
+    /** Sets a movement's note within this workout; a blank note clears it. */
+    fun setMovementNote(
+        workoutMovementId: Long,
+        note: String,
+    ) {
+        viewModelScope.launch { repository.updateMovementNote(workoutMovementId, note) }
+    }
+
+    /** Writes new bounds for the workout; the sheet validates them before calling this. */
+    fun updateTimes(
+        startedAt: Instant,
+        endedAt: Instant,
+    ) {
+        viewModelScope.launch { repository.updateWorkoutTimes(workoutId, startedAt, endedAt) }
+    }
+
+    /** Deletes the workout, its movements, and its sets; there is no undo. [onDone] runs on the main thread once it is gone. */
+    fun deleteWorkout(onDone: () -> Unit) {
+        viewModelScope.launch {
+            repository.deleteWorkout(workoutId)
+            onDone()
+        }
     }
 }

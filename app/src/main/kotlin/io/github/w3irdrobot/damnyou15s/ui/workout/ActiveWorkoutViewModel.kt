@@ -9,6 +9,7 @@ import io.github.w3irdrobot.damnyou15s.data.RestPhase
 import io.github.w3irdrobot.damnyou15s.data.RestTimerMath
 import io.github.w3irdrobot.damnyou15s.data.RestTimerState
 import io.github.w3irdrobot.damnyou15s.data.SetEntry
+import io.github.w3irdrobot.damnyou15s.data.SetValues
 import io.github.w3irdrobot.damnyou15s.data.UnitSettings
 import io.github.w3irdrobot.damnyou15s.data.WorkoutMovementWithSets
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
@@ -22,6 +23,8 @@ import io.github.w3irdrobot.damnyou15s.format.movementCount
 import io.github.w3irdrobot.damnyou15s.format.setCount
 import io.github.w3irdrobot.damnyou15s.format.setsSummary
 import io.github.w3irdrobot.damnyou15s.notify.RestTimerController
+import io.github.w3irdrobot.damnyou15s.ui.components.PendingUndo
+import io.github.w3irdrobot.damnyou15s.ui.components.UndoTracker
 import io.github.w3irdrobot.damnyou15s.ui.ticker
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -52,6 +55,8 @@ data class MovementUi(
     val count: String,
     /** The sets from the last earlier workout with this movement; null if it was never logged. */
     val lastTime: LastTime?,
+    /** The movement's note, shown on its open card. */
+    val note: String?,
 )
 
 /** "Last time, Nov 24:" then "225 × 5 · 225 × 5 · 225 × 4", drawn in two colors. */
@@ -77,6 +82,8 @@ sealed interface ActiveWorkoutUiState {
         val elapsed: String,
         val since: String,
         val movements: List<MovementUi>,
+        /** The workout's note, when it has one; the top bar's note button shows it. */
+        val note: String?,
         /** The open movement takes sets; the others show collapsed. */
         val openMovementId: Long?,
         /** What the open movement's fields hold; null with no movement open. */
@@ -115,6 +122,10 @@ class ActiveWorkoutViewModel(
     private val clock: Clock,
 ) : ViewModel() {
     private val restMath = RestTimerMath(clock)
+
+    /** The pending undo for the last delete; the screen shows it as a snackbar. */
+    val undo = UndoTracker(viewModelScope)
+
     private val workout =
         repository.activeWorkout.flatMapLatest { active ->
             if (active == null) flowOf(null) else repository.workout(active.id)
@@ -247,6 +258,71 @@ class ActiveWorkoutViewModel(
         }
     }
 
+    /** Rewrites a set in place. */
+    fun updateSet(
+        setId: Long,
+        values: SetValues,
+    ) {
+        viewModelScope.launch { repository.updateSet(setId, values) }
+    }
+
+    /** Deletes a set; the snackbar offers Undo. */
+    fun deleteSet(set: SetEntry) {
+        viewModelScope.launch {
+            repository.deleteSet(set.id)?.let { deleted ->
+                undo.track(
+                    PendingUndo("Set ${deleted.set.position} deleted") {
+                        repository.restoreSet(deleted)
+                    },
+                )
+            }
+        }
+    }
+
+    /** Removes a movement with its sets; the snackbar offers Undo. */
+    fun removeMovement(movement: MovementUi) {
+        val wasOpen = openMovementFields.draftMovementId == movement.workoutMovementId
+        viewModelScope.launch {
+            repository.removeMovement(movement.workoutMovementId)?.let { removed ->
+                undo.track(
+                    PendingUndo("${movement.name} removed") {
+                        repository.restoreMovement(removed)
+                    },
+                )
+                if (wasOpen) {
+                    // The fields still hold the removed movement's text; fill them
+                    // from the survivor's last set instead of leaking it across.
+                    val survivor =
+                        workout
+                            .first { state ->
+                                state == null ||
+                                    state.movements.none { it.workoutMovement.id == removed.workoutMovement.id }
+                            }?.movements
+                            ?.lastOrNull()
+                    if (survivor != null) {
+                        openMovementFields.fill(survivor)
+                    } else {
+                        openMovementFields.clearFields()
+                    }
+                }
+            }
+        }
+    }
+
+    /** Sets the workout's note; a blank note clears it. */
+    fun setWorkoutNote(note: String) {
+        val workoutId = (uiState.value as? ActiveWorkoutUiState.Active)?.workoutId ?: return
+        viewModelScope.launch { repository.updateWorkoutNote(workoutId, note) }
+    }
+
+    /** Sets a movement's note within this workout; a blank note clears it. */
+    fun setMovementNote(
+        workoutMovementId: Long,
+        note: String,
+    ) {
+        viewModelScope.launch { repository.updateMovementNote(workoutMovementId, note) }
+    }
+
     private suspend fun lastSessionsBefore(workout: WorkoutWithMovements): Map<Long, LastSession> =
         workout.movements
             .mapNotNull { entry ->
@@ -290,6 +366,7 @@ class ActiveWorkoutViewModel(
                     summary = setsSummary(entry.sets, kind, movementUnits),
                     count = setCount(entry.sets.size),
                     lastTime = lastSession?.let { lastTime(it, kind, movementUnits, now) },
+                    note = entry.workoutMovement.note,
                 )
             }
         val open =
@@ -301,6 +378,7 @@ class ActiveWorkoutViewModel(
             elapsed = formatElapsed(elapsed),
             since = "since ${formatClockTime(startedAt, clock.zone)}",
             movements = movements,
+            note = workout.workout.note,
             openMovementId = open?.workoutMovementId,
             input = open?.let { text.asInput(it) },
             stopSummary = stopSummary,

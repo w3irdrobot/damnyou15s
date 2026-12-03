@@ -39,6 +39,10 @@ class OpenMovementFields {
      */
     private var draft by mutableStateOf<Draft?>(null)
 
+    /** The movement the open draft belongs to, or null before the first fill. */
+    val draftMovementId: Long?
+        get() = draft?.workoutMovementId
+
     /** What the fields hold, read again whenever any of it changes. */
     val text: Flow<FieldText> =
         snapshotFlow {
@@ -69,6 +73,17 @@ class OpenMovementFields {
         units: DisplayUnits,
     ) {
         Snapshot.withMutableSnapshot { rewriteFields(current, units) }
+    }
+
+    /** Empties the fields and forgets the draft; used when the movement the draft belongs to is gone. */
+    fun clearFields() {
+        Snapshot.withMutableSnapshot {
+            draft = null
+            fields.weight.setTextAndPlaceCursorAtEnd("")
+            fields.reps.setTextAndPlaceCursorAtEnd("")
+            fields.distance.setTextAndPlaceCursorAtEnd("")
+            fields.time.setTextAndPlaceCursorAtEnd("")
+        }
     }
 
     /** Opens [movement] with its fields filled from its last set, in its units, all in one snapshot. */
@@ -177,9 +192,20 @@ data class FieldText(
 ) {
     /** The fields read for [open]; before its first fill they are read in its own units with nothing filled. */
     fun asInput(open: MovementUi): SetInput {
-        val openDraft =
-            draft?.takeIf { it.workoutMovementId == open.workoutMovementId }
-                ?: Draft(workoutMovementId = open.workoutMovementId, kind = open.kind, units = open.units)
-        return SetInput(draft = openDraft, weight = weight, reps = reps, distance = distance, time = time)
+        val openDraft = draft?.takeIf { it.workoutMovementId == open.workoutMovementId }
+        return if (openDraft != null) {
+            SetInput(draft = openDraft, weight = weight, reps = reps, distance = distance, time = time)
+        } else {
+            // The open movement's fields are not filled yet; the texts in hand belong
+            // to a movement that may already be gone, so they must not leak into a
+            // loggable input for this one.
+            SetInput(
+                draft = Draft(workoutMovementId = open.workoutMovementId, kind = open.kind, units = open.units),
+                weight = "",
+                reps = "",
+                distance = "",
+                time = "",
+            )
+        }
     }
 }
