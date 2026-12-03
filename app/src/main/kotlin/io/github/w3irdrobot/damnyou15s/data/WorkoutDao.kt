@@ -159,4 +159,209 @@ abstract class WorkoutDao {
 
     @Query("SELECT COALESCE(MAX(position), 0) FROM SetEntry WHERE workoutMovementId = :workoutMovementId")
     protected abstract suspend fun lastSetPosition(workoutMovementId: Long): Int
+
+    @Query("SELECT * FROM WorkoutMovement WHERE workoutId = :workoutId ORDER BY position")
+    protected abstract suspend fun workoutMovementsOf(workoutId: Long): List<WorkoutMovement>
+
+    @Query("UPDATE WorkoutMovement SET position = :position WHERE id = :id")
+    protected abstract suspend fun updateMovementPosition(
+        id: Long,
+        position: Int,
+    )
+
+    @Query("UPDATE SetEntry SET position = position + :by WHERE workoutMovementId = :workoutMovementId")
+    protected abstract suspend fun shiftSetsUpBy(
+        workoutMovementId: Long,
+        `by`: Int,
+    )
+
+    @Query("SELECT * FROM SetEntry WHERE id = :setId")
+    abstract suspend fun setById(setId: Long): SetEntry?
+
+    @Query(
+        "UPDATE SetEntry SET weightGrams = :weightGrams, reps = :reps," +
+            " distanceMm = :distanceMm, durationSeconds = :durationSeconds WHERE id = :setId",
+    )
+    protected abstract suspend fun updateSetValues(
+        setId: Long,
+        weightGrams: Int?,
+        reps: Int?,
+        distanceMm: Int?,
+        durationSeconds: Int?,
+    )
+
+    @Query("DELETE FROM SetEntry WHERE id = :setId")
+    protected abstract suspend fun deleteSetById(setId: Long)
+
+    @Query(
+        "UPDATE SetEntry SET position = position - 1 WHERE workoutMovementId = :workoutMovementId AND position > :position",
+    )
+    protected abstract suspend fun shiftSetsDown(
+        workoutMovementId: Long,
+        position: Int,
+    )
+
+    @Query(
+        "UPDATE SetEntry SET position = position + 1 WHERE workoutMovementId = :workoutMovementId AND position >= :position",
+    )
+    protected abstract suspend fun shiftSetsUp(
+        workoutMovementId: Long,
+        position: Int,
+    )
+
+    /** Writes [values] into the set, clearing the values its kind does not use. */
+    @Transaction
+    open suspend fun updateSet(
+        setId: Long,
+        values: SetValues,
+    ) {
+        val weightGrams: Int?
+        val reps: Int?
+        val distanceMm: Int?
+        val durationSeconds: Int?
+        when (values) {
+            is SetValues.WeightReps -> {
+                weightGrams = values.weightGrams
+                reps = values.reps
+                distanceMm = null
+                durationSeconds = null
+            }
+
+            is SetValues.Distance -> {
+                weightGrams = null
+                reps = null
+                distanceMm = values.distanceMm
+                durationSeconds = values.durationSeconds
+            }
+
+            is SetValues.Time -> {
+                weightGrams = null
+                reps = null
+                distanceMm = null
+                durationSeconds = values.durationSeconds
+            }
+        }
+        updateSetValues(setId, weightGrams, reps, distanceMm, durationSeconds)
+    }
+
+    /**
+     * Deletes a set and closes the gap it leaves. Returns the set as it was,
+     * or null if there was no such set.
+     */
+    @Transaction
+    open suspend fun deleteSet(setId: Long): SetEntry? {
+        val set = setById(setId) ?: return null
+        deleteSetById(setId)
+        shiftSetsDown(set.workoutMovementId, set.position)
+        return set
+    }
+
+    /** Puts a deleted set back at its old position, moving the sets logged after it down one. */
+    @Transaction
+    open suspend fun restoreSet(set: SetEntry) {
+        shiftSetsUp(set.workoutMovementId, set.position)
+        insertSet(set)
+    }
+
+    @Query("SELECT * FROM WorkoutMovement WHERE id = :id")
+    abstract suspend fun workoutMovementById(id: Long): WorkoutMovement?
+
+    @Query("SELECT * FROM SetEntry WHERE workoutMovementId = :workoutMovementId ORDER BY position")
+    protected abstract suspend fun setsForEntry(workoutMovementId: Long): List<SetEntry>
+
+    @Query("DELETE FROM WorkoutMovement WHERE id = :id")
+    protected abstract suspend fun deleteWorkoutMovementById(id: Long)
+
+    @Query("UPDATE WorkoutMovement SET position = position - 1 WHERE workoutId = :workoutId AND position > :position")
+    protected abstract suspend fun shiftMovementsDown(
+        workoutId: Long,
+        position: Int,
+    )
+
+    @Query("UPDATE WorkoutMovement SET position = position + 1 WHERE workoutId = :workoutId AND position >= :position")
+    protected abstract suspend fun shiftMovementsUp(
+        workoutId: Long,
+        position: Int,
+    )
+
+    /** Takes a movement and its sets out of a workout and closes the gap in the movement order. */
+    @Transaction
+    open suspend fun removeMovement(workoutMovementId: Long): RemovedMovement? {
+        val movement = workoutMovementById(workoutMovementId) ?: return null
+        val sets = setsForEntry(workoutMovementId)
+        // The foreign key on SetEntry cascades the sets away with the entry.
+        deleteWorkoutMovementById(workoutMovementId)
+        shiftMovementsDown(movement.workoutId, movement.position)
+        return RemovedMovement(workoutMovement = movement, sets = sets)
+    }
+
+    /**
+     * Puts a removed movement, its sets, and its place in the order back. If the
+     * movement was re-added to the workout in the meantime, the two become one
+     * entry: the restored sets are numbered first, the sets logged on the
+     * re-added entry after them, and the entry takes the place the removed one
+     * had. The merged entry keeps both notes, removed first, newline between;
+     * if only one entry had a note, that one is kept as is.
+     */
+    @Transaction
+    open suspend fun restoreMovement(removed: RemovedMovement) {
+        val removedMovement = removed.workoutMovement
+        val survivor = findWorkoutMovement(removedMovement.workoutId, removedMovement.movementId)
+        if (survivor == null) {
+            shiftMovementsUp(removedMovement.workoutId, removedMovement.position)
+            insertWorkoutMovement(removedMovement)
+            removed.sets.forEach { insertSet(it) }
+            return
+        }
+        // The re-added entry keeps being the entry; the restored sets come first.
+        shiftSetsUpBy(survivor.id, removed.sets.size)
+        removed.sets.forEachIndexed { index, set ->
+            insertSet(set.copy(workoutMovementId = survivor.id, position = index + 1))
+        }
+        // The merged entry takes the place the removed one had.
+        val entries = workoutMovementsOf(removedMovement.workoutId)
+        val rest = entries.filterNot { it.id == survivor.id }.toMutableList()
+        val index = (removedMovement.position - 1).coerceIn(0, rest.size)
+        rest.add(index, survivor)
+        rest.forEachIndexed { position, entry ->
+            if (entry.position != position + 1) {
+                updateMovementPosition(entry.id, position + 1)
+            }
+        }
+        // Both notes survive, the removed one first; a blank note is treated as none.
+        val mergedNote =
+            listOfNotNull(removedMovement.note, survivor.note)
+                .filterNot { it.isBlank() }
+                .joinToString("\n")
+                .ifEmpty { null }
+        if (mergedNote != survivor.note) {
+            updateMovementNote(survivor.id, mergedNote)
+        }
+    }
+
+    /** Deletes a workout and everything in it; the foreign keys cascade. Returns false when it does not exist. */
+    @Transaction
+    open suspend fun deleteWorkout(workoutId: Long): Boolean = deleteWorkoutById(workoutId) > 0
+
+    @Query("DELETE FROM Workout WHERE id = :workoutId")
+    protected abstract suspend fun deleteWorkoutById(workoutId: Long): Int
+
+    @Query("UPDATE Workout SET note = :note WHERE id = :workoutId")
+    abstract suspend fun updateWorkoutNote(
+        workoutId: Long,
+        note: String?,
+    )
+
+    @Query("UPDATE WorkoutMovement SET note = :note WHERE id = :workoutMovementId")
+    abstract suspend fun updateMovementNote(
+        workoutMovementId: Long,
+        note: String?,
+    )
+
+    @Query("UPDATE Workout SET startedAt = :startedAt, endedAt = :endedAt WHERE id = :workoutId")
+    abstract suspend fun updateWorkoutTimes(
+        workoutId: Long,
+        startedAt: Instant,
+        endedAt: Instant,
+    ): Int
 }

@@ -83,4 +83,74 @@ class WorkoutRepository(
         workoutMovementId: Long,
         values: SetValues,
     ): Long = workoutDao.logSet(workoutMovementId, values, clock.instant())
+
+    suspend fun updateSet(
+        setId: Long,
+        values: SetValues,
+    ) = workoutDao.updateSet(setId, values)
+
+    /** Deletes a set and closes the gap; the returned capture restores it with [restoreSet]. */
+    suspend fun deleteSet(setId: Long): DeletedSet? = workoutDao.deleteSet(setId)?.let(::DeletedSet)
+
+    /** Puts a set deleted with [deleteSet] back, at its old position. */
+    suspend fun restoreSet(deleted: DeletedSet) = workoutDao.restoreSet(deleted.set)
+
+    /** Removes a movement and its sets; the returned capture restores them with [restoreMovement]. */
+    suspend fun removeMovement(workoutMovementId: Long): RemovedMovement? = workoutDao.removeMovement(workoutMovementId)
+
+    /** Puts a movement removed with [removeMovement] back, with its sets and its place in the order. */
+    suspend fun restoreMovement(removed: RemovedMovement) = workoutDao.restoreMovement(removed)
+
+    /** Deletes a workout with its movements and sets. There is no undo; deleting is confirmed in the UI. */
+    suspend fun deleteWorkout(workoutId: Long): Boolean = workoutDao.deleteWorkout(workoutId)
+
+    /** A blank note clears it. */
+    suspend fun updateWorkoutNote(
+        workoutId: Long,
+        note: String?,
+    ) = workoutDao.updateWorkoutNote(workoutId, cleanNote(note))
+
+    /** A blank note clears it. */
+    suspend fun updateMovementNote(
+        workoutMovementId: Long,
+        note: String?,
+    ) = workoutDao.updateMovementNote(workoutMovementId, cleanNote(note))
+
+    /**
+     * Sets a workout's start and end. Times must end after they start, and
+     * neither may be later than now; anything else is refused and changes nothing.
+     */
+    suspend fun updateWorkoutTimes(
+        workoutId: Long,
+        startedAt: Instant,
+        endedAt: Instant,
+    ): WorkoutTimesResult {
+        if (!endedAt.isAfter(startedAt)) {
+            return WorkoutTimesResult.EndNotAfterStart
+        }
+        val now = clock.instant()
+        if (startedAt.isAfter(now) || endedAt.isAfter(now)) {
+            return WorkoutTimesResult.InTheFuture
+        }
+        return if (workoutDao.updateWorkoutTimes(workoutId, startedAt, endedAt) > 0) {
+            WorkoutTimesResult.Updated
+        } else {
+            WorkoutTimesResult.NotFound
+        }
+    }
+}
+
+private fun cleanNote(note: String?): String? = note?.trim()?.ifEmpty { null }
+
+sealed interface WorkoutTimesResult {
+    data object Updated : WorkoutTimesResult
+
+    /** The end is not after the start. */
+    data object EndNotAfterStart : WorkoutTimesResult
+
+    /** A time lands after now. */
+    data object InTheFuture : WorkoutTimesResult
+
+    /** The workout is gone; nothing was written. */
+    data object NotFound : WorkoutTimesResult
 }
