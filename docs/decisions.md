@@ -335,7 +335,9 @@ alternatives; the first makes a movement's history mixed, the second adds a
 fourth kind.
 
 **Tradeoff:** The approved frames show mi only and do not draw the tappable
-unit. A movement cannot mix a mile run and a 40 ft carry in one history.
+unit. A blank distance field therefore shows its unit beside the dash ("— mi",
+"— ft") where frame `kphmOL4KHn` draws the dash alone, so there is something
+to tap (slice 003, PM call). A movement cannot mix a mile run and a 40 ft carry in one history.
 
 ## D-024 — The notification shows its clocks in the text, as drawn
 
