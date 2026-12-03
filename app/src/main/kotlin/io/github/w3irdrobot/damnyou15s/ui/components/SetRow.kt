@@ -1,5 +1,7 @@
 package io.github.w3irdrobot.damnyou15s.ui.components
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -7,10 +9,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -23,6 +29,7 @@ import io.github.w3irdrobot.damnyou15s.format.gramsToWeightText
 import io.github.w3irdrobot.damnyou15s.format.mmToDistanceText
 import io.github.w3irdrobot.damnyou15s.format.repsUnit
 import io.github.w3irdrobot.damnyou15s.ui.theme.Palette
+import io.github.w3irdrobot.damnyou15s.ui.theme.Radius
 
 private val ROW_HEIGHT = 44.dp
 private val INDEX_WIDTH = 28.dp
@@ -38,7 +45,8 @@ private val UNIT_GAP = 4.dp
 /**
  * One logged set, laid out by its movement's kind as the canvas's SetRow:
  * "1   225 lb   ×   5 reps", "1   1.25 mi   9:41", "1   1:30", or "1   Done"
- * for a distance or timed set logged blank (D-020).
+ * for a distance or timed set logged blank (D-020). [onClick] makes the row
+ * open the set's editor; [selected] highlights the row being edited.
  */
 @Composable
 fun SetRow(
@@ -46,13 +54,23 @@ fun SetRow(
     kind: MovementKind,
     units: DisplayUnits,
     modifier: Modifier = Modifier,
+    selected: Boolean = false,
+    onClick: (() -> Unit)? = null,
 ) {
+    var row =
+        modifier
+            .fillMaxWidth()
+            .height(ROW_HEIGHT)
+            .clip(RoundedCornerShape(Radius.md))
+    if (selected) {
+        row = row.background(Palette.surfaceHigh)
+    }
+    if (onClick != null) {
+        row = row.clickable(onClick = onClick).semantics { contentDescription = "Set ${set.position}" }
+    }
     Row(
         modifier =
-            modifier
-                .fillMaxWidth()
-                .height(ROW_HEIGHT)
-                .padding(start = 12.dp, top = 8.dp, end = 12.dp),
+            row.padding(start = 12.dp, top = 8.dp, end = 12.dp),
     ) {
         Text(
             text = set.position.toString(),

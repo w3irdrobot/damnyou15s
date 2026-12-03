@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -38,24 +37,19 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.w3irdrobot.damnyou15s.R
-import io.github.w3irdrobot.damnyou15s.data.DistanceScale
 import io.github.w3irdrobot.damnyou15s.data.MovementKind
 import io.github.w3irdrobot.damnyou15s.ui.components.AppButton
 import io.github.w3irdrobot.damnyou15s.ui.components.BackButton
 import io.github.w3irdrobot.damnyou15s.ui.components.ButtonSize
 import io.github.w3irdrobot.damnyou15s.ui.components.ButtonTone
-import io.github.w3irdrobot.damnyou15s.ui.components.DigitsAsClock
 import io.github.w3irdrobot.damnyou15s.ui.components.MovementCard
 import io.github.w3irdrobot.damnyou15s.ui.components.MovementSummary
-import io.github.w3irdrobot.damnyou15s.ui.components.NumberField
 import io.github.w3irdrobot.damnyou15s.ui.components.RestTimerBar
 import io.github.w3irdrobot.damnyou15s.ui.components.SetRow
-import io.github.w3irdrobot.damnyou15s.ui.components.UnitAction
 import io.github.w3irdrobot.damnyou15s.ui.theme.Palette
 import io.github.w3irdrobot.damnyou15s.ui.theme.Spacing
 import kotlinx.coroutines.flow.StateFlow
@@ -319,78 +313,6 @@ private fun OpenMovement(
             enabled = input.isLoggable,
         )
     }
-}
-
-@Composable
-private fun RowScope.WeightRepsFields(
-    fields: SetFields,
-    input: SetInput,
-    onFocus: (TextFieldState) -> Unit,
-) {
-    NumberField(
-        label = "Weight",
-        state = fields.weight,
-        modifier = Modifier.weight(1f),
-        unit = input.units.weight.label,
-        keyboardType = KeyboardType.Decimal,
-        error = input.weightError,
-        onFocus = { onFocus(fields.weight) },
-        inputTransformation = fields.weightInput,
-    )
-    NumberField(
-        label = "Reps",
-        state = fields.reps,
-        modifier = Modifier.weight(1f),
-        error = input.repsError,
-        onFocus = { onFocus(fields.reps) },
-    )
-}
-
-@Composable
-private fun RowScope.DistanceFields(
-    fields: SetFields,
-    input: SetInput,
-    onFocus: (TextFieldState) -> Unit,
-    onSwitchScale: () -> Unit,
-) {
-    val unit = input.units.distance
-    val isLongScale = unit.scale == DistanceScale.LONG
-    val otherUnit = unit.atScale(if (isLongScale) DistanceScale.SHORT else DistanceScale.LONG)
-    val switchScale =
-        UnitAction(
-            description = "Distance in ${unit.spokenName}",
-            clickLabel = "Switch to ${otherUnit.spokenName}",
-            onClick = onSwitchScale,
-        )
-    NumberField(
-        label = "Distance",
-        state = fields.distance,
-        modifier = Modifier.weight(1f),
-        unit = unit.label,
-        // Feet and meters are whole numbers (D-025), so their keypad has no point.
-        keyboardType = if (isLongScale) KeyboardType.Decimal else KeyboardType.Number,
-        error = input.distanceError,
-        onFocus = { onFocus(fields.distance) },
-        inputTransformation = fields.distanceInput,
-        unitAction = switchScale,
-    )
-    TimeField(fields.time, input.timeError, onFocus)
-}
-
-@Composable
-private fun RowScope.TimeField(
-    state: TextFieldState,
-    error: String?,
-    onFocus: (TextFieldState) -> Unit,
-) {
-    NumberField(
-        label = "Time",
-        state = state,
-        modifier = Modifier.weight(1f),
-        error = error,
-        onFocus = { onFocus(state) },
-        outputTransformation = DigitsAsClock,
-    )
 }
 
 /** "Last time, Nov 24: 225 × 5 · 225 × 5 · 225 × 4", the sets in the brighter ink, as drawn. */

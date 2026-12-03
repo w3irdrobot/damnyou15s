@@ -124,20 +124,24 @@ class WorkoutRepository(
         workoutId: Long,
         startedAt: Instant,
         endedAt: Instant,
-    ): WorkoutTimesResult {
-        if (!endedAt.isAfter(startedAt)) {
-            return WorkoutTimesResult.EndNotAfterStart
+    ): WorkoutTimesResult =
+        when (checkWorkoutTimes(startedAt, endedAt, clock.instant())) {
+            TimesCheck.OK -> {
+                if (workoutDao.updateWorkoutTimes(workoutId, startedAt, endedAt) > 0) {
+                    WorkoutTimesResult.Updated
+                } else {
+                    WorkoutTimesResult.NotFound
+                }
+            }
+
+            TimesCheck.END_NOT_AFTER_START -> {
+                WorkoutTimesResult.EndNotAfterStart
+            }
+
+            TimesCheck.IN_THE_FUTURE -> {
+                WorkoutTimesResult.InTheFuture
+            }
         }
-        val now = clock.instant()
-        if (startedAt.isAfter(now) || endedAt.isAfter(now)) {
-            return WorkoutTimesResult.InTheFuture
-        }
-        return if (workoutDao.updateWorkoutTimes(workoutId, startedAt, endedAt) > 0) {
-            WorkoutTimesResult.Updated
-        } else {
-            WorkoutTimesResult.NotFound
-        }
-    }
 }
 
 private fun cleanNote(note: String?): String? = note?.trim()?.ifEmpty { null }
@@ -153,4 +157,27 @@ sealed interface WorkoutTimesResult {
 
     /** The workout is gone; nothing was written. */
     data object NotFound : WorkoutTimesResult
+}
+
+/** Checks a workout's start and end against [now]; both must be past or now, and end after start. */
+internal fun checkWorkoutTimes(
+    startedAt: Instant,
+    endedAt: Instant,
+    now: Instant,
+): TimesCheck =
+    when {
+        !endedAt.isAfter(startedAt) -> TimesCheck.END_NOT_AFTER_START
+        startedAt.isAfter(now) || endedAt.isAfter(now) -> TimesCheck.IN_THE_FUTURE
+        else -> TimesCheck.OK
+    }
+
+/** How a workout's start and end times can fail to make sense. */
+enum class TimesCheck {
+    OK,
+
+    /** The end is not after the start. */
+    END_NOT_AFTER_START,
+
+    /** A time lands after now. */
+    IN_THE_FUTURE,
 }

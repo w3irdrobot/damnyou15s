@@ -73,6 +73,15 @@ fun formatTimeRange(
     return "$startText to ${CLOCK.format(endTime)}"
 }
 
+/** "Tue, Dec 1, 5:32 PM", for the start and end fields of the time sheet. */
+fun formatDayAndTime(
+    instant: Instant,
+    zone: ZoneId,
+): String {
+    val time = instant.atZone(zone)
+    return "${DAY.format(time)}, ${CLOCK.format(time)}"
+}
+
 /** "Tue, Dec 1", with the year added when it is not the current one. */
 fun formatDay(
     instant: Instant,
