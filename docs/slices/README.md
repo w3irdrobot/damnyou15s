@@ -25,7 +25,7 @@ the slice is responsible for (D-027).
 9. [009 — Track body weight](009-body-weight.md) — done; depends on 001.
 10. [010 — Export, restore, and system backup](010-export-restore-backup.md) — planned; depends on 006, 009.
 11. [011 — Import from StrengthLog](011-strengthlog-import.md) — planned; depends on 002, 003, 009.
-12. [012 — Signed releases on GitHub for Obtainium](012-signed-release.md) — planned; depends on 001.
+12. [012 — Signed releases on GitHub for Obtainium](012-signed-release.md) — in progress; depends on 001.
 
 After 001, three tracks can run side by side: 002 → 003 → 006 → 007 → 008,
 004 (then 005 once 003 lands), and 009. Slice 001 creates the whole schema
@@ -36,13 +36,10 @@ run counts as one.
 
 ## Current state
 
-**Hold (Alex, 2026-12-03 evening): finish only what is already running (009's
-final re-check, and its merge if it passes; 006's round 2 review), then start
-nothing else until Alex says so: no new slices, rounds, or fix passes.**
-Both finished on 2026-12-03: 009 passed and merged at `4e1d668`; 006 stopped
-at `1a786bc` after a round 2 FAIL (see its `.pm/evidence/006/REPORT.md`), to
-resume when the hold lifts. `/tmp` filled at about 18:45 UTC with ~2,500 old
-`/tmp/nix-shell.*` directories (15 GB); waiting on Alex to clear it.
+Alex lifted the hold on 2026-12-03 (~21:00 UTC). Running: 006 round 3 (the
+last) from `1a786bc`, and 012 from `72763c0`. `/tmp` was cleared to half by
+Alex; teams now keep one long-lived dev shell and remove their own
+`/tmp/nix-shell.*` directories.
 
 Alex restarted the agent process at about 17:10 UTC on 2026-12-03; work
 resumed from disk: a fresh Fable session finishes 009's final re-check at
@@ -73,8 +70,9 @@ leaked emulator caused the "emulator drops off adb" flakes).
   survived, and fresh managers resumed both slices from their evidence: 009
   had passed its team review in round 3 and needs its report, 003 was in its
   last implementation round. Do not archive a workspace before its branch is merged.
-- Next: 012 (CI fix first) when 009 merges (worktree `012-signed-release`,
-  workspace `wks_6464e7fd3372a01b`, no team yet), then 005; 007 after 006.
+- 012 on `slice/012-signed-release` (`012-signed-release`, workspace
+  `wks_6464e7fd3372a01b`), from `72763c0`; CI fix first.
+- Next: 005 (rest timer) when a slot frees; 007 after 006.
   Two teams at a time; each team runs one heavy job at a time.
 - Teams share the one emulator through
   `/home/w3irdrobot/.cache/damnyou15s/emulator.lock` (`flock -o` plus a stop
