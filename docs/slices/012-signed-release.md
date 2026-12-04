@@ -2,7 +2,7 @@
 id: "012"
 status: in_progress
 depends_on: ["001"]
-blockers: []
+blockers: ["Alex approves the first tag push (the remaining criteria need a real release)"]
 ---
 
 # 012 — Signed releases on GitHub for Obtainium
@@ -80,4 +80,31 @@ up the release is Alex's to check on his phone.
 
 ## Results
 
-Not started.
+Merged to `master` on 2026-12-04 as five signed commits, `58c04b0` ("Give CI a
+dev shell without the emulator") through `98257cc` ("Opt in to
+instrumentation against the minified release"). Implementer Maple
+inkling-2-small, then Codex gpt-6.2-sol after Maple ran out of usage; reviewer
+Claude Opus 5.5; four review rounds; independent final review by Claude Fable
+5.2 (PASS). Evidence is in the PM's git-ignored `.pm/evidence/012/`.
+
+What is in place: a `.#ci` dev shell without the emulator or system images
+(fixes CI's disk failure); a `.#release` shell that adds `bws` 2.1.0 from
+pinned nixpkgs (D-028 amendment); R8 release builds with versionName from the
+tag and a monotonic versionCode; `release.yml` on `v*` tags that fetches the
+keystore and password with `bws`, masks them, writes the keystore to the
+runner's temp dir and deletes it in an always-run step, signs, fails before
+publishing unless `apksigner` reports the fingerprint above, and attaches the
+APK and its `.sha256` to a GitHub Release; README sections for key setup and
+Obtainium.
+
+Checked locally by the final reviewer, with a throwaway keystore and no real
+secret: a wrong certificate, a failed `bws` fetch (the error shows, the value
+never does), a truncated keystore, and a wrong password all stop the job before
+anything is published; v1.0.1 installs over v1.0.0 keeping data; the minified
+build passed the full 83-test suite through an opt-in test build (the shipped
+APK, 2.3 MB, carries no test support; PM call); one release job holds
+`contents: write` (PM call).
+
+Not yet verified, needs the first tag push (Alex): hosted runner disk and
+time, the real Bitwarden fetch and keystore round trip, the real certificate
+fingerprint, GitHub's log masking, publication, and Obtainium on Alex's phone.
