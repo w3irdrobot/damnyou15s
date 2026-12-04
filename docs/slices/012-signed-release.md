@@ -24,9 +24,9 @@ Depends on 001. Decisions D-015, D-019, D-028. CI's first run (2026-12-02, run 4
 because the default dev shell's emulator and system images filled the GitHub
 runner's disk; this slice first gives CI a lighter dev shell without them. The keystore never touches the build
 server or an agent: Alex generates it and stores it (D-028). The workflow
-fetches two Bitwarden Secrets Manager secrets with `bitwarden/sm-action`, pinned
-by commit SHA (v3.0.1 was reported at `1238aae8fc64b212641190a9227c8a734ab1a793`;
-verify against the tag before using it), authenticated by the repository secret
+fetches two Bitwarden Secrets Manager secrets with the `bws` CLI from the
+flake's pinned nixpkgs (D-028 amendment; not `bitwarden/sm-action`, whose
+binary is downloaded unverified at run time), authenticated by the repository secret
 `BW_ACCESS_TOKEN`. The secret IDs come from the repository variables
 `BWS_KEYSTORE_SECRET_ID` (the PKCS12 keystore, base64-encoded) and
 `BWS_KEYSTORE_PASSWORD_SECRET_ID`. The key alias is `damnyou15s` in the

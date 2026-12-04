@@ -508,6 +508,13 @@ narrower but not gone. Bitwarden's docs state no maximum length for a secret
 value, so Alex confirms the base64 keystore round-trips intact before the
 first release.
 
+Amended 2026-12-04 (Alex): the workflow fetches the two secrets with the `bws`
+CLI from the flake's pinned nixpkgs (2.1.0, hash-verified through
+`flake.lock`), not `bitwarden/sm-action`. Slice 012's review found that the
+action, though pinned by commit, downloads its binary at run time with no hash
+check and runs it with `BW_ACCESS_TOKEN`. Token, machine account, and secret-ID
+variables are unchanged.
+
 ## D-029 — The workout service is a `specialUse` foreground service
 
 Accepted: 2026-12-02
