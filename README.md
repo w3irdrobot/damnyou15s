@@ -68,6 +68,25 @@ tag must be `vMAJOR.MINOR.PATCH` and produce a version code in the supported
 range above. The first tag build checks that the base64 keystore survived
 storage in Bitwarden.
 
+### Verifying the release build locally
+
+Instrumented tests run against debug by default. With the emulator running,
+use `-PtestBuildType=release` in the dev shell to run them against a minified
+release build with test support. The opt-in retains shared Kotlin, coroutines,
+Compose, and AndroidX APIs, along with app classes the tests call, including
+Room entities, repositories, and persisted movement and unit enums. It also
+adds the Compose test activity. Sign this build with a throwaway PKCS12 keystore:
+
+```sh
+RELEASE_KEYSTORE_PATH=/path/to/test.p12 RELEASE_KEYSTORE_PASSWORD=... \
+RELEASE_KEY_ALIAS=damnyou15s RELEASE_KEY_PASSWORD=... \
+  ./gradlew --no-configuration-cache -PtestBuildType=release connectedReleaseAndroidTest
+```
+
+To check R8 on the shipped configuration, build without the property and
+walk the workout, movement picker, units, process restart, and body weight
+flows on the emulator.
+
 ## Installing with Obtainium
 
 With the repo public, add `https://github.com/w3irdrobot/damnyou15s` in

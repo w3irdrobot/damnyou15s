@@ -40,6 +40,12 @@ if (missingSigningSettings.size in 1 until releaseSigningSettings.size) {
     )
 }
 
+// Instrumented tests use debug by default. With -PtestBuildType=release,
+// the minified build retains shared Kotlin, coroutines, Compose, and AndroidX
+// APIs, plus app classes including Room entities, repositories, and persisted
+// movement and unit enums. The on-device smoke walk checks R8 on the shipped APK.
+val instrumentedTestBuildType = providers.gradleProperty("testBuildType").orElse("debug").get()
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -86,6 +92,10 @@ android {
             isShrinkResources = true
             signingConfig = signingConfigs.findByName("release")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            if (instrumentedTestBuildType == "release") {
+                proguardFiles("proguard-test-support.pro")
+                testProguardFiles("proguard-androidTest.pro")
+            }
         }
     }
 
@@ -98,6 +108,7 @@ android {
     testOptions {
         unitTests.isIncludeAndroidResources = true
         execution = "ANDROIDX_TEST_ORCHESTRATOR"
+        testBuildType = instrumentedTestBuildType
     }
 
     lint {
@@ -154,6 +165,10 @@ dependencies {
     ksp(libs.room.compiler)
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
+    if (instrumentedTestBuildType == "release") {
+        // SetRowTest's createComposeRule launches ComponentActivity in the target app.
+        add("releaseImplementation", libs.compose.ui.test.manifest)
+    }
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
@@ -191,30 +206,42 @@ tasks.named("check") {
 
 // The connected test task reports success when the test worker finds no
 // device and runs nothing, so a green connectedCheck alone proves nothing.
-val checkConnectedTestsRan =
-    tasks.register("checkConnectedTestsRan") {
-        group = "verification"
-        description = "Fails when the instrumented test run executed no tests."
-        val resultsDir = layout.buildDirectory.dir("outputs/androidTest-results/connected/debug")
-        doLast {
-            val resultFiles =
-                resultsDir
-                    .get()
-                    .asFile
-                    .listFiles { file -> file.name.startsWith("TEST-") && file.extension == "xml" }
-                    .orEmpty()
-            if (resultFiles.isEmpty()) {
-                throw GradleException("No instrumented test results found; was a device connected?")
-            }
-            val documentBuilder = DocumentBuilderFactory.newInstance().newDocumentBuilder()
-            val testCount = resultFiles.sumOf { documentBuilder.parse(it).getElementsByTagName("testcase").length }
-            if (testCount == 0) {
-                throw GradleException("The instrumented test run executed 0 tests; see ${resultFiles.joinToString()}")
-            }
-            logger.lifecycle("Instrumented tests executed: $testCount")
+fun registerCheckConnectedTestsRan(
+    name: String,
+    variant: String,
+) = tasks.register(name) {
+    group = "verification"
+    description = "Fails when the $variant instrumented test run executed no tests."
+    val resultsDir = layout.buildDirectory.dir("outputs/androidTest-results/connected/$variant")
+    doLast {
+        val resultFiles =
+            resultsDir
+                .get()
+                .asFile
+                .listFiles { file -> file.name.startsWith("TEST-") && file.extension == "xml" }
+                .orEmpty()
+        if (resultFiles.isEmpty()) {
+            throw GradleException("No $variant instrumented test results found; was a device connected?")
         }
+        val documentBuilder = DocumentBuilderFactory.newInstance().newDocumentBuilder()
+        val testCount = resultFiles.sumOf { documentBuilder.parse(it).getElementsByTagName("testcase").length }
+        if (testCount == 0) {
+            throw GradleException(
+                "The $variant instrumented test run executed 0 tests; see ${resultFiles.joinToString()}",
+            )
+        }
+        logger.lifecycle("Instrumented tests executed: $testCount")
     }
+}
+
+// checkConnectedTestsRan keeps its name and covers the debug variant; the
+// release variant has its own check so the minified build cannot slip through.
+val checkConnectedTestsRan = registerCheckConnectedTestsRan("checkConnectedTestsRan", "debug")
+val checkConnectedReleaseTestsRan = registerCheckConnectedTestsRan("checkConnectedReleaseTestsRan", "release")
 
 tasks.matching { it.name == "connectedDebugAndroidTest" }.configureEach {
     finalizedBy(checkConnectedTestsRan)
+}
+tasks.matching { it.name == "connectedReleaseAndroidTest" }.configureEach {
+    finalizedBy(checkConnectedReleaseTestsRan)
 }
