@@ -177,8 +177,16 @@ val checkMovementSeed =
         commandLine("python3", "scripts/generate-movement-seed.py", "--check")
     }
 
+val checkReleaseSigning =
+    tasks.register<Exec>("checkReleaseSigning") {
+        group = "verification"
+        description = "Runs the release signing script tests."
+        workingDir(rootDir)
+        commandLine("python3", "scripts/test-sign-release.py")
+    }
+
 tasks.named("check") {
-    dependsOn(checkMovementSeed)
+    dependsOn(checkMovementSeed, checkReleaseSigning)
 }
 
 // The connected test task reports success when the test worker finds no

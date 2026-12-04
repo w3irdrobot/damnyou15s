@@ -11,8 +11,9 @@
         inherit system;
         config = {
           android_sdk.accept_license = true;
-          # The SDK is unfree; allow only packages that come from androidenv.
-          allowUnfreePredicate = pkg: (pkg.meta.homepage or "") == "https://developer.android.com/tools";
+          # The Android SDK and Bitwarden Secrets Manager CLI are unfree.
+          allowUnfreePredicate =
+            pkg: (pkg.meta.homepage or "") == "https://developer.android.com/tools" || (pkg.pname or "") == "bws";
         };
       };
 
@@ -82,11 +83,18 @@
 
         shellHook = ciShellHook;
       };
+
+      # Only tagged releases need the Secrets Manager CLI.
+      releaseShell = pkgs.mkShellNoCC {
+        inputsFrom = [ ciShell ];
+        packages = [ pkgs.bws ];
+      };
     in
     {
       devShells.${system} = {
         default = defaultShell;
         ci = ciShell;
+        release = releaseShell;
       };
     };
 }
