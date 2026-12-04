@@ -26,6 +26,7 @@ the slice is responsible for (D-027).
 10. [010 — Export, restore, and system backup](010-export-restore-backup.md) — planned; depends on 006, 009.
 11. [011 — Import from StrengthLog](011-strengthlog-import.md) — planned; depends on 002, 003, 009.
 12. [012 — Signed releases on GitHub for Obtainium](012-signed-release.md) — done (v0.1.0 released); depends on 001.
+13. [013 — Faster screen changes and swipe to delete everywhere](013-first-install-polish.md) — planned; depends on 006, 009 (Alex's v0.1.0 feedback, D-031).
 
 After 001, three tracks can run side by side: 002 → 003 → 006 → 007 → 008,
 004 (then 005 once 003 lands), and 009. Slice 001 creates the whole schema
@@ -72,7 +73,7 @@ leaked emulator caused the "emulator drops off adb" flakes).
   last implementation round. Do not archive a workspace before its branch is merged.
 - 005 on `slice/005-rest-timer` (`005-rest-timer`, workspace
   `wks_8ecb3dee42b178c9`), from `e4cf0c0`.
-- Next: 007 after 006, then 008, 010, 011.
+- Next: 013 and 007 after 006, then 008, 010, 011.
   Two teams at a time; each team runs one heavy job at a time.
 - Teams share the one emulator through
   `/home/w3irdrobot/.cache/damnyou15s/emulator.lock` (`flock -o` plus a stop

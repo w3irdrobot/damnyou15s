@@ -548,3 +548,22 @@ way could not be created, and the StrengthLog import would later create it
 anyway, splitting his bench history. Alex chose the row on 2026-12-02.
 
 **Tradeoff:** A row the approved search frame (`36YyvqoEu9`) does not draw.
+
+## D-031 — Feedback from the first install
+
+Accepted: 2026-12-04
+
+**Choice:** From Alex's first use of v0.1.0:
+
+- Screen changes are immediate or nearly so. Navigation Compose's default
+  crossfade (about 700 ms) is replaced: switching tabs has no animation, and
+  pushing or popping a screen uses a fade of at most 150 ms.
+- Workouts in the History list and entries on the Body tab can be swiped left
+  to delete, with an Undo snackbar, the same way sets are. Deleting a workout
+  from its detail menu keeps its confirmation (D-022).
+
+**Why:** Alex found the transitions slow and wanted swipe to delete wherever a
+list of his records appears.
+
+**Tradeoff:** A swipe deletes a whole workout with only Undo as a safety net;
+the snackbar offer is the protection, as it is for sets.
