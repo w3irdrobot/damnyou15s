@@ -1,14 +1,19 @@
 package io.github.w3irdrobot.damnyou15s.notify
 
+import io.github.w3irdrobot.damnyou15s.data.RestTimerState
 import io.github.w3irdrobot.damnyou15s.data.WorkoutWithMovements
 import java.time.Instant
 
 /**
  * The one owner of anything that touches the ongoing notification: promotion,
  * rendering, per-second rewrites, and removal. Every operation takes this
- * monitor, so a tick or a promotion that was already in flight when the
- * workout ended finishes completely before the notification is removed, and
- * nothing posts afterwards.
+ * monitor, so a tick or a render that was already in flight when the session
+ * ended finishes completely before the notification is removed.
+ *
+ * Ending is final. The service ends the gate only once Android has agreed to
+ * stop it, and Android delivers no further start to a stopped service, so
+ * nothing may promote or post afterwards; a new start gets a new service and
+ * a new gate.
  *
  * Plain monitor rather than a coroutine lock: the critical sections are
  * short, callers are both coroutine and main thread, and the semantics are
@@ -20,54 +25,50 @@ internal class NotificationGate(
     private val remove: () -> Unit,
 ) {
     private var latest: WorkoutWithMovements? = null
+    private var latestRest: RestTimerState? = null
     private var ended = false
 
     /** Brings the service to the foreground with the best content it has. */
     @Synchronized
     fun promote(now: Instant) {
-        if (ended) {
-            // A start arrived after the session ended (a new workout beginning
-            // as the old one ends). Begin a fresh session.
-            beginNewSession()
-        }
-        val content = latest?.let { notificationContent(it, now) } ?: WorkoutNotification.placeholder()
+        if (ended) return
+        val content =
+            latest?.let { notificationContent(it, latestRest, now) }
+                ?: WorkoutNotification.placeholder()
         startForeground(content)
     }
 
-    /** Renders the workout, or removes the notification when the workout has ended. */
+    /** Renders the workout without a rest. */
+    fun show(
+        workout: WorkoutWithMovements,
+        now: Instant,
+    ) = show(workout, null, now)
+
+    /** Renders the workout and its rest. */
     @Synchronized
     fun show(
-        workout: WorkoutWithMovements?,
+        workout: WorkoutWithMovements,
+        rest: RestTimerState?,
         now: Instant,
     ) {
-        if (workout == null) {
-            end()
-            return
-        }
-        if (ended) {
-            beginNewSession()
-        }
+        if (ended) return
         latest = workout
-        post(notificationContent(workout, now))
+        latestRest = rest
+        post(notificationContent(workout, rest, now))
     }
 
     /** Rewrites the current content, e.g. the once-a-second clock refresh. */
     @Synchronized
     fun tick(now: Instant) {
         if (ended) return
-        latest?.let { post(notificationContent(it, now)) }
+        latest?.let { post(notificationContent(it, latestRest, now)) }
     }
 
-    /** Removes the notification for good, e.g. when the service is destroyed. */
+    /** Removes the notification for good. */
     @Synchronized
     fun end() {
         if (ended) return
         ended = true
         remove()
-    }
-
-    private fun beginNewSession() {
-        ended = false
-        latest = null
     }
 }

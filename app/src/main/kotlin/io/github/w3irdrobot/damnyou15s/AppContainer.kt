@@ -4,34 +4,43 @@ import android.content.Context
 import androidx.datastore.preferences.preferencesDataStoreFile
 import io.github.w3irdrobot.damnyou15s.data.AppDatabase
 import io.github.w3irdrobot.damnyou15s.data.BodyWeightRepository
+import io.github.w3irdrobot.damnyou15s.data.RestTimerStore
 import io.github.w3irdrobot.damnyou15s.data.UnitSettings
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
 import io.github.w3irdrobot.damnyou15s.data.readBundledMovements
 import io.github.w3irdrobot.damnyou15s.notify.NotificationPermission
+import io.github.w3irdrobot.damnyou15s.notify.RestTimerController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import java.time.Clock
 
 private const val SETTINGS_FILE = "settings"
+private const val REST_TIMER_FILE = "rest-timer"
 
 /** The app's shared objects, wired by hand (DESIGN: no Hilt). */
 class AppContainer(
     context: Context,
 ) {
+    private val appContext = context.applicationContext
+
     val clock: Clock = Clock.systemDefaultZone()
 
     /** Lives as long as the process; used for app-lifetime observers. */
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-    private val database = AppDatabase.open(context)
+    private val database = AppDatabase.open(appContext)
 
-    val workoutRepository = WorkoutRepository(database, clock) { readBundledMovements(context.assets) }
+    val workoutRepository = WorkoutRepository(database, clock) { readBundledMovements(appContext.assets) }
 
-    val notificationPermission = NotificationPermission(context)
+    val notificationPermission = NotificationPermission(appContext)
 
-    // DataStore allows one instance per file, so the container owns it.
-    val unitSettings = UnitSettings.open(context.preferencesDataStoreFile(SETTINGS_FILE))
+    // DataStore allows one instance per file, so the container owns them.
+    val unitSettings = UnitSettings.open(appContext.preferencesDataStoreFile(SETTINGS_FILE))
+
+    val restTimerStore = RestTimerStore.open(appContext.preferencesDataStoreFile(REST_TIMER_FILE), appScope)
+
+    val restTimer = RestTimerController(appContext, restTimerStore)
 
     val bodyWeightRepository = BodyWeightRepository(database)
 }

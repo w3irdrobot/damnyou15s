@@ -80,7 +80,7 @@ class NotificationGateTest {
         val gate = recorder.gate()
 
         gate.show(workout(), NOW)
-        gate.show(null, NOW)
+        gate.end()
         val afterEnd = recorder.events.toList()
         gate.tick(NOW)
 
@@ -110,7 +110,7 @@ class NotificationGateTest {
         enteredPost.await(WAIT_SECONDS, TimeUnit.SECONDS)
 
         // The stop must wait for the in-flight tick, not interleave with it.
-        val stopThread = Thread { gate.show(null, NOW) }.apply { start() }
+        val stopThread = Thread { gate.end() }.apply { start() }
         awaitBlockedOrDone(stopThread)
         releasePost.countDown()
         tickThread.join(JOIN_MILLIS)
@@ -123,18 +123,18 @@ class NotificationGateTest {
     }
 
     @Test
-    fun `after the session ends, a fresh workout re-arms the gate`() {
+    fun `once the session ends, nothing promotes or renders again`() {
         val recorder = Recorder()
         val gate = recorder.gate()
 
         gate.show(workout(), NOW)
-        gate.show(null, NOW)
+        gate.end()
         recorder.events.clear()
 
         gate.promote(NOW)
         gate.show(workout(), NOW)
 
-        assertEquals(listOf("promote(Workout)", "post"), recorder.events)
+        assertEquals(emptyList<String>(), recorder.events)
     }
 
     @Test

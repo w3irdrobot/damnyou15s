@@ -5,6 +5,9 @@ import androidx.lifecycle.viewModelScope
 import io.github.w3irdrobot.damnyou15s.data.DistanceScale
 import io.github.w3irdrobot.damnyou15s.data.LastSession
 import io.github.w3irdrobot.damnyou15s.data.MovementKind
+import io.github.w3irdrobot.damnyou15s.data.RestPhase
+import io.github.w3irdrobot.damnyou15s.data.RestTimerMath
+import io.github.w3irdrobot.damnyou15s.data.RestTimerState
 import io.github.w3irdrobot.damnyou15s.data.SetEntry
 import io.github.w3irdrobot.damnyou15s.data.UnitSettings
 import io.github.w3irdrobot.damnyou15s.data.WorkoutMovementWithSets
@@ -18,6 +21,7 @@ import io.github.w3irdrobot.damnyou15s.format.formatRecentDay
 import io.github.w3irdrobot.damnyou15s.format.movementCount
 import io.github.w3irdrobot.damnyou15s.format.setCount
 import io.github.w3irdrobot.damnyou15s.format.setsSummary
+import io.github.w3irdrobot.damnyou15s.notify.RestTimerController
 import io.github.w3irdrobot.damnyou15s.ui.ticker
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -56,6 +60,12 @@ data class LastTime(
     val sets: String,
 )
 
+/** The visible rest bar: "1:42" and the line's remaining fraction. */
+data class RestTimerUi(
+    val remaining: String,
+    val remainingFraction: Float,
+)
+
 sealed interface ActiveWorkoutUiState {
     data object Loading : ActiveWorkoutUiState
 
@@ -73,6 +83,8 @@ sealed interface ActiveWorkoutUiState {
         val input: SetInput?,
         /** "1 hr 3 min, 4 movements, 13 sets." for the Stop dialog. */
         val stopSummary: String,
+        /** Null when no rest is running, including after it reached zero. */
+        val rest: RestTimerUi?,
     ) : ActiveWorkoutUiState {
         val openMovement: MovementUi?
             get() = movements.firstOrNull { it.workoutMovementId == openMovementId }
@@ -99,8 +111,10 @@ private const val LOG_COOLDOWN_MILLIS = 1_000L
 class ActiveWorkoutViewModel(
     private val repository: WorkoutRepository,
     private val unitSettings: UnitSettings,
+    private val restTimer: RestTimerController,
     private val clock: Clock,
 ) : ViewModel() {
+    private val restMath = RestTimerMath(clock)
     private val workout =
         repository.activeWorkout.flatMapLatest { active ->
             if (active == null) flowOf(null) else repository.workout(active.id)
@@ -123,11 +137,16 @@ class ActiveWorkoutViewModel(
     val fields: SetFields = openMovementFields.fields
 
     val uiState: StateFlow<ActiveWorkoutUiState> =
-        combine(workoutWithHistory, openMovementFields.text, ticker(clock)) { log, text, now ->
+        combine(
+            workoutWithHistory,
+            openMovementFields.text,
+            restTimer.state,
+            ticker(clock),
+        ) { log, text, rest, now ->
             when {
                 log == null -> ActiveWorkoutUiState.NoActiveWorkout
                 text.units == null -> ActiveWorkoutUiState.Loading
-                else -> activeState(log, text, text.units, now)
+                else -> activeState(log, text, text.units, rest, now)
             }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), ActiveWorkoutUiState.Loading)
 
@@ -168,9 +187,25 @@ class ActiveWorkoutViewModel(
         logging =
             viewModelScope.launch {
                 val setId = repository.logSet(input.draft.workoutMovementId, values)
+                restTimer.start(state.workoutId)
                 uiState.first { it !is ActiveWorkoutUiState.Active || it.shows(setId) }
                 delay(LOG_COOLDOWN_MILLIS)
             }
+    }
+
+    fun minus30() {
+        val state = uiState.value as? ActiveWorkoutUiState.Active ?: return
+        restTimer.subtractThirtySeconds(state.workoutId)
+    }
+
+    fun plus30() {
+        val state = uiState.value as? ActiveWorkoutUiState.Active ?: return
+        restTimer.addThirtySeconds(state.workoutId)
+    }
+
+    fun skipRest() {
+        val state = uiState.value as? ActiveWorkoutUiState.Active ?: return
+        restTimer.skip(state.workoutId)
     }
 
     /**
@@ -234,6 +269,7 @@ class ActiveWorkoutViewModel(
         log: WorkoutWithHistory,
         text: FieldText,
         units: DisplayUnits,
+        rest: RestTimerState?,
         now: Instant,
     ): ActiveWorkoutUiState.Active {
         val workout = log.workout
@@ -259,6 +295,7 @@ class ActiveWorkoutViewModel(
         val open =
             movements.firstOrNull { it.workoutMovementId == text.draft?.workoutMovementId } ?: movements.lastOrNull()
         val stopSummary = "${formatDuration(elapsed)}, ${movementCount(movements.size)}, ${setCount(workout.setCount)}."
+        val runningRest = rest?.takeIf { it.isRunningAt(workout.workout.id, now) }
         return ActiveWorkoutUiState.Active(
             workoutId = workout.workout.id,
             elapsed = formatElapsed(elapsed),
@@ -267,6 +304,13 @@ class ActiveWorkoutViewModel(
             openMovementId = open?.workoutMovementId,
             input = open?.let { text.asInput(it) },
             stopSummary = stopSummary,
+            rest =
+                runningRest?.let { restState ->
+                    RestTimerUi(
+                        remaining = formatElapsed(Duration.ofSeconds(restMath.remainingSeconds(restState, now))),
+                        remainingFraction = restMath.remainingFraction(restState, now),
+                    )
+                },
         )
     }
 }
@@ -276,6 +320,14 @@ private data class WorkoutWithHistory(
     /** By movement id; a movement never logged before has none. */
     val lastSessions: Map<Long, LastSession>,
 )
+
+private fun RestTimerState.isRunningAt(
+    workoutId: Long,
+    now: Instant,
+): Boolean =
+    this.workoutId == workoutId &&
+        phase == RestPhase.RUNNING &&
+        now.isBefore(endsAt)
 
 private fun WorkoutWithMovements.entry(workoutMovementId: Long): WorkoutMovementWithSets? =
     movements.firstOrNull { it.workoutMovement.id == workoutMovementId }

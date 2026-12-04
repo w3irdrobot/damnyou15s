@@ -6,6 +6,8 @@ import androidx.test.core.app.ApplicationProvider
 import io.github.w3irdrobot.damnyou15s.MainActivity
 import io.github.w3irdrobot.damnyou15s.data.AppDatabase
 import io.github.w3irdrobot.damnyou15s.data.MovementKind
+import io.github.w3irdrobot.damnyou15s.data.RestPhase
+import io.github.w3irdrobot.damnyou15s.data.RestTimerState
 import io.github.w3irdrobot.damnyou15s.data.SetValues
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
 import io.github.w3irdrobot.damnyou15s.data.readBundledMovements
@@ -143,6 +145,95 @@ class WorkoutNotificationTest {
             assertEquals(
                 "Bench Press, 0 sets",
                 notificationContent(storedWorkout(workoutId), START).text,
+            )
+        }
+
+    @Test
+    fun `rest counts down with both clocks and the three actions`() =
+        runBlocking {
+            val workoutId = repository.startWorkout()
+            val movement = addMovement(workoutId, "Bench Press")
+            repeat(3) { repository.logSet(movement, SetValues.WeightReps(weightGrams = 102_058, reps = 5)) }
+            val now = START.plusSeconds(18)
+            val rest =
+                RestTimerState(
+                    workoutId = workoutId,
+                    endsAt = now.plusSeconds(102),
+                    durationSeconds = 120,
+                    phase = RestPhase.RUNNING,
+                )
+
+            val content = notificationContent(storedWorkout(workoutId), rest, now)
+
+            assertEquals("Rest 1:42", content.title)
+            assertEquals("Workout 0:18 · Bench Press, 3 sets", content.text)
+            assertEquals(workoutId, content.restWorkoutId)
+        }
+
+    @Test
+    fun `rest over keeps both clocks and drops the actions`() =
+        runBlocking {
+            val workoutId = repository.startWorkout()
+            val movement = addMovement(workoutId, "Bench Press")
+            repository.logSet(movement, SetValues.WeightReps(weightGrams = 102_058, reps = 5))
+            val now = START.plusSeconds(138)
+            val rest =
+                RestTimerState(
+                    workoutId = workoutId,
+                    endsAt = now.minusSeconds(18),
+                    durationSeconds = 120,
+                    phase = RestPhase.OVER,
+                )
+
+            val content = notificationContent(storedWorkout(workoutId), rest, now)
+
+            assertEquals("Rest over", content.title)
+            assertEquals("Workout 2:18 · Bench Press, 1 set", content.text)
+            assertEquals(null, content.restWorkoutId)
+        }
+
+    @Test
+    fun `rest from an earlier workout is ignored`() =
+        runBlocking {
+            val workoutId = repository.startWorkout()
+            val now = START.plusSeconds(10)
+            val stale =
+                RestTimerState(
+                    workoutId = workoutId + 1,
+                    endsAt = now.plusSeconds(30),
+                    durationSeconds = 120,
+                    phase = RestPhase.RUNNING,
+                )
+
+            val content = notificationContent(storedWorkout(workoutId), stale, now)
+
+            assertEquals("Workout 0:10", content.title)
+            assertEquals("No movements yet", content.text)
+            assertEquals(null, content.restWorkoutId)
+        }
+
+    @Test
+    fun `a rest notification has the drawn action labels`() =
+        runBlocking {
+            val workoutId = repository.startWorkout()
+            val now = START.plusSeconds(18)
+            val content =
+                notificationContent(
+                    storedWorkout(workoutId),
+                    RestTimerState(
+                        workoutId = workoutId,
+                        endsAt = now.plusSeconds(102),
+                        durationSeconds = 120,
+                        phase = RestPhase.RUNNING,
+                    ),
+                    now,
+                )
+
+            val notification = WorkoutNotification.build(context, content)
+
+            assertEquals(
+                listOf("−30 s", "+30 s", "Skip"),
+                notification.actions.map { it.title.toString() },
             )
         }
 

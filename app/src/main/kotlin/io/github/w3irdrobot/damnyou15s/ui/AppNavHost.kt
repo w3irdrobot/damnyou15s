@@ -180,7 +180,12 @@ private fun AppDestinations(
             ActiveWorkoutScreen(
                 viewModel =
                     viewModel {
-                        ActiveWorkoutViewModel(container.workoutRepository, container.unitSettings, container.clock)
+                        ActiveWorkoutViewModel(
+                            container.workoutRepository,
+                            container.unitSettings,
+                            container.restTimer,
+                            container.clock,
+                        )
                     },
                 pickedMovement = pickedMovement,
                 onPickedMovementHandled = { entry.savedStateHandle.set<Long?>(PICKED_MOVEMENT_KEY, null) },

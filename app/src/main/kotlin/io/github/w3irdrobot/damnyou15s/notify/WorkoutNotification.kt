@@ -6,13 +6,20 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.graphics.drawable.Icon
 import io.github.w3irdrobot.damnyou15s.MainActivity
 import io.github.w3irdrobot.damnyou15s.R
+import io.github.w3irdrobot.damnyou15s.data.RestPhase
+import io.github.w3irdrobot.damnyou15s.data.RestTimerMath
+import io.github.w3irdrobot.damnyou15s.data.RestTimerState
 import io.github.w3irdrobot.damnyou15s.data.WorkoutWithMovements
 import io.github.w3irdrobot.damnyou15s.format.formatElapsed
 import io.github.w3irdrobot.damnyou15s.format.setCount
+import java.time.Clock
 import java.time.Duration
 import java.time.Instant
+
+private val restMath = RestTimerMath(Clock.systemUTC())
 
 /**
  * The ongoing notification for a running workout: a single low-importance
@@ -23,6 +30,13 @@ import java.time.Instant
  */
 object WorkoutNotification {
     private const val CHANNEL_ID = "workout"
+    private const val REQUEST_MINUS_30 = 2
+    private const val REQUEST_PLUS_30 = 3
+    private const val REQUEST_SKIP = 4
+    private const val MINUS_30_LABEL = "−30 s"
+    private const val PLUS_30_LABEL = "+30 s"
+    private const val SKIP_LABEL = "Skip"
+
     const val NOTIFICATION_ID = 1
 
     /** Added to the tap intent; the app opens the active workout when it sees it. */
@@ -53,22 +67,62 @@ object WorkoutNotification {
                 tap,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
-        return Notification
-            .Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_workout)
-            .setContentTitle(content.title)
-            .setContentText(content.text)
-            .setContentIntent(tapIntent)
-            .setOngoing(true)
-            .setOnlyAlertOnce(true)
-            .setShowWhen(false)
-            .build()
+        val builder =
+            Notification
+                .Builder(context, CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_workout)
+                .setContentTitle(content.title)
+                .setContentText(content.text)
+                .setContentIntent(tapIntent)
+                .setOngoing(true)
+                .setOnlyAlertOnce(true)
+                .setShowWhen(false)
+        val restWorkoutId = content.restWorkoutId
+        if (restWorkoutId != null) {
+            builder.addAction(
+                restAction(context, MINUS_30_LABEL, ACTION_REST_MINUS_30, REQUEST_MINUS_30, restWorkoutId),
+            )
+            builder.addAction(
+                restAction(context, PLUS_30_LABEL, ACTION_REST_PLUS_30, REQUEST_PLUS_30, restWorkoutId),
+            )
+            builder.addAction(
+                restAction(context, SKIP_LABEL, ACTION_REST_SKIP, REQUEST_SKIP, restWorkoutId),
+            )
+        }
+        return builder.build()
     }
 
-    /** The two lines of the notification, as drawn in frame toAWRHGvVU. */
+    private fun restAction(
+        context: Context,
+        label: String,
+        action: String,
+        requestCode: Int,
+        workoutId: Long,
+    ): Notification.Action {
+        val intent =
+            Intent(context, WorkoutService::class.java)
+                .setAction(action)
+                .putExtra(EXTRA_WORKOUT_ID, workoutId)
+        val pendingIntent =
+            PendingIntent.getForegroundService(
+                context,
+                requestCode,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+        val icon = Icon.createWithResource(context, R.drawable.ic_workout)
+        return Notification.Action.Builder(icon, label, pendingIntent).build()
+    }
+
+    /**
+     * The two lines and optional actions, as drawn in frame toAWRHGvVU.
+     * [restWorkoutId] is the rest the actions belong to; null when there is
+     * no rest to act on, which is also what hides the action buttons.
+     */
     data class NotificationContent(
         val title: String,
         val text: String,
+        val restWorkoutId: Long? = null,
     )
 }
 
@@ -82,12 +136,37 @@ object WorkoutNotification {
 fun notificationContent(
     workout: WorkoutWithMovements,
     now: Instant,
+): WorkoutNotification.NotificationContent = notificationContent(workout, rest = null, now = now)
+
+/**
+ * The frame's four states. During rest both clocks are in the text; at zero
+ * the title becomes "Rest over" and the actions go away. A rest belonging to
+ * an older workout is ignored.
+ */
+fun notificationContent(
+    workout: WorkoutWithMovements,
+    rest: RestTimerState?,
+    now: Instant,
 ): WorkoutNotification.NotificationContent {
     val elapsed = Duration.between(workout.workout.startedAt, now)
-    val text = workoutText(workout)
+    val workoutLine = "Workout ${formatElapsed(elapsed)} · ${workoutText(workout)}"
+    if (rest == null || rest.workoutId != workout.workout.id) {
+        return WorkoutNotification.NotificationContent(
+            title = "Workout ${formatElapsed(elapsed)}",
+            text = workoutText(workout),
+        )
+    }
+    val isOver = rest.phase == RestPhase.OVER || restMath.remainingSeconds(rest, now) == 0L
+    if (isOver) {
+        return WorkoutNotification.NotificationContent(
+            title = "Rest over",
+            text = workoutLine,
+        )
+    }
     return WorkoutNotification.NotificationContent(
-        title = "Workout ${formatElapsed(elapsed)}",
-        text = text,
+        title = "Rest ${formatElapsed(Duration.ofSeconds(restMath.remainingSeconds(rest, now)))}",
+        text = workoutLine,
+        restWorkoutId = rest.workoutId,
     )
 }
 
