@@ -39,6 +39,30 @@ class UnitSettingsTest {
     }
 
     @Test
+    fun theDefaultRestIsTwoMinutesUntilChanged() {
+        val file = folder.newFile("settings.preferences_pb")
+        val settings = UnitSettings.open(file, scope)
+
+        val initial = runBlocking { settings.defaultRestSeconds.first() }
+        runBlocking { settings.setDefaultRestSeconds(90) }
+        val changed = runBlocking { settings.defaultRestSeconds.first() }
+
+        assertEquals(UnitSettings.DEFAULT_REST_SECONDS, initial)
+        assertEquals(90, changed)
+    }
+
+    @Test
+    fun anUnreadableSettingsFileStillReadsTheDefaultRest() {
+        val file = folder.newFile("settings.preferences_pb")
+        file.writeBytes(NOT_A_SETTINGS_FILE)
+
+        val settings = UnitSettings.open(file, scope)
+        val rest = runBlocking { settings.defaultRestSeconds.first() }
+
+        assertEquals(UnitSettings.DEFAULT_REST_SECONDS, rest)
+    }
+
+    @Test
     fun aChoiceCanBeMadeAfterAnUnreadableFileIsReplaced() {
         val file = folder.newFile("settings.preferences_pb")
         file.writeBytes(NOT_A_SETTINGS_FILE)
