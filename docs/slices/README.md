@@ -18,7 +18,7 @@ the slice is responsible for (D-027).
 2. [002 — Pick movements from the bundled list, and add custom ones](002-movement-picker.md) — done; depends on 001.
 3. [003 — Log distance and timed movements, and choose units](003-distance-time-units.md) — done; depends on 002.
 4. [004 — The active workout survives an app kill and shows a notification](004-survive-and-notify.md) — done; depends on 001.
-5. [005 — Rest timer](005-rest-timer.md) — planned; depends on 003, 004.
+5. [005 — Rest timer](005-rest-timer.md) — in progress; depends on 003, 004.
 6. [006 — Edit and delete sets, movements, and workouts; add notes](006-edit-delete-notes.md) — in progress; depends on 003.
 7. [007 — PR markers](007-records.md) — planned; depends on 003, 006.
 8. [008 — See a movement's progression](008-movement-progress.md) — planned; depends on 002, 007.
@@ -70,7 +70,9 @@ leaked emulator caused the "emulator drops off adb" flakes).
   survived, and fresh managers resumed both slices from their evidence: 009
   had passed its team review in round 3 and needs its report, 003 was in its
   last implementation round. Do not archive a workspace before its branch is merged.
-- Next: 005 (rest timer) when a slot frees; 007 after 006.
+- 005 on `slice/005-rest-timer` (`005-rest-timer`, workspace
+  `wks_8ecb3dee42b178c9`), from `e4cf0c0`.
+- Next: 007 after 006, then 008, 010, 011.
   Two teams at a time; each team runs one heavy job at a time.
 - Teams share the one emulator through
   `/home/w3irdrobot/.cache/damnyou15s/emulator.lock` (`flock -o` plus a stop
