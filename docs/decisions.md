@@ -567,3 +567,19 @@ list of his records appears.
 
 **Tradeoff:** A swipe deletes a whole workout with only Undo as a safety net;
 the snackbar offer is the protection, as it is for sets.
+
+## D-032 — A designer agent makes the logo and launcher icon
+
+Accepted: 2026-12-04
+
+**Choice:** A designer agent (Claude Opus 5.5 in Paseo) works with Alex
+directly on a new "Logo" page of the Doop canvas: three directions, then
+iteration until Alex approves one. It delivers SVGs for an Android adaptive
+icon (foreground inside the 66 dp safe zone, background, monochrome for themed
+icons) and the full logo. The PM builds them into the app.
+
+**Why:** Alex finds the current icon generic and wants something fun but not
+over the top that stands out on the home screen. He chose the designer route,
+as with the UI (D-016).
+
+**Tradeoff:** None worth noting.
