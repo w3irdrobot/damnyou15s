@@ -25,7 +25,7 @@ the slice is responsible for (D-027).
 9. [009 — Track body weight](009-body-weight.md) — done; depends on 001.
 10. [010 — Export, restore, and system backup](010-export-restore-backup.md) — planned; depends on 006, 009.
 11. [011 — Import from StrengthLog](011-strengthlog-import.md) — planned; depends on 002, 003, 009.
-12. [012 — Signed releases on GitHub for Obtainium](012-signed-release.md) — merged; first tag waits for Alex; depends on 001.
+12. [012 — Signed releases on GitHub for Obtainium](012-signed-release.md) — done (v0.1.0 released); depends on 001.
 
 After 001, three tracks can run side by side: 002 → 003 → 006 → 007 → 008,
 004 (then 005 once 003 lands), and 009. Slice 001 creates the whole schema
@@ -52,7 +52,7 @@ leaked emulator caused the "emulator drops off adb" flakes).
   2026-12-02 pushing `master` after each merged slice; tags and releases still
   need his OK. First push 2026-12-02 at `b455960`.
 - Done: 001 (`8552d8a`), 002 (`b1c230c`), 004 (`0be4081`), 003 (`9198318`),
-  009 (`4e1d668`), 012 (`98257cc`, first tag pending). Their worktrees
+  009 (`4e1d668`), 012 (`98257cc`; v0.1.0 released 2026-12-04). Their worktrees
   were archived on 2026-12-02 with Alex's OK (he approved archiving future
   slices' worktrees once merged and their evidence saved); evidence is in the
   git-ignored `.pm/evidence/<id>/` in this checkout.
@@ -95,9 +95,14 @@ leaked emulator caused the "emulator drops off adb" flakes).
 
 Unverified until Alex tries them on his GrapheneOS phone.
 
+Install v0.1.0 from the GitHub Release through Obtainium (repo
+`w3irdrobot/damnyou15s`; it is private, so Obtainium needs a GitHub token
+until the repo is public). Confirm the certificate SHA-256 is
+`DD:08:2C:F8:…:1D:59:95:62`.
+
 From 001:
 
-- [ ] Install the debug APK and log a real workout: does entry feel fast?
+- [ ] Log a real workout: does entry feel fast?
 - [ ] The number keypad: does it offer `.` or `,`, and does Next move from
       Weight to Reps?
 - [ ] Back and the gesture navigation from a focused number field.

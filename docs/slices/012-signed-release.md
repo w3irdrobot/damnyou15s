@@ -1,8 +1,8 @@
 ---
 id: "012"
-status: in_progress
+status: done
 depends_on: ["001"]
-blockers: ["Alex approves the first tag push (the remaining criteria need a real release)"]
+blockers: []
 ---
 
 # 012 — Signed releases on GitHub for Obtainium
@@ -105,6 +105,16 @@ build passed the full 83-test suite through an opt-in test build (the shipped
 APK, 2.3 MB, carries no test support; PM call); one release job holds
 `contents: write` (PM call).
 
-Not yet verified, needs the first tag push (Alex): hosted runner disk and
-time, the real Bitwarden fetch and keystore round trip, the real certificate
-fingerprint, GitHub's log masking, publication, and Obtainium on Alex's phone.
+First release, with Alex's approval on 2026-12-04: signed tag `v0.1.0` on
+`39d5cc1`; the release workflow (run 47348090957) passed in 23m34s, about 7 of
+which is compiling `bws` (not in the public Nix cache), and published
+`app-release.apk` (2,322,946 bytes) with its `.sha256`. The PM downloaded both:
+the checksum matches, `apksigner verify` passes (v2 scheme, one signer) with
+certificate SHA-256 `dd082cf8…1d599562`, the fingerprint above; badging reads
+versionName 0.1.0, versionCode 100. The run log has no long base64 strings,
+masks the secrets, deletes the keystore at the end, and shows only the two
+secret IDs, which are repository variables by design (D-028). So the real
+Bitwarden fetch, keystore round trip, signing, and publication are verified.
+
+Still Alex's to check: Obtainium picking up the release, and installing it on
+his phone (the first install over a debug build needs an uninstall).
