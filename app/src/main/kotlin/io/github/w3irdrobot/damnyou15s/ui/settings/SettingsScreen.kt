@@ -1,5 +1,6 @@
 package io.github.w3irdrobot.damnyou15s.ui.settings
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,6 +16,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -22,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.w3irdrobot.damnyou15s.format.DistanceUnit
 import io.github.w3irdrobot.damnyou15s.format.WeightUnit
+import io.github.w3irdrobot.damnyou15s.format.formatSetDuration
 import io.github.w3irdrobot.damnyou15s.ui.components.AppTopBar
 import io.github.w3irdrobot.damnyou15s.ui.components.SectionLabel
 import io.github.w3irdrobot.damnyou15s.ui.components.SegmentedChoice
@@ -34,8 +39,8 @@ private val LIST_ROW_HEIGHT = 52.dp
 private val DISTANCE_SETTINGS = listOf(DistanceUnit.MI, DistanceUnit.KM)
 
 /**
- * The unit choices and the version (frame RQ34pIKr8v). The rest timer, import,
- * export, and restore rows arrive with their slices.
+ * The unit choices, the default rest, and the version (frame RQ34pIKr8v).
+ * Import, export, and restore arrive with their slices.
  */
 @Composable
 fun SettingsScreen(
@@ -44,9 +49,12 @@ fun SettingsScreen(
     onBack: () -> Unit,
 ) {
     val units by viewModel.units.collectAsStateWithLifecycle()
+    val defaultRestSeconds by viewModel.defaultRestSeconds.collectAsStateWithLifecycle()
+    var showDefaultRest by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
         AppTopBar(title = "Settings", onBack = onBack)
         val current = units ?: return@Column
+        val restSeconds = defaultRestSeconds ?: return@Column
         Column(
             Modifier
                 .fillMaxSize()
@@ -67,8 +75,24 @@ fun SettingsScreen(
                 label = DistanceUnit::label,
                 onSelect = viewModel::setDistanceUnit,
             )
+            SectionLabel("Rest timer")
+            ListRow(
+                title = "Default rest",
+                meta = formatSetDuration(restSeconds),
+                onClick = { showDefaultRest = true },
+            )
             SectionLabel("About")
             ListRow(title = "Version", meta = version)
+        }
+        if (showDefaultRest) {
+            DefaultRestSheet(
+                initialSeconds = restSeconds,
+                onDismiss = { showDefaultRest = false },
+                onSave = { seconds ->
+                    viewModel.setDefaultRestSeconds(seconds)
+                    showDefaultRest = false
+                },
+            )
         }
     }
 }
@@ -78,13 +102,16 @@ fun SettingsScreen(
 private fun ListRow(
     title: String,
     meta: String,
+    onClick: (() -> Unit)? = null,
 ) {
+    val rowModifier =
+        Modifier
+            .fillMaxWidth()
+            .height(LIST_ROW_HEIGHT)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(horizontal = Spacing.s2)
     Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .height(LIST_ROW_HEIGHT)
-                .padding(horizontal = Spacing.s2),
+        modifier = rowModifier,
         horizontalArrangement = Arrangement.spacedBy(Spacing.s3),
         verticalAlignment = Alignment.CenterVertically,
     ) {

@@ -60,6 +60,9 @@ class DoubleTapTest {
     private val bodyWeightRepository: BodyWeightRepository
         get() = ApplicationProvider.getApplicationContext<DamnYouApplication>().container.bodyWeightRepository
 
+    private val unitSettings
+        get() = ApplicationProvider.getApplicationContext<DamnYouApplication>().container.unitSettings
+
     @Test
     fun doubleTapOnBackFromTheWorkoutLandsOnHome() {
         compose.startWorkout()
@@ -218,6 +221,25 @@ class DoubleTapTest {
         compose.waitUntil(WAIT_MILLIS) {
             runBlocking { bodyWeightRepository.entries.first() }.size == 1
         }
+    }
+
+    @Test
+    fun doubleTapOnDefaultRestRowAndSaveLeavesOneSheetAndOneValue() {
+        grantNotificationPermission()
+        compose.waitForText("Start workout")
+        compose.onNodeWithContentDescription("Settings").performClick()
+        compose.waitForText("REST TIMER")
+
+        compose.tapTwice(compose.onNodeWithText("Default rest"))
+        compose.waitForText("Save")
+        compose.replaceText("Time", "300")
+        compose.waitForText("3:00")
+        awaitTheKeypad()
+        compose.tapTwice(compose.onNodeWithText("Save"))
+
+        compose.waitUntil(WAIT_MILLIS) { runBlocking { unitSettings.defaultRestSeconds.first() } == 180 }
+        compose.waitUntil(WAIT_MILLIS) { compose.onAllNodes(hasText("Save")).fetchSemanticsNodes().isEmpty() }
+        compose.onAllNodes(hasText("Default rest")).assertCountEquals(1)
     }
 
     @Test

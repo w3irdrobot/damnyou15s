@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -44,6 +45,11 @@ enum class ButtonSize(
 }
 
 private val TEXT_TONE_PADDING = 12.dp
+
+// Material's Button is at least 58 dp wide unless the caller sets a minimum of
+// its own. The canvas's small buttons hug their label (−30, +30, and Skip in
+// frame NUQeDEufEq are 57, 57, and 54 dp), so they set a negligible one.
+private val SMALL_MIN_WIDTH = 1.dp
 private val ICON_SIZE = 20.dp
 private val ICON_GAP = 8.dp
 
@@ -81,7 +87,10 @@ fun AppButton(
 
     Button(
         onClick = onClick,
-        modifier = modifier.height(size.height),
+        modifier =
+            modifier
+                .height(size.height)
+                .then(if (isSmall) Modifier.widthIn(min = SMALL_MIN_WIDTH) else Modifier),
         enabled = enabled,
         colors =
             ButtonDefaults.buttonColors(

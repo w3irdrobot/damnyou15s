@@ -2,6 +2,7 @@ package io.github.w3irdrobot.damnyou15s.ui.workout
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -48,9 +49,11 @@ import io.github.w3irdrobot.damnyou15s.ui.components.AppButton
 import io.github.w3irdrobot.damnyou15s.ui.components.BackButton
 import io.github.w3irdrobot.damnyou15s.ui.components.ButtonSize
 import io.github.w3irdrobot.damnyou15s.ui.components.ButtonTone
+import io.github.w3irdrobot.damnyou15s.ui.components.DigitsAsClock
 import io.github.w3irdrobot.damnyou15s.ui.components.MovementCard
 import io.github.w3irdrobot.damnyou15s.ui.components.MovementSummary
 import io.github.w3irdrobot.damnyou15s.ui.components.NumberField
+import io.github.w3irdrobot.damnyou15s.ui.components.RestTimerBar
 import io.github.w3irdrobot.damnyou15s.ui.components.SetRow
 import io.github.w3irdrobot.damnyou15s.ui.components.UnitAction
 import io.github.w3irdrobot.damnyou15s.ui.theme.Palette
@@ -93,11 +96,13 @@ fun ActiveWorkoutScreen(
 
         is ActiveWorkoutUiState.Active -> {
             BackHandler(onBack = onBack)
+            val density = LocalDensity.current
+            val isKeypadOpen = WindowInsets.ime.getBottom(density) > 0
+            val visibleRest = state.rest?.takeUnless { isKeypadOpen }
             Column(
                 Modifier
                     .fillMaxSize()
                     .statusBarsPadding()
-                    .navigationBarsPadding()
                     .imePadding(),
             ) {
                 WorkoutTopBar(
@@ -106,13 +111,34 @@ fun ActiveWorkoutScreen(
                     onBack = onBack,
                     onStop = { isStopDialogOpen = true },
                 )
-                if (state.movements.isEmpty()) {
-                    EmptyWorkout(onAddMovement = { onAddMovement(state.workoutId) })
-                } else {
-                    WorkoutLog(
-                        state = state,
-                        viewModel = viewModel,
-                        onAddMovement = { onAddMovement(state.workoutId) },
+                val contentInsets =
+                    if (visibleRest == null) {
+                        Modifier.navigationBarsPadding()
+                    } else {
+                        Modifier
+                    }
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .then(contentInsets),
+                ) {
+                    if (state.movements.isEmpty()) {
+                        EmptyWorkout(onAddMovement = { onAddMovement(state.workoutId) })
+                    } else {
+                        WorkoutLog(
+                            state = state,
+                            viewModel = viewModel,
+                            onAddMovement = { onAddMovement(state.workoutId) },
+                        )
+                    }
+                }
+                if (visibleRest != null) {
+                    RestTimerBar(
+                        remaining = visibleRest.remaining,
+                        remainingFraction = visibleRest.remainingFraction,
+                        onMinus30 = viewModel::minus30,
+                        onPlus30 = viewModel::plus30,
+                        onSkip = viewModel::skipRest,
                     )
                 }
             }

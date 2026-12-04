@@ -15,8 +15,8 @@ import kotlinx.coroutines.launch
 private const val STOP_TIMEOUT_MILLIS = 5_000L
 
 /**
- * The unit choices. A choice is written in [writeScope], which outlives the
- * screen, so leaving Settings right after a tap cannot cancel the write.
+ * The unit and rest choices. A choice is written in [writeScope], which
+ * outlives the screen, so leaving Settings right after a tap cannot cancel it.
  */
 class SettingsViewModel(
     private val unitSettings: UnitSettings,
@@ -26,11 +26,23 @@ class SettingsViewModel(
     val units: StateFlow<DisplayUnits?> =
         unitSettings.units.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), null)
 
+    /** Null until the setting is read, so the row never flashes 2:00. */
+    val defaultRestSeconds: StateFlow<Int?> =
+        unitSettings.defaultRestSeconds.stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
+            null,
+        )
+
     fun setWeightUnit(unit: WeightUnit) {
         writeScope.launch { unitSettings.setWeightUnit(unit) }
     }
 
     fun setDistanceUnit(unit: DistanceUnit) {
         writeScope.launch { unitSettings.setDistanceUnit(unit) }
+    }
+
+    fun setDefaultRestSeconds(seconds: Int) {
+        writeScope.launch { unitSettings.setDefaultRestSeconds(seconds) }
     }
 }
