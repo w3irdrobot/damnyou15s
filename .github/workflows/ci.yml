@@ -16,7 +16,9 @@ jobs:
 
       - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
 
-      # The same dev shell as local builds. check runs ktlint, Android lint,
-      # and the unit and Robolectric tests, with dependency verification on.
+      # The CI shell: same JDK and SDK platforms and build tools as the
+      # default dev shell, without the emulator or system images. check runs
+      # ktlint, Android lint, and the unit and Robolectric tests, with
+      # dependency verification on.
       - name: Check and build the debug APK
-        run: nix develop -c ./gradlew check assembleDebug
+        run: nix develop .#ci -c ./gradlew check assembleDebug

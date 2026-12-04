@@ -46,9 +46,17 @@
       };
 
       jdk = pkgs.jdk21_headless;
-    in
-    {
-      devShells.${system}.default = pkgs.mkShellNoCC {
+
+      # The CI shell has the tools for building and running `check`.
+      # The default shell also includes the emulator and system images.
+      ciShellHook = ''
+        export JAVA_HOME=${jdk}
+        export ANDROID_HOME=${buildSdk.androidsdk}/libexec/android-sdk
+        export ANDROID_SDK_ROOT="$ANDROID_HOME"
+        export GRADLE_USER_HOME="''${GRADLE_USER_HOME:-$HOME/.cache/damnyou15s/gradle}"
+        export PATH="$ANDROID_HOME/platform-tools:$PATH"
+      '';
+      defaultShell = pkgs.mkShellNoCC {
         packages = [
           jdk
           pkgs.shellcheck
@@ -56,19 +64,29 @@
           pkgs.python3
         ];
 
-        shellHook = ''
-          export JAVA_HOME=${jdk}
-          export ANDROID_HOME=${buildSdk.androidsdk}/libexec/android-sdk
-          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+        shellHook = ciShellHook + ''
           export DY15_EMULATOR_SDK=${emulatorSdk.androidsdk}/libexec/android-sdk
           # Caches, the AVD, and emulator data stay out of the repo and off the
           # small root disk.
-          export GRADLE_USER_HOME="''${GRADLE_USER_HOME:-$HOME/.cache/damnyou15s/gradle}"
           export ANDROID_USER_HOME="$HOME/.cache/damnyou15s/android"
           export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
           export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
-          export PATH="$ANDROID_HOME/platform-tools:$PATH"
         '';
+      };
+
+      ciShell = pkgs.mkShellNoCC {
+        packages = [
+          jdk
+          pkgs.python3
+        ];
+
+        shellHook = ciShellHook;
+      };
+    in
+    {
+      devShells.${system} = {
+        default = defaultShell;
+        ci = ciShell;
       };
     };
 }
