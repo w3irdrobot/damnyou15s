@@ -437,6 +437,15 @@ Added during slice 009 (PM calls):
 - Deleting a body weight entry offers Undo in a snackbar, like deleting a set.
 - A body weight entry cannot be dated in the future.
 - The entry sheet's Delete button uses the color the frame draws.
+Added during slice 006 (PM calls):
+
+- Undo after removing a movement that was added again keeps both notes, the
+  removed one first.
+- An Undo offer that disappears on Back or a second delete is accepted; nothing
+  the user did not delete is ever deleted.
+- API 35 gates device tests; API 26 runs targeted checks. Two fast system Backs
+  from the picker exit the app on API 26 (no data lost).
+
 - A new body weight entry is stamped when it is saved, and no entry can be
   saved with a time after now. Whole body weights read without a decimal
   ("200 lb"), as D-025 says for weights.
