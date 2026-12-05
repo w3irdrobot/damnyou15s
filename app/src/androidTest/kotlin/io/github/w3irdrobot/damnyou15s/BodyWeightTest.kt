@@ -17,6 +17,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.w3irdrobot.damnyou15s.data.AppDatabase
 import io.github.w3irdrobot.damnyou15s.data.BodyWeight
 import io.github.w3irdrobot.damnyou15s.data.BodyWeightRepository
+import io.github.w3irdrobot.damnyou15s.format.formatEntryDay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -234,9 +235,8 @@ class BodyWeightTest {
         pickDay(targetDate)
         // The keypad stays down after the date picker closes.
         compose.clickWhenStill(compose.onNodeWithText("Save"))
-        compose.waitUntil(WAIT_MILLIS) { compose.onAllNodes(hasText("Save")).fetchSemanticsNodes().isEmpty() }
 
-        val after = stored().single()
+        val after = storedOnceChanged(before)
         assertEquals(before.id, after.id)
         assertEquals(83_733, after.weightGrams)
         assertEquals(targetDate, after.measuredAt.atZone(ZONE).toLocalDate())
@@ -298,11 +298,8 @@ class BodyWeightTest {
         pickDay(targetDate)
         // The keypad stays down after the date picker closes.
         compose.clickWhenStill(compose.onNodeWithText("Save"))
-        compose.waitUntil(WAIT_MILLIS) {
-            compose.onAllNodes(hasText("Save")).fetchSemanticsNodes().isEmpty()
-        }
 
-        val after = stored().single()
+        val after = storedOnceChanged(before)
         assertEquals(before.id, after.id)
         assertEquals(83_751, after.weightGrams)
         assertEquals(
@@ -364,6 +361,16 @@ class BodyWeightTest {
     private fun stored(): List<BodyWeight> = runBlocking { repository.entries.first() }
 
     /**
+     * The one stored entry once it differs from [before]. The sheet closes
+     * before its write lands, so a read right after Save can still see the
+     * old row; an edit that stores nothing new times out here.
+     */
+    private fun storedOnceChanged(before: BodyWeight): BodyWeight {
+        compose.waitUntil(WAIT_MILLIS) { stored().single() != before }
+        return stored().single()
+    }
+
+    /**
      * The entries the next launch reads: the database file opened again, on
      * its own, the way the app opens it at startup. The process cannot be
      * restarted from inside its own test, so this stands in for that; it reads
@@ -410,5 +417,8 @@ class BodyWeightTest {
         compose.onNodeWithText(day.format(DAY_CELL)).performClick()
         compose.onNodeWithText("OK").performClick()
         compose.waitUntil(WAIT_MILLIS) { compose.onAllNodes(hasText("Select date")).fetchSemanticsNodes().isEmpty() }
+        // A day tap that missed leaves the sheet on its old day; fail here, not after Save.
+        val dayLabel = formatEntryDay(day.atStartOfDay(ZONE).toInstant(), Instant.now(), ZONE)
+        compose.onNodeWithText(dayLabel).assertIsDisplayed()
     }
 }
