@@ -1,3 +1,5 @@
+![Damn You, 15s](docs/brand/logo.svg)
+
 # Damn You, 15s
 
 A small Android app for logging lifting sessions as they happen: start a
