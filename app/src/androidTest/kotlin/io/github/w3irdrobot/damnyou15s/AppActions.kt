@@ -41,6 +41,9 @@ internal const val BENCH_PRESS = "Barbell Bench Press - Medium Grip"
 // generous; a wait still ends as soon as what it waits for shows.
 internal const val WAIT_MILLIS = 30_000L
 
+// How often a test's Back looks again whether the app would take it.
+private const val GUARD_POLL_MILLIS = 20L
+
 // The app ignores Log taps for a second after a set is logged; a bit longer here.
 internal const val LOG_COOLDOWN_MILLIS = 1_200L
 
@@ -263,8 +266,16 @@ internal fun AppRule.pressBackTwiceFromTheKeypad() {
     pressBack()
 }
 
-/** The system Back key, sent the way the navigation bar sends it. */
+/**
+ * The system Back key, sent the way the navigation bar sends it. A test's own
+ * Back is a deliberate one, so like its taps it waits out the moment after a
+ * screen change, when the app ignores Back.
+ */
 internal fun pressBack() {
+    val guard = ApplicationProvider.getApplicationContext<DamnYouApplication>().container.tapGuard
+    while (guard.isIgnoringTouches) {
+        SystemClock.sleep(GUARD_POLL_MILLIS)
+    }
     InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
 }
 

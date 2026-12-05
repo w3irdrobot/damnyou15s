@@ -2,6 +2,7 @@ package io.github.w3irdrobot.damnyou15s.ui.components
 
 import android.annotation.SuppressLint
 import android.os.SystemClock
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.Window
@@ -46,7 +47,8 @@ private const val MAX_SETTLING_MILLIS = 1_000L
  * or lands on a label marks nothing, so quick repeats on it all count. A
  * screen transition fades the next screen in for longer than the moment, with
  * its controls already under the finger, so touches are ignored for the whole
- * transition and the moment after it.
+ * transition and the moment after it. The system Back key on the main window
+ * follows the same rule.
  *
  * One per app, held by the container so the instrumented tests can wait it
  * out, and reached in composition through [LocalTapGuard].
@@ -117,6 +119,44 @@ internal class WindowTouchFilter(
         }
         return isIgnoringGesture
     }
+}
+
+/**
+ * Applies [guard] to the system Back key on the main window. The second Back
+ * of a quick double press waits in the queue while the first one's screen
+ * transition draws, and reaches the app once the screen it opened is resumed,
+ * which would close that screen too. A Back is judged like a touch, and the
+ * decision on its press holds for its repeats and its release.
+ */
+internal class BackKeyFilter(
+    private val guard: TapGuard,
+) {
+    private var isIgnoringPress = false
+
+    /** Whether [event] is ignored, so the window must not handle it. */
+    fun ignores(event: KeyEvent): Boolean {
+        if (event.keyCode != KeyEvent.KEYCODE_BACK) return false
+        val isNewPress = event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0
+        if (isNewPress) {
+            isIgnoringPress = guard.ignoresTouchDownAt(event.downTime)
+        }
+        return isIgnoringPress
+    }
+}
+
+/** Runs [filter] ahead of every key event [window] receives. */
+internal fun filterBackKey(
+    window: Window,
+    filter: BackKeyFilter,
+) {
+    window.callback = BackGuardedWindowCallback(window.callback, filter)
+}
+
+private class BackGuardedWindowCallback(
+    private val callback: Window.Callback,
+    private val filter: BackKeyFilter,
+) : Window.Callback by callback {
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean = filter.ignores(event) || callback.dispatchKeyEvent(event)
 }
 
 /**
