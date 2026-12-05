@@ -158,6 +158,20 @@ class DoubleTapTest {
     }
 
     @Test
+    fun doubleTapOnStopDoesNotDismissTheStopDialog() {
+        compose.startWorkout()
+
+        compose.tapTwice(compose.onNodeWithText("Stop"))
+
+        // The second tap lands where the dialog just opened; it must not dismiss it.
+        compose.waitForText("Finish workout?")
+        Thread.sleep(DOUBLE_TAP_GAP_MILLIS * 2)
+        compose.onNodeWithText("Finish workout?").assertIsDisplayed()
+        compose.onNodeWithText("Keep going").performClick()
+        compose.waitForText("Stop")
+    }
+
+    @Test
     fun doubleTapOnCreateBelowTheResultsOpensTheSheetAndAddsNothingElse() {
         compose.startWorkout()
         compose.onNodeWithText("Add movement").performClick()

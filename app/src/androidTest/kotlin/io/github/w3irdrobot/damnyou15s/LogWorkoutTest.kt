@@ -48,6 +48,9 @@ private const val BACK_SQUAT = "Barbell Squat"
 private const val NEAR_PX = 40f
 private const val FAR_PX = 400f
 
+// Long after a dialog opens, so a tap on it is a deliberate one.
+private const val DELIBERATE_TAP_MILLIS = 1_000L
+
 /**
  * The slice's acceptance flows, driven through the real app on a device. The
  * orchestrator clears app data between tests, so each starts from a fresh install.
@@ -156,13 +159,31 @@ class LogWorkoutTest {
     }
 
     @Test
-    fun aTapOnTheScrimKeepsGoing() {
+    fun aTapOnTheScrimLeavesTheStopDialogOpen() {
+        compose.startWorkoutWithOneSet()
+        compose.onNodeWithText("Stop").performClick()
+        compose.waitForText("Finish workout?")
+        // A deliberate tap, not the tail of the one that opened the dialog.
+        Thread.sleep(DELIBERATE_TAP_MILLIS)
+
+        // Near the top of the full-screen dialog, on the scrim above the card.
+        compose.onNode(isDialog()).performTouchInput { click(Offset(centerX, FAR_PX)) }
+
+        compose.onNodeWithText("Finish workout?").assertIsDisplayed()
+        compose.onNodeWithText("Keep going").performClick()
+        compose.waitUntil(
+            WAIT_MILLIS,
+        ) { compose.onAllNodes(hasText("Finish workout?")).fetchSemanticsNodes().isEmpty() }
+        compose.onNodeWithText("Log set 2").assertIsDisplayed()
+    }
+
+    @Test
+    fun backFromTheStopDialogKeepsGoing() {
         compose.startWorkoutWithOneSet()
         compose.onNodeWithText("Stop").performClick()
         compose.waitForText("Finish workout?")
 
-        // Near the top of the full-screen dialog, on the scrim above the card.
-        compose.onNode(isDialog()).performTouchInput { click(Offset(centerX, FAR_PX)) }
+        pressBack()
 
         compose.waitUntil(
             WAIT_MILLIS,
