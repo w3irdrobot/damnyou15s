@@ -443,6 +443,12 @@ Added during slice 006 (PM calls):
   removed one first.
 - An Undo offer that disappears on Back or a second delete is accepted; nothing
   the user did not delete is ever deleted.
+- Double taps are handled by one app-wide rule rather than per-widget guards:
+  after a tap that changes what is on screen, taps are ignored for about
+  400 ms everywhere, so a second tap cannot land on whatever appeared under
+  the finger (the final review found extra sets logged through Undo and menu
+  items). Log also keeps its own one-second rule from slice 001.
+- The Stop dialog is not dismissed by a tap outside it.
 - API 35 gates device tests; API 26 runs targeted checks. Two fast system Backs
   from the picker exit the app on API 26 (no data lost).
 
