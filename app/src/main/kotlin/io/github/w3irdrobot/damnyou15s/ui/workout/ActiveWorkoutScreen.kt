@@ -53,6 +53,7 @@ import io.github.w3irdrobot.damnyou15s.ui.components.AppButton
 import io.github.w3irdrobot.damnyou15s.ui.components.BackButton
 import io.github.w3irdrobot.damnyou15s.ui.components.ButtonSize
 import io.github.w3irdrobot.damnyou15s.ui.components.ButtonTone
+import io.github.w3irdrobot.damnyou15s.ui.components.MarksRowChanges
 import io.github.w3irdrobot.damnyou15s.ui.components.MovementCard
 import io.github.w3irdrobot.damnyou15s.ui.components.MovementMenu
 import io.github.w3irdrobot.damnyou15s.ui.components.MovementSummary
@@ -302,6 +303,10 @@ private fun WorkoutLog(
     onRemoveMovement: (MovementUi) -> Unit,
     onAddMovement: () -> Unit,
 ) {
+    // Opening another movement reflows the list as much as a row coming or going.
+    MarksRowChanges(
+        state.openMovementId to state.movements.map { it.workoutMovementId to it.sets.map { set -> set.id } },
+    )
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = Spacing.s4, top = Spacing.s2, end = Spacing.s4, bottom = Spacing.s3),

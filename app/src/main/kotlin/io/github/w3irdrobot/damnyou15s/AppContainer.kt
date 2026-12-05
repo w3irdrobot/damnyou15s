@@ -10,6 +10,7 @@ import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
 import io.github.w3irdrobot.damnyou15s.data.readBundledMovements
 import io.github.w3irdrobot.damnyou15s.notify.NotificationPermission
 import io.github.w3irdrobot.damnyou15s.notify.RestTimerController
+import io.github.w3irdrobot.damnyou15s.ui.components.TapGuard
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -43,4 +44,6 @@ class AppContainer(
     val restTimer = RestTimerController(appContext, restTimerStore)
 
     val bodyWeightRepository = BodyWeightRepository(database)
+
+    val tapGuard = TapGuard()
 }

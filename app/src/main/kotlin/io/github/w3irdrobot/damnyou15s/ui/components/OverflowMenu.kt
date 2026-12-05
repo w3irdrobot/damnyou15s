@@ -184,6 +184,6 @@ private fun OverflowMenu(
         shape = MENU_SHAPE,
         tonalElevation = 0.dp,
         shadowElevation = 8.dp,
-        content = { Column(Modifier.width(width)) { items() } },
+        content = { Column(Modifier.width(width).tapGuardedWindow(LocalTapGuard.current)) { items() } },
     )
 }

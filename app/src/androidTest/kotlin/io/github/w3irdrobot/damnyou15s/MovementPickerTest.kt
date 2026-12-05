@@ -7,7 +7,6 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -33,7 +32,7 @@ private const val SYMBOLS_ONLY = "!!!"
 @RunWith(AndroidJUnit4::class)
 class MovementPickerTest {
     @get:Rule
-    val compose = createAndroidComposeRule<MainActivity>()
+    val compose = createAppRule()
 
     @Test
     fun pickerOpensWithRecentFirstAndRanksUsedBenchVariantAboveUnusedMatches() {
@@ -85,7 +84,7 @@ class MovementPickerTest {
         openCustomSheet()
         val nameField = hasSetTextAction() and !hasContentDescription("Search movements")
         compose.onNode(nameField).performTextReplacement("  ${BENCH_PRESS.lowercase()}  ")
-        compose.onNodeWithText("Create and add").performClick()
+        compose.clickWhenStill(compose.onNodeWithText("Create and add"), withTheKeypad = true)
 
         compose.waitForText("A movement with that name already exists.")
         compose.onNodeWithText("A movement with that name already exists.").assertIsDisplayed()
@@ -102,7 +101,8 @@ class MovementPickerTest {
         compose.onNode(hasScrollToIndexAction()).performScrollToNode(createRow)
         compose.onNode(createRow).performClick()
         compose.waitForText("New movement")
-        compose.onNodeWithText("Create and add").performClick()
+        // The search's keypad goes down as the sheet opens, and moves its buttons.
+        compose.clickWhenStill(compose.onNodeWithText("Create and add"))
 
         compose.waitForText("Log set 1")
         compose.onNodeWithText(PLAIN_BENCH).assertIsDisplayed()
@@ -127,7 +127,8 @@ class MovementPickerTest {
         compose.waitForText("Create “$SYMBOLS_ONLY”")
         compose.onNodeWithText("Create “$SYMBOLS_ONLY”").performClick()
         compose.waitForText("Create and add")
-        compose.onNodeWithText("Create and add").performClick()
+        // The search's keypad goes down as the sheet opens, and moves its buttons.
+        compose.clickWhenStill(compose.onNodeWithText("Create and add"))
         compose.waitForText("Log set 1")
 
         compose.onNodeWithText("Add movement").performClick()

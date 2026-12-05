@@ -20,7 +20,6 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
@@ -56,7 +55,10 @@ import io.github.w3irdrobot.damnyou15s.format.readWeight
 import io.github.w3irdrobot.damnyou15s.ui.components.AppButton
 import io.github.w3irdrobot.damnyou15s.ui.components.ButtonTone
 import io.github.w3irdrobot.damnyou15s.ui.components.CommaAsDecimalPoint
+import io.github.w3irdrobot.damnyou15s.ui.components.LocalTapGuard
+import io.github.w3irdrobot.damnyou15s.ui.components.MarksSheetLanding
 import io.github.w3irdrobot.damnyou15s.ui.components.NumberField
+import io.github.w3irdrobot.damnyou15s.ui.components.tapGuardedWindow
 import io.github.w3irdrobot.damnyou15s.ui.theme.Palette
 import io.github.w3irdrobot.damnyou15s.ui.theme.Radius
 import io.github.w3irdrobot.damnyou15s.ui.theme.Spacing
@@ -107,14 +109,12 @@ fun BodyEntrySheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        // The next tap on Save can land on the scrim while the sheet opens.
-        properties =
-            ModalBottomSheetProperties(shouldDismissOnClickOutside = sheetState.currentValue == SheetValue.Expanded),
         containerColor = Palette.surface,
         contentColor = Palette.ink,
         scrimColor = Palette.scrim,
         dragHandle = { BottomSheetDefaults.DragHandle(color = Palette.outlineStrong) },
     ) {
+        MarksSheetLanding(sheetState)
         EntryForm(
             weightState = weightState,
             unit = unit,
@@ -138,6 +138,7 @@ fun BodyEntrySheet(
                 }
             },
             canSave = weightGrams != null && !actionTaken,
+            modifier = Modifier.tapGuardedWindow(LocalTapGuard.current),
         )
     }
 
@@ -197,6 +198,7 @@ private fun EntryForm(
     onDelete: (() -> Unit)?,
     onSave: () -> Unit,
     canSave: Boolean,
+    modifier: Modifier = Modifier,
 ) {
     val weightFocus = remember { FocusRequester() }
     val windowInfo = LocalWindowInfo.current
@@ -209,7 +211,7 @@ private fun EntryForm(
         keyboard?.show()
     }
     Column(
-        Modifier
+        modifier
             .fillMaxWidth()
             .imePadding()
             .verticalScroll(rememberScrollState())
@@ -276,7 +278,7 @@ private fun EntryDatePicker(
             }
         },
     ) {
-        DatePicker(state = pickerState)
+        DatePicker(state = pickerState, modifier = Modifier.tapGuardedWindow(LocalTapGuard.current))
     }
 }
 

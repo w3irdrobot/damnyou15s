@@ -36,6 +36,8 @@ import io.github.w3irdrobot.damnyou15s.notify.NotificationPermission
 import io.github.w3irdrobot.damnyou15s.ui.components.AppButton
 import io.github.w3irdrobot.damnyou15s.ui.components.AppTopBar
 import io.github.w3irdrobot.damnyou15s.ui.components.ButtonSize
+import io.github.w3irdrobot.damnyou15s.ui.components.LocalTapGuard
+import io.github.w3irdrobot.damnyou15s.ui.components.tapGuardedWindow
 import io.github.w3irdrobot.damnyou15s.ui.theme.CapsLabel
 import io.github.w3irdrobot.damnyou15s.ui.theme.Palette
 import io.github.w3irdrobot.damnyou15s.ui.theme.Spacing
@@ -152,7 +154,12 @@ private fun NotificationRationaleDialog(
     AlertDialog(
         onDismissRequest = onNotNow,
         title = { Text("Notification") },
-        text = { Text("Keeps the workout clock on screen while you train.") },
+        text = {
+            Text(
+                "Keeps the workout clock on screen while you train.",
+                Modifier.tapGuardedWindow(LocalTapGuard.current),
+            )
+        },
         confirmButton = { TextButton(onClick = onAllow) { Text("Allow") } },
         dismissButton = { TextButton(onClick = onNotNow) { Text("Not now") } },
     )

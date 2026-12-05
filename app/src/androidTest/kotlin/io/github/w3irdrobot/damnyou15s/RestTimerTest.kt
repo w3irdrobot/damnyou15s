@@ -114,7 +114,7 @@ class RestTimerTest {
 
         compose.replaceText("Time", "300")
         compose.onNodeWithText("3:00").assertIsDisplayed()
-        compose.onNodeWithText("Save").performClick()
+        compose.clickWhenStill(compose.onNodeWithText("Save"), withTheKeypad = true)
         compose.waitUntil(WAIT_MILLIS) { storedDefaultRest() == 180 }
         compose.waitUntil(WAIT_MILLIS) { compose.onAllNodes(hasText("Save")).fetchSemanticsNodes().isEmpty() }
         compose.waitForText("3:00")

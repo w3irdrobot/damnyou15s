@@ -29,7 +29,10 @@ import io.github.w3irdrobot.damnyou15s.format.durationToDigits
 import io.github.w3irdrobot.damnyou15s.format.readDuration
 import io.github.w3irdrobot.damnyou15s.ui.components.AppButton
 import io.github.w3irdrobot.damnyou15s.ui.components.DigitsAsClock
+import io.github.w3irdrobot.damnyou15s.ui.components.LocalTapGuard
+import io.github.w3irdrobot.damnyou15s.ui.components.MarksSheetLanding
 import io.github.w3irdrobot.damnyou15s.ui.components.NumberField
+import io.github.w3irdrobot.damnyou15s.ui.components.tapGuardedWindow
 import io.github.w3irdrobot.damnyou15s.ui.theme.Palette
 import io.github.w3irdrobot.damnyou15s.ui.theme.Spacing
 
@@ -63,9 +66,11 @@ fun DefaultRestSheet(
         scrimColor = Palette.scrim,
         dragHandle = { BottomSheetDefaults.DragHandle(color = Palette.outlineStrong) },
     ) {
+        MarksSheetLanding(sheetState)
         Column(
             Modifier
                 .fillMaxWidth()
+                .tapGuardedWindow(LocalTapGuard.current)
                 .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(start = Spacing.s4, end = Spacing.s4, bottom = Spacing.s3),

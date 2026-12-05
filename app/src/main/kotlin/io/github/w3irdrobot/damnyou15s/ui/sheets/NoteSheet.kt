@@ -10,7 +10,6 @@ import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -31,6 +30,9 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import io.github.w3irdrobot.damnyou15s.ui.components.AppButton
 import io.github.w3irdrobot.damnyou15s.ui.components.ButtonTone
+import io.github.w3irdrobot.damnyou15s.ui.components.LocalTapGuard
+import io.github.w3irdrobot.damnyou15s.ui.components.MarksSheetLanding
+import io.github.w3irdrobot.damnyou15s.ui.components.tapGuardedWindow
 import io.github.w3irdrobot.damnyou15s.ui.theme.Palette
 import io.github.w3irdrobot.damnyou15s.ui.theme.Radius
 import io.github.w3irdrobot.damnyou15s.ui.theme.Spacing
@@ -60,17 +62,16 @@ fun NoteSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        // The next tap after the sheet opens can land on the scrim.
-        properties =
-            ModalBottomSheetProperties(shouldDismissOnClickOutside = sheetState.currentValue == SheetValue.Expanded),
         containerColor = Palette.surface,
         contentColor = Palette.ink,
         scrimColor = Palette.scrim,
         dragHandle = { BottomSheetDefaults.DragHandle(color = Palette.outlineStrong) },
     ) {
+        MarksSheetLanding(sheetState)
         Column(
             Modifier
                 .fillMaxWidth()
+                .tapGuardedWindow(LocalTapGuard.current)
                 .padding(start = Spacing.s4, end = Spacing.s4, bottom = Spacing.s3),
             verticalArrangement = Arrangement.spacedBy(Spacing.s4),
         ) {

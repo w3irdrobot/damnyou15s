@@ -25,6 +25,7 @@ import io.github.w3irdrobot.damnyou15s.data.SetEntry
 import io.github.w3irdrobot.damnyou15s.format.movementCount
 import io.github.w3irdrobot.damnyou15s.format.setCount
 import io.github.w3irdrobot.damnyou15s.ui.components.AppTopBar
+import io.github.w3irdrobot.damnyou15s.ui.components.MarksRowChanges
 import io.github.w3irdrobot.damnyou15s.ui.components.MovementCard
 import io.github.w3irdrobot.damnyou15s.ui.components.MovementMenu
 import io.github.w3irdrobot.damnyou15s.ui.components.SwipeSetRow
@@ -69,6 +70,7 @@ fun WorkoutDetailScreen(
             if (state == null) {
                 return@Column
             }
+            MarksRowChanges(state.movements.map { it.workoutMovementId to it.sets.map { set -> set.id } })
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = Spacing.s4, end = Spacing.s4, bottom = Spacing.s4),

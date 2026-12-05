@@ -21,6 +21,7 @@ fun AppSnackbarHost(
     modifier: Modifier = Modifier,
 ) {
     SnackbarHost(hostState, modifier.padding(Spacing.s4)) { data ->
+        MarksScreenChanges()
         Snackbar(
             snackbarData = data,
             shape = RoundedCornerShape(Radius.sm),

@@ -13,7 +13,6 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
-import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -59,7 +58,7 @@ private const val DELIBERATE_TAP_MILLIS = 1_000L
 @RunWith(AndroidJUnit4::class)
 class LogWorkoutTest {
     @get:Rule
-    val compose = createAndroidComposeRule<MainActivity>()
+    val compose = createAppRule()
 
     private val repository: WorkoutRepository
         get() = ApplicationProvider.getApplicationContext<DamnYouApplication>().container.workoutRepository

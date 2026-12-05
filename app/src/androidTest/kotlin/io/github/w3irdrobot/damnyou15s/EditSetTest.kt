@@ -2,7 +2,6 @@ package io.github.w3irdrobot.damnyou15s
 
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
-import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -27,7 +26,7 @@ private const val REPARSED_GRAMS = 104_099
 @RunWith(AndroidJUnit4::class)
 class EditSetTest {
     @get:Rule
-    val compose = createAndroidComposeRule<MainActivity>()
+    val compose = createAppRule()
 
     @Test
     fun tappingASetOpensTheSheetAndSaveChangesTheSet() {
@@ -52,7 +51,7 @@ class EditSetTest {
         compose
             .onAllNodesWithContentDescription("Reps")[reps.index]
             .performTextInput("6")
-        compose.onNodeWithText("Save").performClick()
+        compose.clickWhenStill(compose.onNodeWithText("Save"), withTheKeypad = true)
 
         assertEquals(listOf(6), activeSetsOnceChanged(before).map { it.reps })
     }
@@ -95,7 +94,7 @@ class EditSetTest {
         )
         weights[sheetIndex].performTextClearance()
         weights[sheetIndex].performTextInput("229.5")
-        compose.onNodeWithText("Save").performClick()
+        compose.clickWhenStill(compose.onNodeWithText("Save"), withTheKeypad = true)
 
         val after = activeSetsOnceChanged(before)
         assertEquals(listOf(REPARSED_GRAMS), after.map { it.weightGrams })
@@ -111,7 +110,8 @@ class EditSetTest {
 
         compose.onNodeWithContentDescription("Set 1").performClick()
         compose.waitForText("Medium Grip, set 1", substring = true)
-        compose.onNodeWithText("Delete set").performClick()
+        // The keypad left up by logging goes down as the sheet opens, and moves Delete set.
+        compose.clickWhenStill(compose.onNodeWithText("Delete set"))
 
         compose.waitForText("Set 1 deleted")
         assertEquals(0, runBlocking { repository.activeSets().size })

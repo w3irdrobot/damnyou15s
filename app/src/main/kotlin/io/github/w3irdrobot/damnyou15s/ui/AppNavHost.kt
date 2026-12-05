@@ -95,6 +95,13 @@ fun AppNavHost(
     val isOnHistory = destination?.hasRoute<HistoryRoute>() == true
     val isOnBody = destination?.hasRoute<BodyRoute>() == true
 
+    // While a screen transition runs, the incoming screen and the one it
+    // replaces are both visible; the app's double-tap rule ignores taps until
+    // only one is left.
+    LaunchedEffect(navController) {
+        navController.visibleEntries.collect { entries -> container.tapGuard.screenSettling(entries.size > 1) }
+    }
+
     // Set when the ongoing notification is tapped: bring the running workout
     // to the top. If it is already in the stack (e.g. under the add-movement
     // picker), pop back to it instead of stacking a second copy — otherwise

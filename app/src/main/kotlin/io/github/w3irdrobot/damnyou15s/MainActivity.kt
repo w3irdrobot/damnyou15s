@@ -3,19 +3,24 @@ package io.github.w3irdrobot.damnyou15s
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
+import android.view.MotionEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.w3irdrobot.damnyou15s.notify.WorkoutNotification
 import io.github.w3irdrobot.damnyou15s.ui.AppNavHost
+import io.github.w3irdrobot.damnyou15s.ui.components.LocalTapGuard
+import io.github.w3irdrobot.damnyou15s.ui.components.WindowTouchFilter
 import io.github.w3irdrobot.damnyou15s.ui.theme.DamnYouTheme
 
 class MainActivity : ComponentActivity() {
     private var openWorkoutRequest by mutableStateOf(false)
+    private lateinit var touchFilter: WindowTouchFilter
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // The app is dark only, so the system bars always get light icons.
@@ -30,16 +35,23 @@ class MainActivity : ComponentActivity() {
             openWorkoutRequest = takeOpenWorkout(intent)
         }
         val container = (application as DamnYouApplication).container
+        touchFilter = WindowTouchFilter(container.tapGuard)
         setContent {
             DamnYouTheme {
-                AppNavHost(
-                    container,
-                    openWorkout = openWorkoutRequest,
-                    onOpenWorkoutHandled = { openWorkoutRequest = false },
-                )
+                CompositionLocalProvider(LocalTapGuard provides container.tapGuard) {
+                    AppNavHost(
+                        container,
+                        openWorkout = openWorkoutRequest,
+                        onOpenWorkoutHandled = { openWorkoutRequest = false },
+                    )
+                }
             }
         }
     }
+
+    // The app's double-tap rule sees every touch on the main window first.
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean =
+        touchFilter.ignores(event) || super.dispatchTouchEvent(event)
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)

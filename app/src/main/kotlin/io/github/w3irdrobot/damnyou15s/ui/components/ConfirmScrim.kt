@@ -27,6 +27,7 @@ fun ConfirmScrim(
         modifier =
             Modifier
                 .fillMaxSize()
+                .tapGuardedWindow(LocalTapGuard.current)
                 .background(Palette.scrim)
                 .let { scrim ->
                     if (onScrimTap == null) {

@@ -6,7 +6,6 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -44,7 +43,7 @@ private val DAY_CELL = DateTimeFormatter.ofPattern("EEEE, MMMM d, yyyy", Locale.
 @RunWith(AndroidJUnit4::class)
 class BodyWeightTest {
     @get:Rule
-    val compose = createAndroidComposeRule<MainActivity>()
+    val compose = createAppRule()
 
     @Test
     fun loggedWeightAppearsInTheListAndAsTheLatestValue() {
@@ -65,7 +64,7 @@ class BodyWeightTest {
         compose.onNodeWithText("184.6 lb").performClick()
         compose.waitForText("Save")
         compose.onNodeWithContentDescription("Weight").performTextReplacement("185.2")
-        compose.onNodeWithText("Save").performClick()
+        compose.clickWhenStill(compose.onNodeWithText("Save"), withTheKeypad = true)
 
         compose.waitForText("185.2 lb")
         compose.onNodeWithText("185.2").assertIsDisplayed()
@@ -88,7 +87,7 @@ class BodyWeightTest {
         compose.onNodeWithText("184.6 lb").performClick()
         compose.waitForText("Save")
         compose.onNodeWithContentDescription("Weight").performTextReplacement("190.4")
-        compose.onNodeWithText("Save").performClick()
+        compose.clickWhenStill(compose.onNodeWithText("Save"), withTheKeypad = true)
         compose.waitForText("190.4 lb")
 
         val after = storedAfterARestart().single()
@@ -105,7 +104,7 @@ class BodyWeightTest {
 
         compose.onNodeWithText("185.5 lb").performClick()
         compose.waitForText("Delete")
-        compose.onNodeWithText("Delete").performClick()
+        compose.clickWhenStill(compose.onNodeWithText("Delete"), withTheKeypad = true)
         compose.waitForText("Entry deleted")
 
         assertEquals(listOf(81_873), storedAfterARestart().map { it.weightGrams })
@@ -119,7 +118,7 @@ class BodyWeightTest {
 
         compose.onNodeWithText("184.6 lb").performClick()
         compose.waitForText("Delete")
-        compose.onNodeWithText("Delete").performClick()
+        compose.clickWhenStill(compose.onNodeWithText("Delete"), withTheKeypad = true)
         compose.waitForText("No entries yet")
         compose.onNodeWithText("Undo").performClick()
 
@@ -160,7 +159,7 @@ class BodyWeightTest {
         compose.waitForText("Save")
         compose.waitForText("184.6")
         compose.waitForText("Yesterday", substring = true)
-        compose.onNodeWithText("Save").performClick()
+        compose.clickWhenStill(compose.onNodeWithText("Save"), withTheKeypad = true)
         compose.waitForText("184.6 lb")
         assertEquals(
             yesterday,
@@ -184,7 +183,7 @@ class BodyWeightTest {
 
         compose.waitForText("Delete")
         compose.waitForText("185.2")
-        compose.onNodeWithText("Save").performClick()
+        compose.clickWhenStill(compose.onNodeWithText("Save"), withTheKeypad = true)
         compose.waitForText("185.2 lb")
         assertEquals(listOf(84_005), stored().map { it.weightGrams })
     }
@@ -199,7 +198,7 @@ class BodyWeightTest {
         Thread.sleep(SHEET_OPEN_MILLIS)
         val beforeSave = Instant.now().truncatedTo(ChronoUnit.MILLIS)
 
-        compose.onNodeWithText("Save").performClick()
+        compose.clickWhenStill(compose.onNodeWithText("Save"), withTheKeypad = true)
         compose.waitForText("184.6 lb")
 
         val stored = stored().single().measuredAt
@@ -233,7 +232,8 @@ class BodyWeightTest {
         compose.onNodeWithContentDescription("Weight").assertTextEquals("83.73")
         val targetDate = LocalDate.now(ZONE).minusWeeks(1)
         pickDay(targetDate)
-        compose.onNodeWithText("Save").performClick()
+        // The keypad stays down after the date picker closes.
+        compose.clickWhenStill(compose.onNodeWithText("Save"))
         compose.waitUntil(WAIT_MILLIS) { compose.onAllNodes(hasText("Save")).fetchSemanticsNodes().isEmpty() }
 
         val after = stored().single()
@@ -275,7 +275,7 @@ class BodyWeightTest {
 
         compose.onNodeWithText("184.6 lb").performClick()
         compose.waitForText("Delete")
-        compose.onNodeWithText("Delete").performClick()
+        compose.clickWhenStill(compose.onNodeWithText("Delete"), withTheKeypad = true)
 
         compose.waitForText("No entries yet")
         compose.onNodeWithText("184.6 lb").assertDoesNotExist()
@@ -296,7 +296,8 @@ class BodyWeightTest {
         // Change only the date: a week back, through the calendar.
         val targetDate = LocalDate.now(ZONE).minusWeeks(1)
         pickDay(targetDate)
-        compose.onNodeWithText("Save").performClick()
+        // The keypad stays down after the date picker closes.
+        compose.clickWhenStill(compose.onNodeWithText("Save"))
         compose.waitUntil(WAIT_MILLIS) {
             compose.onAllNodes(hasText("Save")).fetchSemanticsNodes().isEmpty()
         }
@@ -356,7 +357,7 @@ class BodyWeightTest {
         compose.onNodeWithText("Log weight").performClick()
         compose.waitForText("Save")
         compose.onNodeWithContentDescription("Weight").performTextInput(weight)
-        compose.onNodeWithText("Save").performClick()
+        compose.clickWhenStill(compose.onNodeWithText("Save"), withTheKeypad = true)
         compose.waitForText(expectedRowText)
     }
 

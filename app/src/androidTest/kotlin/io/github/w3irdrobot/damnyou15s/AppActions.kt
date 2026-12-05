@@ -3,23 +3,30 @@ package io.github.w3irdrobot.damnyou15s
 import android.Manifest
 import android.os.Build
 import android.os.SystemClock
+import android.view.Choreographer
 import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.IdlingResource
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.ComposeTestRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.toSize
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
@@ -38,6 +45,31 @@ internal const val WAIT_MILLIS = 30_000L
 internal const val LOG_COOLDOWN_MILLIS = 1_200L
 
 internal typealias AppRule = AndroidComposeTestRule<ActivityScenarioRule<MainActivity>, MainActivity>
+
+/**
+ * Whether the test waits out the moment the app ignores taps for before it
+ * looks at the screen or taps. A double tap turns it off to watch the screen
+ * between its two taps.
+ */
+@Volatile
+internal var waitsOutIgnoredTaps = true
+
+/**
+ * The app in a test. For a moment after the screen changes, the app ignores
+ * taps, so the second half of a double tap cannot reach what appeared under
+ * it. A test's own taps are deliberate ones, so they wait that moment out; the
+ * raw double taps in DoubleTapTest do not wait.
+ */
+internal fun createAppRule(): AppRule =
+    createAndroidComposeRule<MainActivity>().apply {
+        val guard = ApplicationProvider.getApplicationContext<DamnYouApplication>().container.tapGuard
+        registerIdlingResource(
+            object : IdlingResource {
+                override val isIdleNow: Boolean
+                    get() = !waitsOutIgnoredTaps || !guard.isIgnoringTouches
+            },
+        )
+    }
 
 internal fun ComposeTestRule.waitForText(
     text: String,
@@ -113,6 +145,107 @@ internal fun AppRule.isFullyVisible(text: String): Boolean {
     val fullHeight = with(density) { (unclipped.bottom - unclipped.top).toPx() }
     if (bounds.height + 1f < fullHeight) return false
     return bounds.top >= covered.top && bounds.bottom <= root.height - covered.bottom
+}
+
+/** Where the keypad's top edge is on screen, or null while the keypad is down. */
+private fun AppRule.keypadTopOnScreen(): Float? {
+    val root = activity.window.decorView
+    val insets = ViewCompat.getRootWindowInsets(root) ?: return null
+    if (!insets.isVisible(WindowInsetsCompat.Type.ime())) return null
+    val origin = IntArray(2).also { root.getLocationOnScreen(it) }
+    return (origin[1] + root.height - insets.getInsets(WindowInsetsCompat.Type.ime()).bottom).toFloat()
+}
+
+// How long a button must hold still before a test taps it, and how many frames
+// the app must run meanwhile. A frame is what moves it, so looks with no frame
+// between them show nothing new.
+private const val STILL_MILLIS = 300L
+private const val STILL_FRAMES = 3
+
+/**
+ * Waits for [node] to stop moving, so a tap aimed at it lands on it, and
+ * returns where it stopped.
+ *
+ * Focusing a field brings the keypad up, and the keypad lifts what sits above
+ * it: a sheet's Save moves from the bottom of the screen to just above the
+ * keypad. On a busy device the keypad can land a second or more after the
+ * focus, and a click aimed at Save's old place goes to the keypad. So with
+ * [withTheKeypad], the keypad must be up and the node above it. Either way the
+ * node and the keypad must then hold still for [STILL_MILLIS] of real time with
+ * frames run in between.
+ *
+ * Each look at the screen also waits out the moment the app ignores taps for,
+ * unless the caller turned that off, so a tap sent right after this lands.
+ */
+internal fun AppRule.awaitStill(
+    node: SemanticsNodeInteraction,
+    withTheKeypad: Boolean = false,
+): Rect {
+    val frames = FrameCounter()
+    try {
+        var bounds = Rect.Zero
+        var keypadTop: Float? = null
+        var stillSince = 0L
+        var framesBefore = 0
+        waitUntil(WAIT_MILLIS) {
+            val nowBounds = node.boundsOnScreen()
+            val nowKeypadTop = keypadTopOnScreen()
+            val now = SystemClock.uptimeMillis()
+            if (nowBounds != bounds || nowKeypadTop != keypadTop) {
+                bounds = nowBounds
+                keypadTop = nowKeypadTop
+                stillSince = now
+                framesBefore = frames.count
+            }
+            val inPlace = !withTheKeypad || keypadTop.let { it != null && bounds.bottom <= it }
+            inPlace && now - stillSince >= STILL_MILLIS && frames.count - framesBefore >= STILL_FRAMES
+        }
+        return bounds
+    } finally {
+        frames.stop()
+    }
+}
+
+/** Clicks [node] once it has stopped moving; see [awaitStill]. */
+internal fun AppRule.clickWhenStill(
+    node: SemanticsNodeInteraction,
+    withTheKeypad: Boolean = false,
+) {
+    awaitStill(node, withTheKeypad)
+    node.performClick()
+}
+
+/** Counts the frames the app's main thread runs, where all its windows lay out and draw, until stopped. */
+private class FrameCounter : Choreographer.FrameCallback {
+    @Volatile
+    var count = 0
+        private set
+
+    @Volatile
+    private var running = true
+
+    init {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            Choreographer.getInstance().postFrameCallback(this)
+        }
+    }
+
+    override fun doFrame(frameTimeNanos: Long) {
+        count++
+        if (running) {
+            Choreographer.getInstance().postFrameCallback(this)
+        }
+    }
+
+    fun stop() {
+        running = false
+    }
+}
+
+/** The node's bounds in screen pixels, whichever window it is in: the app's, a sheet's, or a menu's. */
+internal fun SemanticsNodeInteraction.boundsOnScreen(): Rect {
+    val node = fetchSemanticsNode()
+    return Rect(node.positionOnScreen, node.size.toSize())
 }
 
 internal fun AppRule.startWorkoutWithOneSet() {

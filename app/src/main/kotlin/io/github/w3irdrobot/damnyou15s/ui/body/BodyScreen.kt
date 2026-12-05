@@ -41,6 +41,7 @@ import io.github.w3irdrobot.damnyou15s.ui.components.AppSnackbarHost
 import io.github.w3irdrobot.damnyou15s.ui.components.AppTopBar
 import io.github.w3irdrobot.damnyou15s.ui.components.ButtonSize
 import io.github.w3irdrobot.damnyou15s.ui.components.LineChart
+import io.github.w3irdrobot.damnyou15s.ui.components.MarksRowChanges
 import io.github.w3irdrobot.damnyou15s.ui.components.SectionLabel
 import io.github.w3irdrobot.damnyou15s.ui.theme.Palette
 import io.github.w3irdrobot.damnyou15s.ui.theme.Radius
@@ -216,6 +217,7 @@ private fun BodyContent(
     onLog: () -> Unit,
     onEdit: (BodyEntryRow) -> Unit,
 ) {
+    MarksRowChanges(state.entries.map { it.id })
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = Spacing.s4, end = Spacing.s4, top = Spacing.s2, bottom = Spacing.s4),

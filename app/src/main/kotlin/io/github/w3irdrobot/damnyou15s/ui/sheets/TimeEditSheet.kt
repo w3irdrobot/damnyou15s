@@ -15,7 +15,6 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -40,6 +39,9 @@ import io.github.w3irdrobot.damnyou15s.format.formatDayAndTime
 import io.github.w3irdrobot.damnyou15s.format.formatDuration
 import io.github.w3irdrobot.damnyou15s.ui.components.AppButton
 import io.github.w3irdrobot.damnyou15s.ui.components.ButtonTone
+import io.github.w3irdrobot.damnyou15s.ui.components.LocalTapGuard
+import io.github.w3irdrobot.damnyou15s.ui.components.MarksSheetLanding
+import io.github.w3irdrobot.damnyou15s.ui.components.tapGuardedWindow
 import io.github.w3irdrobot.damnyou15s.ui.theme.Palette
 import io.github.w3irdrobot.damnyou15s.ui.theme.Radius
 import io.github.w3irdrobot.damnyou15s.ui.theme.Spacing
@@ -78,19 +80,16 @@ fun TimeEditSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        // The next tap after the sheet opens can land on the scrim.
-        properties =
-            ModalBottomSheetProperties(
-                shouldDismissOnClickOutside = sheetState.currentValue == SheetValue.Expanded,
-            ),
         containerColor = Palette.surface,
         contentColor = Palette.ink,
         scrimColor = Palette.scrim,
         dragHandle = { BottomSheetDefaults.DragHandle(color = Palette.outlineStrong) },
     ) {
+        MarksSheetLanding(sheetState)
         Column(
             Modifier
                 .fillMaxWidth()
+                .tapGuardedWindow(LocalTapGuard.current)
                 .padding(start = Spacing.s4, end = Spacing.s4, bottom = Spacing.s4),
             verticalArrangement = Arrangement.spacedBy(Spacing.s4),
         ) {
@@ -222,7 +221,11 @@ private fun DateTimePickers(
             },
             dismissButton = { TextButton(onClick = onCancel) { Text("Cancel") } },
         ) {
-            DatePicker(state = pickerState, showModeToggle = false)
+            DatePicker(
+                state = pickerState,
+                modifier = Modifier.tapGuardedWindow(LocalTapGuard.current),
+                showModeToggle = false,
+            )
         }
     } else {
         val atTime = initial.atZone(zone)
@@ -241,9 +244,14 @@ private fun DateTimePickers(
                     },
                 ) { Text("OK") }
             },
-            dismissButton = { TextButton(onClick = onCancel) { Text("Cancel") } },
+            dismissButton = {
+                TextButton(onClick = onCancel) { Text("Cancel") }
+            },
             text = {
-                androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                androidx.compose.foundation.layout.Box(
+                    Modifier.fillMaxWidth().tapGuardedWindow(LocalTapGuard.current),
+                    contentAlignment = Alignment.Center,
+                ) {
                     TimePicker(state = pickerState)
                 }
             },

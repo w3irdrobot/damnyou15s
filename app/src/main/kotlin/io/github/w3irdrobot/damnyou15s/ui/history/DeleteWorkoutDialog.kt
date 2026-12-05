@@ -37,7 +37,13 @@ fun DeleteWorkoutDialog(
     onCancel: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    val properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+    // The scrim covers the whole window and dismisses on a tap itself.
+    val properties =
+        DialogProperties(
+            dismissOnClickOutside = false,
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false,
+        )
     Dialog(onDismissRequest = onCancel, properties = properties) {
         val dialogWindow = (LocalView.current.parent as DialogWindowProvider).window
         SideEffect { dialogWindow.setDimAmount(0f) }
