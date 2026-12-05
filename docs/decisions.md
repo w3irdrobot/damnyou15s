@@ -589,3 +589,25 @@ over the top that stands out on the home screen. He chose the designer route,
 as with the UI (D-016).
 
 **Tradeoff:** None worth noting.
+
+## D-033 — The rest timer fires from an exact alarm
+
+Accepted: 2026-12-05
+
+**Choice:** The workout service stores the rest's absolute end time and arms
+one exact allow-while-idle `RTC_WAKEUP` alarm per workout, replaced on every
+change and cancelled before the stored rest is cleared. The alarm goes to a
+broadcast receiver that acts only if the stored rest still matches it. While
+the screen is on, the service's one-second ticker is a second path to the same
+expiry. Permissions: `USE_EXACT_ALARM` on API 33+, `SCHEDULE_EXACT_ALARM` up
+to API 32, an inexact alarm if neither is granted. When the app is cold-started
+by an alarm, it reposts its notification from the stored state.
+
+**Why:** Slice 005 needed a vibration at zero with the screen off (D-009).
+A coroutine timer stops when the CPU sleeps, inexact alarms can be late,
+`setAlarmClock` shows alarm UI, and WorkManager or a Handler is not exact.
+Reviews found stale alarms across process death, so the receiver verifies
+before acting.
+
+**Tradeoff:** `USE_EXACT_ALARM` is restricted for Play apps; this app is
+sideloaded. Firing with the screen off is unverified until Alex's phone.
