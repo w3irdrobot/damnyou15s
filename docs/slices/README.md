@@ -18,7 +18,7 @@ the slice is responsible for (D-027).
 2. [002 — Pick movements from the bundled list, and add custom ones](002-movement-picker.md) — done; depends on 001.
 3. [003 — Log distance and timed movements, and choose units](003-distance-time-units.md) — done; depends on 002.
 4. [004 — The active workout survives an app kill and shows a notification](004-survive-and-notify.md) — done; depends on 001.
-5. [005 — Rest timer](005-rest-timer.md) — in progress; depends on 003, 004.
+5. [005 — Rest timer](005-rest-timer.md) — done; depends on 003, 004.
 6. [006 — Edit and delete sets, movements, and workouts; add notes](006-edit-delete-notes.md) — in progress; depends on 003.
 7. [007 — PR markers](007-records.md) — planned; depends on 003, 006.
 8. [008 — See a movement's progression](008-movement-progress.md) — planned; depends on 002, 007.
@@ -54,7 +54,7 @@ leaked emulator caused the "emulator drops off adb" flakes).
   2026-12-02 pushing `master` after each merged slice; tags and releases still
   need his OK. First push 2026-12-02 at `b455960`.
 - Done: 001 (`8552d8a`), 002 (`b1c230c`), 004 (`0be4081`), 003 (`9198318`),
-  009 (`4e1d668`), 012 (`98257cc`; v0.1.0 released 2026-12-04). Their worktrees
+  009 (`4e1d668`), 012 (`98257cc`; v0.1.0 released 2026-12-04), 005 (`fd3815e`). Their worktrees
   were archived on 2026-12-02 with Alex's OK (he approved archiving future
   slices' worktrees once merged and their evidence saved); evidence is in the
   git-ignored `.pm/evidence/<id>/` in this checkout.
@@ -72,8 +72,6 @@ leaked emulator caused the "emulator drops off adb" flakes).
   survived, and fresh managers resumed both slices from their evidence: 009
   had passed its team review in round 3 and needs its report, 003 was in its
   last implementation round. Do not archive a workspace before its branch is merged.
-- 005 on `slice/005-rest-timer` (`005-rest-timer`, workspace
-  `wks_8ecb3dee42b178c9`), from `e4cf0c0`.
 - Next: 014 (small) when a slot frees; 013 and 007 after 006; then 008, 010, 011.
   Two teams at a time; each team runs one heavy job at a time.
 - Teams share the one emulator through
@@ -138,6 +136,15 @@ From 003:
       for mi/km.
 - [ ] Log a run in miles and a sled push in feet (tap the unit in the distance
       field); a timed plank typed 1, 4, 5; a set with nothing filled in.
+
+From 005:
+
+- [ ] A rest after a set: the bar counts down, −30/+30/Skip work, also from
+      the notification and the lock screen.
+- [ ] Screen off in a pocket: one noticeable vibration at zero and the
+      notification reads "Rest over", also after a long idle and when the app
+      had been closed by the system (watch for a late buzz).
+- [ ] Battery restrictions over a full session; exact-alarm access granted.
 
 From 009:
 

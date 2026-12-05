@@ -1,6 +1,6 @@
 ---
 id: "005"
-status: in_progress
+status: done
 depends_on: ["003", "004"]
 blockers: []
 ---
@@ -85,4 +85,34 @@ unverified until he does.
 
 ## Results
 
-Not started.
+Done 2026-12-05, merged to `master` as four signed commits, `3b683b5`
+("Persist the rest timer and its default setting") through `fd3815e` ("Add
+the rest bar and default-rest setting"). Implementer Maple Ergo, then Claude
+Opus 5.5 for three fix passes; reviewer Codex gpt-6.2-sol; independent final
+review by Claude Fable 5.2 (PASS). Mechanism recorded as D-033. Evidence is in
+the PM's git-ignored `.pm/evidence/005/`.
+
+Acceptance criteria, all met on the API 35 emulator:
+
+- Logging a set starts the rest from the default; +30, −30, and Skip work in
+  the app and from the notification, double taps included.
+- Correct after backgrounding past the end, `am kill`, `kill -9` with and
+  without +30, a reboot mid-rest, and the screen off: exactly one vibration at
+  zero in every case the final reviewer ran.
+- The bar hides while the keypad is open and comes back when it closes.
+- Changing the default in Settings applies to the next set.
+- Timer arithmetic is unit tested with an injected clock.
+- Format, lint, history: `check` passes at all four commits; one full
+  `connectedCheck` passed 94 of 94 in a single run.
+
+Also fixed here, carried from slice 004: a late Stop of one workout can no
+longer cancel the next workout's service start or rest alarm, and
+`NotificationGateTest` fails when a latch times out. The receiver holds a wake
+lock until the vibration and notification update are done.
+
+Accepted notes: if an alarm cold-starts the app after the app's own start
+already marked the rest over, the buzz can come late (never wrong); on API 26
+logging a set reopens the keypad, which hides the rest bar until Back.
+
+Not checked: real vibration and screen-off timing on Alex's phone (see the
+[index](README.md)).
