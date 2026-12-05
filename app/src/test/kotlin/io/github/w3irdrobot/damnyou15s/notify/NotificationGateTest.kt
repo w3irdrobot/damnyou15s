@@ -3,6 +3,7 @@ package io.github.w3irdrobot.damnyou15s.notify
 import io.github.w3irdrobot.damnyou15s.data.Workout
 import io.github.w3irdrobot.damnyou15s.data.WorkoutWithMovements
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
 import java.util.concurrent.CopyOnWriteArrayList
@@ -19,6 +20,14 @@ private fun workout() =
         workout = Workout(id = 1, startedAt = NOW),
         unorderedMovements = emptyList(),
     )
+
+/** A missed handshake deadline fails the test instead of passing it. */
+private fun awaitLatch(
+    latch: CountDownLatch,
+    what: String,
+) {
+    assertTrue("timed out waiting for $what", latch.await(WAIT_SECONDS, TimeUnit.SECONDS))
+}
 
 private class Recorder(
     val events: MutableList<String> = CopyOnWriteArrayList(),
@@ -98,7 +107,7 @@ class NotificationGateTest {
             // Only the re-posted tick blocks inside post(), holding the monitor.
             if (postCalls.getAndIncrement() >= 1) {
                 enteredPost.countDown()
-                releasePost.await(WAIT_SECONDS, TimeUnit.SECONDS)
+                awaitLatch(releasePost, "the test to release the in-flight post")
             }
         }
         val gate = recorder.gate()
@@ -107,7 +116,7 @@ class NotificationGateTest {
 
         // The tick takes the monitor and parks inside post.
         val tickThread = Thread { gate.tick(NOW) }.apply { start() }
-        enteredPost.await(WAIT_SECONDS, TimeUnit.SECONDS)
+        awaitLatch(enteredPost, "the tick to enter post")
 
         // The stop must wait for the in-flight tick, not interleave with it.
         val stopThread = Thread { gate.end() }.apply { start() }
