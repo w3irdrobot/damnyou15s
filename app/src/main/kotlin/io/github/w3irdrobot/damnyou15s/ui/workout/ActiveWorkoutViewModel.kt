@@ -371,7 +371,9 @@ class ActiveWorkoutViewModel(
             }
         val open =
             movements.firstOrNull { it.workoutMovementId == text.draft?.workoutMovementId } ?: movements.lastOrNull()
-        val stopSummary = "${formatDuration(elapsed)}, ${movementCount(movements.size)}, ${setCount(workout.setCount)}."
+        val stopSummary =
+            "${formatDuration(elapsed)}, ${movementCount(movements.size)}, ${setCount(workout.setCount)}. " +
+                "You can still edit it afterward from History."
         val runningRest = rest?.takeIf { it.isRunningAt(workout.workout.id, now) }
         return ActiveWorkoutUiState.Active(
             workoutId = workout.workout.id,
