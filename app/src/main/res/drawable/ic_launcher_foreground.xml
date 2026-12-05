@@ -1,17 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The Workout tab's dumbbell, centered in the adaptive icon's safe zone. -->
+<!-- Stamped 15, from docs/brand/ic_launcher_foreground.svg (D-032). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group
-        android:scaleX="2.5"
-        android:scaleY="2.5"
-        android:translateX="24"
-        android:translateY="24">
-        <path
-            android:fillColor="@color/accent"
-            android:pathData="M7.05 8.45L4.2 11.3q-.275.275-.687.288T2.8 11.3q-.275-.275-.287-.687t.262-.713l.725-.75l-.7-.7q-.3-.3-.3-.7t.3-.7l1.4-1.4l-.725-.75Q3.2 4.625 3.2 4.213t.3-.713q.275-.275.688-.287t.712.262l.75.725l1.4-1.4q.3-.3.7-.3t.7.3l.7.7l.75-.725q.275-.275.688-.275t.712.3q.275.275.275.7t-.275.7L8.45 7.05l8.5 8.5l2.85-2.85q.275-.275.688-.287t.712.287q.275.275.288.688t-.263.712l-.725.75l.7.7q.3.3.3.7t-.3.7l-1.4 1.4l.725.75q.275.275.275.687t-.3.713q-.275.275-.687.288t-.713-.263l-.75-.725l-1.4 1.4q-.3.3-.7.3t-.7-.3l-.7-.7l-.75.725q-.275.275-.687.275t-.713-.3q-.275-.275-.275-.7t.275-.7l2.85-2.85z" />
-    </group>
+    <path
+        android:fillColor="#C86B34"
+        android:pathData="M22 54C22 71.67 36.33 86 54 86C71.67 86 86 71.67 86 54C86 36.33 71.67 22 54 22C36.33 22 22 36.33 22 54ZM49.6 64C49.6 61.57 51.57 59.6 54 59.6C56.43 59.6 58.4 61.57 58.4 64C58.4 66.43 56.43 68.4 54 68.4C51.57 68.4 49.6 66.43 49.6 64ZM39.5 50H50.5C50.5 53.04 48.04 55.5 45 55.5C41.96 55.5 39.5 53.04 39.5 50ZM57.5 50H68.5C68.5 53.04 66.04 55.5 63 55.5C59.96 55.5 57.5 53.04 57.5 50Z" />
+    <path
+        android:fillColor="#E5BF8D"
+        android:pathData="M62.5 32.1V28.9H53.4V38.1H58Q59.9 38.1 59.9 40Q59.9 41.9 58 41.9H54V45.1H58Q60.11 45.1 61.61 43.61Q63.1 42.11 63.1 40Q63.1 37.89 61.61 36.39Q60.11 34.9 58 34.9H56.6V32.1ZM44.54 32.22 46.46 34.78 47.9 33.7V43.5H51.1V27.3Z" />
 </vector>
