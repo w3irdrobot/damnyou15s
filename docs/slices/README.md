@@ -27,7 +27,7 @@ the slice is responsible for (D-027).
 11. [011 — Import from StrengthLog](011-strengthlog-import.md) — planned; depends on 002, 003, 009.
 12. [012 — Signed releases on GitHub for Obtainium](012-signed-release.md) — done (v0.1.0 released); depends on 001.
 13. [013 — Faster screen changes and swipe to delete everywhere](013-first-install-polish.md) — planned; depends on 006, 009 (Alex's v0.1.0 feedback, D-031).
-14. [014 — The new launcher icon and logo](014-launcher-icon.md) — planned; depends on 001 (D-032).
+14. [014 — The new launcher icon and logo](014-launcher-icon.md) — in progress; depends on 001 (D-032).
 
 After 001, three tracks can run side by side: 002 → 003 → 006 → 007 → 008,
 004 (then 005 once 003 lands), and 009. Slice 001 creates the whole schema
