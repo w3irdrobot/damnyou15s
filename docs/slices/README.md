@@ -72,7 +72,12 @@ leaked emulator caused the "emulator drops off adb" flakes).
   survived, and fresh managers resumed both slices from their evidence: 009
   had passed its team review in round 3 and needs its report, 003 was in its
   last implementation round. Do not archive a workspace before its branch is merged.
-- Next: 013 and 007 after 006; then 008, 010, 011.
+- 011 passed its team review at `af9e8a9` (worktree `011-strengthlog-import`,
+  workspace `wks_b9d9f723b150c910`); it rebases onto 006 (conflict expected in
+  `AppNavHost.kt`'s tab callbacks) before its final review. The import frame
+  `v0qWkeHiT6` labels Walking "Time"; D-021 maps those rows to distance with a
+  time, and the build follows D-021.
+- Next: 013 and 007 after 006; then 008 and 010.
   Two teams at a time; each team runs one heavy job at a time.
 - Teams share the one emulator through
   `/home/w3irdrobot/.cache/damnyou15s/emulator.lock` (`flock -o` plus a stop
