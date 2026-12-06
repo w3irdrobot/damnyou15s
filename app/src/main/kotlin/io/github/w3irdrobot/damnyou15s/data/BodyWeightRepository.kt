@@ -25,4 +25,9 @@ class BodyWeightRepository(
     suspend fun delete(id: Long) {
         database.bodyWeightDao().delete(id)
     }
+
+    /** Puts an entry deleted with [delete] back as it was, its id included. */
+    suspend fun restore(entry: BodyWeight) {
+        database.bodyWeightDao().insert(entry)
+    }
 }

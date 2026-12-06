@@ -90,18 +90,18 @@ class BodyViewModelTest {
     }
 
     @Test
-    fun undoPutsADeletedEntryBackWithItsWeightAndTime() =
+    fun undoPutsADeletedEntryBackAsItWas() =
         runTest {
             repository.add(83_733, Instant.parse("2026-11-30T13:05:00.123Z"))
             val row = storedRow()
+            val before = repository.entries.first().single()
 
             viewModel.delete(row)
             assertEquals(emptyList<BodyWeight>(), repository.entries.first())
             viewModel.undoDelete()
 
             val restored = repository.entries.first().single()
-            assertEquals(83_733, restored.weightGrams)
-            assertEquals(Instant.parse("2026-11-30T13:05:00.123Z"), restored.measuredAt)
+            assertEquals(before, restored)
             assertNull(viewModel.deleted.value)
         }
 

@@ -43,6 +43,7 @@ import io.github.w3irdrobot.damnyou15s.ui.components.ButtonSize
 import io.github.w3irdrobot.damnyou15s.ui.components.LineChart
 import io.github.w3irdrobot.damnyou15s.ui.components.MarksRowChanges
 import io.github.w3irdrobot.damnyou15s.ui.components.SectionLabel
+import io.github.w3irdrobot.damnyou15s.ui.components.SwipeToDelete
 import io.github.w3irdrobot.damnyou15s.ui.theme.Palette
 import io.github.w3irdrobot.damnyou15s.ui.theme.Radius
 import io.github.w3irdrobot.damnyou15s.ui.theme.Spacing
@@ -52,6 +53,9 @@ import java.time.ZoneId
 // The empty state sits slightly below center, as drawn.
 private val EMPTY_STATE_BOTTOM_PADDING = 40.dp
 private val ENTRY_ROW_MIN_HEIGHT = 52.dp
+
+// An entry row and the delete background it slides away from share this corner.
+private val ENTRY_SHAPE = RoundedCornerShape(Radius.md)
 
 @Composable
 fun BodyScreen(
@@ -84,6 +88,7 @@ fun BodyScreen(
                         zone = zone,
                         onLog = { sheetTarget = SheetTarget.Add },
                         onEdit = { row -> sheetTarget = SheetTarget.Edit(row.id) },
+                        onDelete = viewModel::delete,
                     )
                 }
             }
@@ -216,6 +221,7 @@ private fun BodyContent(
     zone: ZoneId,
     onLog: () -> Unit,
     onEdit: (BodyEntryRow) -> Unit,
+    onDelete: (BodyEntryRow) -> Unit,
 ) {
     MarksRowChanges(state.entries.map { it.id })
     LazyColumn(
@@ -237,7 +243,12 @@ private fun BodyContent(
             SectionLabel("Entries")
         }
         items(state.entries, key = { it.id }) { entry ->
-            EntryRow(entry, onClick = { onEdit(entry) })
+            SwipeToDelete(
+                shape = ENTRY_SHAPE,
+                onDelete = { onDelete(entry) },
+            ) {
+                EntryRow(entry, onClick = { onEdit(entry) })
+            }
         }
     }
 }
@@ -299,6 +310,9 @@ private fun EntryRow(
         modifier =
             Modifier
                 .fillMaxWidth()
+                .clip(ENTRY_SHAPE)
+                // Opaque, so only the part that has slid away shows the delete background.
+                .background(Palette.ground)
                 .clickable(onClick = onClick)
                 .heightIn(min = ENTRY_ROW_MIN_HEIGHT)
                 .padding(horizontal = Spacing.s2),

@@ -110,9 +110,9 @@ class BodyViewModel(
         Duration.between(clock.instant(), deleted.offeredUntil).coerceAtLeast(Duration.ZERO)
 
     /**
-     * Puts the last deleted entry back with its weight and time; it gets a new
-     * id. Only the first call after a delete writes, so a second tap on Undo
-     * does nothing, and nothing is written once the offer has passed.
+     * Puts the last deleted entry back with its id, weight, and time. Only the
+     * first call after a delete writes, so a second tap on Undo does nothing,
+     * and nothing is written once the offer has passed.
      */
     fun undoDelete() {
         val deleted = pendingUndo.getAndUpdate { null } ?: return
@@ -120,7 +120,11 @@ class BodyViewModel(
             return
         }
         val entry = deleted.entry
-        viewModelScope.launch { repository.add(entry.weightGrams, entry.measuredAt) }
+        viewModelScope.launch {
+            repository.restore(
+                BodyWeight(id = entry.id, measuredAt = entry.measuredAt, weightGrams = entry.weightGrams),
+            )
+        }
     }
 
     /** The Undo offer timed out or was replaced; the delete stands. */
