@@ -1,0 +1,19 @@
+workout,start,end,exercise,specialset,weight,bodyweight,extraWeight,distanceFT,distanceMI,reps,calories,time,warmup,max,fail,checked,setComment,workoutComment,form,sleep,calories,stress
+"Synthetic Workout, A",1900000000000,1900003600000,Squat,,45,,,,,5,,,true,false,false,1900000060000,,,6,7,5,4
+"Synthetic Workout, A",1900000000000,1900003600000,Squat,,0,,,,,8,,,false,false,false,1900000120000,,,6,7,5,4
+"Synthetic Workout, A",1900000000000,1900003600000,Bulgarian Split Squat (Bodyweight),superset,,155.5,0,,,8,,,false,false,false,1900000180000,,,6,7,5,4
+"Synthetic Workout, A",1900000000000,1900003600000,Leg Extension,superset,70,,,,,12,,,false,false,false,1900000181000,,,6,7,5,4
+"Synthetic Workout, A",1900000000000,1900003600000,Pull-Up,emom,,150.0,10,,,6,,,false,false,false,1900000240000,,,6,7,5,4
+"Synthetic Workout, A",1900000000000,1900003600000,Air Squat,superset,,155.5,,,,20,,,false,false,false,1900000300000,,,6,7,5,4
+"Synthetic Workout, A",1900000000000,1900003600000,Air Squat,superset,,0,,,,10,,,false,false,false,1900000250000,,,6,7,5,4
+"Synthetic Workout, A",1900000000000,1900003600000,"Walking Lunges (distance, not reps)",superset,,155.5,,0,,,,,false,false,false,1900000360000,,,6,7,5,4
+"Synthetic Workout, A",1900000000000,1900003600000,Plank,,,155.5,0,,,,,00:00:45,false,false,false,1900000420000,,,6,7,5,4
+"Synthetic Workout, A",1900000000000,1900003600000,Flutter Kicks,,,0,5,,,,,00:00:00,false,false,false,1900000480000,,,6,7,5,4
+"Synthetic Workout, B",1899990000000,1899993600000,Push-Up,round,,150.0,0,,,12,,,false,false,false,1899990060000,,,,5,4,
+"Synthetic Workout, B",1899990000000,1899993600000,Lat Pulldown,round,60,,,,,10,,,false,false,false,1899990061000,,,,5,4,
+"Synthetic Workout, B",1899990000000,1899993600000,Glute Ham Slider Curl,,,150.0,0,,,8,,,false,false,false,,,,,5,4,
+"Synthetic Workout, B",1899990000000,1899993600000,Dumbbell Seated Triceps Extension,,25,,,,,10,,,false,false,false,,,,,5,4,
+"Synthetic Workout, A",1899980000000,1899983600000,Walking,,,,,,0,,0,00:20:00,false,false,false,,,,,,,
+"Synthetic Workout, A",1899980000000,1899983600000,Walking,,,,,,1,,150,00:22:00,false,false,false,1899980060000,,,,,,
+"Synthetic Workout, A",1899980000000,1899983600000,Calf Raise in Leg Press,,0,,,,,15,,,false,false,false,1899980120000,,,,,,
+"Synthetic Workout, A",1899980000000,1899983600000,Triceps Bodyweight Extension,,,145.2,,,,8,,,false,false,false,1899980180000,,,,,,

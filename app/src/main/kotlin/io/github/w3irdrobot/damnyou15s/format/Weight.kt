@@ -13,7 +13,20 @@ private const val BODY_WEIGHT_DECIMALS = 1
 fun weightToGrams(
     amount: BigDecimal,
     unit: WeightUnit,
-): Int = amount.multiply(unit.gramsPerUnit).setScale(0, RoundingMode.HALF_UP).intValueExact()
+): Int = roundedGrams(amount, unit).intValueExact()
+
+internal fun requireFitsInGrams(
+    amount: BigDecimal,
+    unit: WeightUnit,
+) {
+    val grams = roundedGrams(amount, unit)
+    require(grams in BigDecimal(Int.MIN_VALUE)..BigDecimal(Int.MAX_VALUE)) { "Weight exceeds the stored gram range" }
+}
+
+private fun roundedGrams(
+    amount: BigDecimal,
+    unit: WeightUnit,
+): BigDecimal = amount.multiply(unit.gramsPerUnit).setScale(0, RoundingMode.HALF_UP)
 
 /** A weight in [unit] without the unit: "225", "184.6", "22.25" (D-025). */
 fun gramsToWeightText(

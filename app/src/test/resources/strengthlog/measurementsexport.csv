@@ -1,0 +1,7 @@
+type,timestamp,value,unit
+bodyweight,1900000000000,154,lb
+bodyweight,1900086400000,153.8,lb
+bodyweight,1900172800000,153.4,lb
+height,1900259200000,68,in
+waist,1900345600000,34.5,in
+waist,1900432000000,34,in

@@ -1,0 +1,2 @@
+# StrengthLog fixtures mirror the exporter byte for byte.
+app/src/test/resources/strengthlog/*.csv -text whitespace=cr-at-eol

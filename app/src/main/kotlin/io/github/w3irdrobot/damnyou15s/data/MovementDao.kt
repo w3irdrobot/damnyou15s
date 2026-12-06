@@ -17,6 +17,9 @@ data class MovementUsage(
 
 @Dao
 interface MovementDao {
+    @Query("SELECT * FROM Movement ORDER BY id")
+    suspend fun all(): List<Movement>
+
     @Query("SELECT name FROM Movement")
     suspend fun names(): List<String>
 

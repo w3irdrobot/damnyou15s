@@ -69,25 +69,7 @@ abstract class WorkoutDao {
         loggedAt: Instant,
     ): Long {
         val position = lastSetPosition(workoutMovementId) + 1
-        val set = SetEntry(workoutMovementId = workoutMovementId, position = position, loggedAt = loggedAt)
-        val withValues =
-            when (values) {
-                is SetValues.WeightReps -> {
-                    set.copy(weightGrams = values.weightGrams, reps = values.reps)
-                }
-
-                is SetValues.Distance -> {
-                    set.copy(
-                        distanceMm = values.distanceMm,
-                        durationSeconds = values.durationSeconds,
-                    )
-                }
-
-                is SetValues.Time -> {
-                    set.copy(durationSeconds = values.durationSeconds)
-                }
-            }
-        return insertSet(withValues)
+        return insertSet(values.toEntry(workoutMovementId, position, loggedAt))
     }
 
     /**
@@ -104,11 +86,20 @@ abstract class WorkoutDao {
         return LastSession(startedAt = workout.startedAt, sets = setsOf(workout.id, movementId))
     }
 
-    @Insert
-    protected abstract suspend fun insertWorkout(workout: Workout): Long
+    @Query("SELECT EXISTS(SELECT 1 FROM Workout WHERE startedAt = :start AND endedAt = :end)")
+    abstract suspend fun hasWorkoutAt(
+        start: Instant,
+        end: Instant,
+    ): Boolean
 
     @Insert
-    protected abstract suspend fun insertWorkoutMovement(workoutMovement: WorkoutMovement): Long
+    abstract suspend fun insertSets(sets: List<SetEntry>)
+
+    @Insert
+    abstract suspend fun insertWorkout(workout: Workout): Long
+
+    @Insert
+    abstract suspend fun insertWorkoutMovement(workoutMovement: WorkoutMovement): Long
 
     @Insert
     protected abstract suspend fun insertSet(set: SetEntry): Long
