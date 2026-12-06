@@ -26,9 +26,11 @@ import io.github.w3irdrobot.damnyou15s.notify.RestTimerController
 import io.github.w3irdrobot.damnyou15s.ui.components.PendingUndo
 import io.github.w3irdrobot.damnyou15s.ui.components.UndoTracker
 import io.github.w3irdrobot.damnyou15s.ui.ticker
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -53,6 +55,8 @@ data class MovementUi(
     val units: DisplayUnits,
     val summary: String,
     val count: String,
+    /** The movement's record set ids from its whole history; this workout's sets among them carry the marker. */
+    val records: Set<Long>,
     /** The sets from the last earlier workout with this movement; null if it was never logged. */
     val lastTime: LastTime?,
     /** The movement's note, shown on its open card. */
@@ -92,6 +96,13 @@ sealed interface ActiveWorkoutUiState {
         val stopSummary: String,
         /** Null when no rest is running, including after it reached zero. */
         val rest: RestTimerUi?,
+        /**
+         * The set just logged as a record, whose tag pops (D-018). It is set in
+         * the first state that shows the set, so the row never draws its tag
+         * full size first, and clears once the screen reports the pop shown
+         * ([ActiveWorkoutViewModel.popShown]), so the pop is never shown twice.
+         */
+        val poppingSetId: Long?,
     ) : ActiveWorkoutUiState {
         val openMovement: MovementUi?
             get() = movements.firstOrNull { it.workoutMovementId == openMovementId }
@@ -112,7 +123,7 @@ sealed interface ActiveWorkoutUiState {
 private const val STOP_TIMEOUT_MILLIS = 5_000L
 
 // A second tap on Log this soon after a set is logged is taken as a double tap.
-private const val LOG_COOLDOWN_MILLIS = 1_000L
+internal const val LOG_COOLDOWN_MILLIS = 1_000L
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ActiveWorkoutViewModel(
@@ -131,14 +142,28 @@ class ActiveWorkoutViewModel(
             if (active == null) flowOf(null) else repository.workout(active.id)
         }
 
-    /** The workout with each movement's last session before it, read again as the workout changes. */
+    /** The last Log tap, noted before its write so the reads of the workout after it can find its set. */
+    @Volatile
+    private var lastLog: LastLog? = null
+
+    /** The workout with each movement's last session and records, read again as the workout changes. */
     private val workoutWithHistory =
         workout.mapLatest { current ->
-            current?.let { WorkoutWithHistory(it, lastSessionsBefore(it)) }
+            current?.let { workout ->
+                val records = repository.recordSetIds(workout)
+                WorkoutWithHistory(workout, lastSessionsBefore(workout), records, poppingRecord(workout, records))
+            }
         }
+
+    /** The popping set the screen has already shown, so the pop is not shown again. */
+    private val shownPop = MutableStateFlow<Long?>(null)
 
     /** The last Log tap's write; further taps are ignored while it runs. */
     private var logging: Job? = null
+
+    /** The Log write in flight, for tests that must let it finish before teardown. */
+    internal val loggingJob: Job?
+        get() = logging
 
     /** The last distance scale switch; further taps, and Log, wait until it shows. */
     private var scaleSwitch: Job? = null
@@ -153,11 +178,12 @@ class ActiveWorkoutViewModel(
             openMovementFields.text,
             restTimer.state,
             ticker(clock),
-        ) { log, text, rest, now ->
+            shownPop,
+        ) { log, text, rest, now, shown ->
             when {
                 log == null -> ActiveWorkoutUiState.NoActiveWorkout
                 text.units == null -> ActiveWorkoutUiState.Loading
-                else -> activeState(log, text, text.units, rest, now)
+                else -> activeState(log, text, text.units, rest, now, shown)
             }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), ActiveWorkoutUiState.Loading)
 
@@ -185,7 +211,8 @@ class ActiveWorkoutViewModel(
     /**
      * Logs the typed set to the open movement. The fields keep their values for
      * the next set. A tap is ignored until the last set shows on screen and for
-     * a second after, so a double tap does not log a set twice.
+     * a second after, so a double tap does not log a set twice. A set that
+     * lands as a record arrives popping; see [ActiveWorkoutUiState.Active.poppingSetId].
      */
     fun logSet() {
         val isBusy = logging?.isActive == true || scaleSwitch?.isActive == true
@@ -195,13 +222,46 @@ class ActiveWorkoutViewModel(
         val state = uiState.value as? ActiveWorkoutUiState.Active ?: return
         val input = state.input ?: return
         val values = input.values() ?: return
-        logging =
+        // Noted before the write, so the workout read that brings the new set
+        // waits for its id and marks it in the same state.
+        val log = LastLog()
+        lastLog = log
+        val write =
             viewModelScope.launch {
                 val setId = repository.logSet(input.draft.workoutMovementId, values)
+                log.setId.complete(setId)
                 restTimer.start(state.workoutId)
                 uiState.first { it !is ActiveWorkoutUiState.Active || it.shows(setId) }
                 delay(LOG_COOLDOWN_MILLIS)
             }
+        // A write that fails or is cancelled adds no set, and leaves no read waiting on it.
+        write.invokeOnCompletion { log.setId.complete(null) }
+        logging = write
+    }
+
+    /** The screen has drawn [setId]'s pop, so later states leave it still. */
+    fun popShown(setId: Long) {
+        shownPop.value = setId
+    }
+
+    /**
+     * The set the last Log tap added to [workout], if it landed as a record.
+     * A read during the write waits for the set's id. Whether it pops is
+     * decided once, by the first read that shows the set: a set that becomes
+     * a record later, by an edit or a delete, never pops.
+     */
+    private suspend fun poppingRecord(
+        workout: WorkoutWithMovements,
+        records: Map<Long, Set<Long>>,
+    ): Long? {
+        val log = lastLog ?: return null
+        log.outcome?.let { return it.recordSetId }
+        val setId = log.setId.await() ?: return null
+        val entry = workout.movements.firstOrNull { entry -> entry.sets.any { it.id == setId } } ?: return null
+        val isRecord = setId in records[entry.movement.id].orEmpty()
+        val outcome = LogOutcome(recordSetId = setId.takeIf { isRecord })
+        log.outcome = outcome
+        return outcome.recordSetId
     }
 
     fun minus30() {
@@ -347,6 +407,7 @@ class ActiveWorkoutViewModel(
         units: DisplayUnits,
         rest: RestTimerState?,
         now: Instant,
+        shownPop: Long?,
     ): ActiveWorkoutUiState.Active {
         val workout = log.workout
         val startedAt = workout.workout.startedAt
@@ -365,6 +426,7 @@ class ActiveWorkoutViewModel(
                     units = movementUnits,
                     summary = setsSummary(entry.sets, kind, movementUnits),
                     count = setCount(entry.sets.size),
+                    records = log.records[entry.movement.id] ?: emptySet(),
                     lastTime = lastSession?.let { lastTime(it, kind, movementUnits, now) },
                     note = entry.workoutMovement.note,
                 )
@@ -391,6 +453,7 @@ class ActiveWorkoutViewModel(
                         remainingFraction = restMath.remainingFraction(restState, now),
                     )
                 },
+            poppingSetId = log.poppingSetId?.takeIf { it != shownPop },
         )
     }
 }
@@ -399,6 +462,25 @@ private data class WorkoutWithHistory(
     val workout: WorkoutWithMovements,
     /** By movement id; a movement never logged before has none. */
     val lastSessions: Map<Long, LastSession>,
+    /** Each movement's record set ids, by movement id (D-018). */
+    val records: Map<Long, Set<Long>>,
+    /** The set the last Log tap added, if it landed as a record. */
+    val poppingSetId: Long?,
+)
+
+/** A Log tap and the set it adds. */
+private class LastLog {
+    /** The logged set's id once the write returns; null if the write failed or was cancelled. */
+    val setId = CompletableDeferred<Long?>()
+
+    /** Null until a read of the workout first shows the logged set. */
+    @Volatile
+    var outcome: LogOutcome? = null
+}
+
+/** How a logged set landed: [recordSetId] is its id when it was a record, else null. */
+private class LogOutcome(
+    val recordSetId: Long?,
 )
 
 private fun RestTimerState.isRunningAt(

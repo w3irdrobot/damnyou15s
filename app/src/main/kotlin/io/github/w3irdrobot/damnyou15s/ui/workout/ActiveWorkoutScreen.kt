@@ -38,8 +38,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -87,6 +89,19 @@ fun ActiveWorkoutScreen(
     var isStopDialogOpen by rememberSaveable { mutableStateOf(false) }
     var editingSet by remember { mutableStateOf<EditTarget?>(null) }
     var noteTarget by remember { mutableStateOf<NoteTarget?>(null) }
+
+    // A set logged as a record arrives with its tag popping (D-018). Once the
+    // next frame has run, buzz once and tell the view model, so the pop is
+    // never shown twice.
+    val haptics = LocalHapticFeedback.current
+    val poppingSetId = (uiState as? ActiveWorkoutUiState.Active)?.poppingSetId
+    LaunchedEffect(poppingSetId) {
+        if (poppingSetId != null) {
+            withFrameNanos { }
+            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            viewModel.popShown(poppingSetId)
+        }
+    }
 
     LaunchedEffect(picked) {
         val pickedId = picked ?: return@LaunchedEffect
@@ -321,6 +336,7 @@ private fun WorkoutLog(
                     fields = viewModel.fields,
                     input = input,
                     editingSetId = editingSetId,
+                    poppingSetId = state.poppingSetId,
                     onLogSet = viewModel::logSet,
                     onSwitchDistanceScale = viewModel::switchDistanceScale,
                     onEditSet = onEditSet,
@@ -355,6 +371,7 @@ private fun OpenMovement(
     fields: SetFields,
     input: SetInput,
     editingSetId: Long?,
+    poppingSetId: Long?,
     onLogSet: () -> Unit,
     onSwitchDistanceScale: () -> Unit,
     onEditSet: (MovementUi, SetEntry) -> Unit,
@@ -400,6 +417,8 @@ private fun OpenMovement(
                     kind = movement.kind,
                     units = movement.units,
                     selected = set.id == editingSetId,
+                    isRecord = set.id in movement.records,
+                    popRecord = set.id == poppingSetId,
                     onClick = { onEditSet(movement, set) },
                     onDelete = { onDeleteSet(set) },
                 )

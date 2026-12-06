@@ -3,12 +3,15 @@ package io.github.w3irdrobot.damnyou15s.ui.workout
 import android.app.Application
 import android.content.Context
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import io.github.w3irdrobot.damnyou15s.data.AppDatabase
 import io.github.w3irdrobot.damnyou15s.data.RestTimerStore
+import io.github.w3irdrobot.damnyou15s.data.SetEntry
 import io.github.w3irdrobot.damnyou15s.data.SetValues
 import io.github.w3irdrobot.damnyou15s.data.UnitSettings
+import io.github.w3irdrobot.damnyou15s.data.Workout
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
 import io.github.w3irdrobot.damnyou15s.data.readBundledMovements
 import io.github.w3irdrobot.damnyou15s.notify.RestTimerController
@@ -32,14 +35,20 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.File
 import java.time.Clock
+import java.time.Duration
 import java.time.Instant
 import java.time.ZoneOffset
+import java.util.concurrent.CopyOnWriteArrayList
 
 private const val BENCH_PRESS = "Barbell Bench Press - Medium Grip"
 private const val BACK_SQUAT = "Barbell Squat"
 private const val GRAMS_135_LB = 61_235
+private const val GRAMS_225_LB = 102_058
 private const val GRAMS_315_LB = 142_882
 private val START = Instant.parse("2026-12-01T23:32:00Z")
+
+// Past the screen state's five-second stop timeout, so its workout reads stop.
+private const val UNSUBSCRIBED_MILLIS = 5_100L
 
 /**
  * The open movement's text fields belong to one movement; removing that
@@ -133,6 +142,7 @@ class ActiveWorkoutViewModelTest {
             viewModel.logSet()
             val squatSets = awaitSets(workoutId, BACK_SQUAT, count = 2)
             assertEquals(listOf(4, 4), squatSets.map { it.reps })
+            awaitLogJob(viewModel)
             collector.cancel()
         }
 
@@ -175,6 +185,352 @@ class ActiveWorkoutViewModelTest {
             )
             collector.cancel()
         }
+
+    @Test
+    fun theActiveWorkoutsRecordsUseTheWholeHistory() =
+        runBlocking {
+            val benchId = seededId(BENCH_PRESS)
+            val past =
+                WorkoutRepository(database, Clock.fixed(START.minus(Duration.ofDays(7)), ZoneOffset.UTC)) {
+                    readBundledMovements(context.assets)
+                }
+            val pastWorkout = past.startWorkout()
+            val pastBench = past.addMovement(pastWorkout, benchId)
+            past.logSet(pastBench, SetValues.WeightReps(GRAMS_135_LB, reps = 10))
+            past.finishWorkout(pastWorkout)
+
+            val workoutId = repository.startWorkout()
+            val bench = repository.addMovement(workoutId, benchId)
+            val activeSet = repository.logSet(bench, SetValues.WeightReps(GRAMS_315_LB, reps = 6))
+
+            // A newer import beats the finished baseline but not the active set.
+            val importedAt = START.plus(Duration.ofDays(1))
+            val dao = database.workoutDao()
+            val importedWorkout =
+                dao.insertWorkout(
+                    Workout(startedAt = importedAt, endedAt = importedAt.plusSeconds(3_600)),
+                )
+            val importedEntry = dao.addMovement(importedWorkout, benchId)
+            dao.insertSets(
+                listOf(
+                    SetEntry(
+                        workoutMovementId = importedEntry,
+                        position = 1,
+                        loggedAt = importedAt,
+                        weightGrams = GRAMS_225_LB,
+                        reps = 6,
+                    ),
+                ),
+            )
+
+            val scope = collectorScope()
+            val viewModel = viewModel(scope)
+            val collector = scope.launch { viewModel.uiState.collect {} }
+            awaitState(viewModel, "the active record") { state ->
+                val movement =
+                    (state as? ActiveWorkoutUiState.Active)
+                        ?.movements
+                        ?.firstOrNull { it.movementId == benchId }
+                movement != null && activeSet in movement.records
+            }
+
+            val movement = activeState(viewModel)!!.movements.single { it.movementId == benchId }
+            assertEquals(setOf(activeSet), movement.records)
+            collector.cancel()
+        }
+
+    /** A bench press workout under way: today's first set, and the id of the workout it is in. */
+    private class BenchWorkout(
+        val workoutId: Long,
+        val todaysSetId: Long,
+    )
+
+    /**
+     * Starts a workout whose bench press has history to beat: [lastWeek] in a
+     * finished workout, then [today] already logged in the active one. The
+     * defaults are 135 x 10 both times.
+     */
+    private suspend fun benchWorkoutAfterAPastSession(
+        lastWeek: SetValues.WeightReps = SetValues.WeightReps(GRAMS_135_LB, reps = 10),
+        today: SetValues.WeightReps = SetValues.WeightReps(GRAMS_135_LB, reps = 10),
+    ): BenchWorkout {
+        val past =
+            WorkoutRepository(database, Clock.fixed(START.minus(Duration.ofDays(7)), ZoneOffset.UTC)) {
+                readBundledMovements(context.assets)
+            }
+        val pastWorkout = past.startWorkout()
+        val pastBench = past.addMovement(pastWorkout, seededId(BENCH_PRESS))
+        past.logSet(pastBench, lastWeek)
+        past.finishWorkout(pastWorkout)
+
+        val workoutId = repository.startWorkout()
+        val bench = repository.addMovement(workoutId, seededId(BENCH_PRESS))
+        val todaysSetId = repository.logSet(bench, today)
+        return BenchWorkout(workoutId, todaysSetId)
+    }
+
+    /**
+     * Types [weight] x [reps] into the bench's fields and taps Log, once
+     * coming back to the workout has filled them with today's [refilled] set.
+     */
+    private suspend fun logBench(
+        viewModel: ActiveWorkoutViewModel,
+        weight: String,
+        reps: String,
+        refilled: Pair<String, String> = "135" to "10",
+    ) {
+        awaitFieldsRefilled(viewModel, weight = refilled.first, reps = refilled.second)
+        viewModel.fields.weight.setTextAndPlaceCursorAtEnd(weight)
+        viewModel.fields.reps.setTextAndPlaceCursorAtEnd(reps)
+        // No frame runs to commit the fields, so flush the snapshot by hand.
+        Snapshot.sendApplyNotifications()
+        awaitState(viewModel, "the typed values") { state ->
+            val input = (state as? ActiveWorkoutUiState.Active)?.input
+            input != null && input.weight == weight && input.reps == reps
+        }
+        viewModel.logSet()
+    }
+
+    @Test
+    fun aLoggedRecordArrivesPoppingInTheFirstStateThatShowsIt() =
+        runBlocking {
+            val workoutId = benchWorkoutAfterAPastSession().workoutId
+            val scope = collectorScope()
+            val viewModel = viewModel(scope)
+            val states = CopyOnWriteArrayList<ActiveWorkoutUiState>()
+            val collector = scope.launch { viewModel.uiState.collect { states.add(it) } }
+
+            logBench(viewModel, weight = "225", reps = "6")
+
+            val set = awaitSets(workoutId, BENCH_PRESS, count = 2).last()
+            assertEquals(set.id, awaitFirstStateShowing(states, set.id).poppingSetId)
+
+            // Once the screen has drawn the pop, it is not shown again.
+            viewModel.popShown(set.id)
+            awaitState(viewModel, "the pop settled") { state ->
+                state is ActiveWorkoutUiState.Active && state.shows(set.id) && state.poppingSetId == null
+            }
+            awaitLogJob(viewModel)
+            collector.cancel()
+        }
+
+    @Test
+    fun aLoggedDudNeverPops() =
+        runBlocking {
+            val workoutId = benchWorkoutAfterAPastSession().workoutId
+            val scope = collectorScope()
+            val viewModel = viewModel(scope)
+            val states = CopyOnWriteArrayList<ActiveWorkoutUiState>()
+            val collector = scope.launch { viewModel.uiState.collect { states.add(it) } }
+
+            // The earlier 135 x 10 dominates it.
+            logBench(viewModel, weight = "135", reps = "6")
+
+            val set = awaitSets(workoutId, BENCH_PRESS, count = 2).last()
+            awaitState(viewModel, "the dud shown") { it is ActiveWorkoutUiState.Active && it.shows(set.id) }
+            awaitLogJob(viewModel)
+            val popping = states.filterIsInstance<ActiveWorkoutUiState.Active>().mapNotNull { it.poppingSetId }
+            assertEquals(emptyList<Long>(), popping)
+            collector.cancel()
+        }
+
+    /** Every popping set id the view model has put in a state since [states] began. */
+    private fun poppedIds(states: List<ActiveWorkoutUiState>): List<Long> =
+        states.filterIsInstance<ActiveWorkoutUiState.Active>().mapNotNull { it.poppingSetId }
+
+    /**
+     * Waits on the collected [states] themselves, since the collector can lag
+     * behind `uiState.value`, and returns the first one that shows [setId].
+     */
+    private fun awaitFirstStateShowing(
+        states: List<ActiveWorkoutUiState>,
+        setId: Long,
+    ): ActiveWorkoutUiState.Active {
+        val deadline = System.currentTimeMillis() + 5_000
+        while (System.currentTimeMillis() < deadline) {
+            states.filterIsInstance<ActiveWorkoutUiState.Active>().firstOrNull { it.shows(setId) }?.let { return it }
+            Thread.sleep(10)
+        }
+        error("the collector never saw set $setId")
+    }
+
+    /** Waits until the bench's [setId] shows as one of its records. */
+    private fun awaitRecord(
+        viewModel: ActiveWorkoutViewModel,
+        setId: Long,
+    ) {
+        awaitState(viewModel, "set $setId as a record") { state ->
+            val active = state as? ActiveWorkoutUiState.Active
+            active != null && active.movements.any { setId in it.records }
+        }
+    }
+
+    @Test
+    fun aDudEditedIntoARecordLaterDoesNotPop() =
+        runBlocking {
+            val workoutId = benchWorkoutAfterAPastSession().workoutId
+            val scope = collectorScope()
+            val viewModel = viewModel(scope)
+            val states = CopyOnWriteArrayList<ActiveWorkoutUiState>()
+            val collector = scope.launch { viewModel.uiState.collect { states.add(it) } }
+            logBench(viewModel, weight = "135", reps = "6")
+            val dud = awaitSets(workoutId, BENCH_PRESS, count = 2).last()
+            awaitState(viewModel, "the dud shown") { it is ActiveWorkoutUiState.Active && it.shows(dud.id) }
+
+            // Fixing a typo makes it 225 x 6, a record, long after it was logged.
+            repository.updateSet(dud.id, SetValues.WeightReps(GRAMS_225_LB, reps = 6))
+            awaitRecord(viewModel, dud.id)
+
+            awaitLogJob(viewModel)
+            assertEquals(emptyList<Long>(), poppedIds(states))
+            collector.cancel()
+        }
+
+    @Test
+    fun aDudThatBecomesARecordWhenItsBeaterIsDeletedDoesNotPop() =
+        runBlocking {
+            // Last week's 135 x 5 is the baseline; today's 225 x 6 beats the 225 x 5 logged next.
+            val bench =
+                benchWorkoutAfterAPastSession(
+                    lastWeek = SetValues.WeightReps(GRAMS_135_LB, reps = 5),
+                    today = SetValues.WeightReps(GRAMS_225_LB, reps = 6),
+                )
+            val scope = collectorScope()
+            val viewModel = viewModel(scope)
+            val states = CopyOnWriteArrayList<ActiveWorkoutUiState>()
+            val collector = scope.launch { viewModel.uiState.collect { states.add(it) } }
+            logBench(viewModel, weight = "225", reps = "5", refilled = "225" to "6")
+            val dud = awaitSets(bench.workoutId, BENCH_PRESS, count = 2).last()
+            awaitState(viewModel, "the dud shown") { it is ActiveWorkoutUiState.Active && it.shows(dud.id) }
+
+            repository.deleteSet(bench.todaysSetId)
+            awaitRecord(viewModel, dud.id)
+
+            awaitLogJob(viewModel)
+            assertEquals(emptyList<Long>(), poppedIds(states))
+            collector.cancel()
+        }
+
+    @Test
+    fun aShownPopIsNotReplayedByALaterEdit() =
+        runBlocking {
+            val bench = benchWorkoutAfterAPastSession()
+            val scope = collectorScope()
+            val viewModel = viewModel(scope)
+            val states = CopyOnWriteArrayList<ActiveWorkoutUiState>()
+            val collector = scope.launch { viewModel.uiState.collect { states.add(it) } }
+            logBench(viewModel, weight = "225", reps = "6")
+            val record = awaitSets(bench.workoutId, BENCH_PRESS, count = 2).last()
+            awaitState(viewModel, "the record popping") {
+                (it as? ActiveWorkoutUiState.Active)?.poppingSetId ==
+                    record.id
+            }
+            viewModel.popShown(record.id)
+            awaitState(viewModel, "the pop settled") { (it as? ActiveWorkoutUiState.Active)?.poppingSetId == null }
+            states.clear()
+
+            // Editing the record into a dud and back makes it a record again, but it was shown already.
+            repository.updateSet(record.id, SetValues.WeightReps(GRAMS_135_LB, reps = 6))
+            awaitState(viewModel, "the dud") { state ->
+                (state as? ActiveWorkoutUiState.Active)?.movements?.none { record.id in it.records } == true
+            }
+            repository.updateSet(record.id, SetValues.WeightReps(GRAMS_225_LB, reps = 7))
+            awaitRecord(viewModel, record.id)
+
+            awaitLogJob(viewModel)
+            assertEquals(emptyList<Long>(), poppedIds(states))
+            collector.cancel()
+        }
+
+    @Test
+    fun anUnshownPopOutlivesALaterEditAndIsShownOnce() =
+        runBlocking {
+            val bench = benchWorkoutAfterAPastSession()
+            val scope = collectorScope()
+            val viewModel = viewModel(scope)
+            val collector = scope.launch { viewModel.uiState.collect {} }
+            logBench(viewModel, weight = "225", reps = "6")
+            val record = awaitSets(bench.workoutId, BENCH_PRESS, count = 2).last()
+            awaitState(viewModel, "the record popping") {
+                (it as? ActiveWorkoutUiState.Active)?.poppingSetId ==
+                    record.id
+            }
+
+            // Another read of the workout, before the screen draws the pop, keeps it.
+            repository.updateSet(bench.todaysSetId, SetValues.WeightReps(GRAMS_135_LB, reps = 9))
+            awaitState(viewModel, "today's first set edited") { state ->
+                (state as? ActiveWorkoutUiState.Active)?.movements?.any { movement ->
+                    movement.sets.any { it.id == bench.todaysSetId && it.reps == 9 }
+                } == true
+            }
+            assertEquals(record.id, activeState(viewModel)?.poppingSetId)
+
+            viewModel.popShown(record.id)
+            awaitState(viewModel, "the pop settled") { (it as? ActiveWorkoutUiState.Active)?.poppingSetId == null }
+            awaitLogJob(viewModel)
+            collector.cancel()
+        }
+
+    @Test
+    fun aSetRestoredByUndoJustBeforeALogDoesNotPopInPlaceOfTheLoggedSet() =
+        runBlocking {
+            // Today's 225 x 6 is a record, and so is the 315 x 5 logged after it comes back.
+            val bench = benchWorkoutAfterAPastSession(today = SetValues.WeightReps(GRAMS_225_LB, reps = 6))
+            val scope = collectorScope()
+            val viewModel = viewModel(scope)
+            var collector = scope.launch { viewModel.uiState.collect {} }
+            awaitFieldsRefilled(viewModel, weight = "225", reps = "6")
+            val restored = awaitSets(bench.workoutId, BENCH_PRESS, count = 1).single()
+            viewModel.deleteSet(restored)
+            awaitState(viewModel, "the delete offering Undo") { state ->
+                val isGone = state is ActiveWorkoutUiState.Active && !state.shows(restored.id)
+                isGone && viewModel.undo.pending.value != null
+            }
+            viewModel.fields.weight.setTextAndPlaceCursorAtEnd("315")
+            viewModel.fields.reps.setTextAndPlaceCursorAtEnd("5")
+            Snapshot.sendApplyNotifications()
+            awaitState(viewModel, "the typed values") { state ->
+                val input = (state as? ActiveWorkoutUiState.Active)?.input
+                input?.weight == "315" && input.reps == "5"
+            }
+
+            // With nothing collecting, the screen state still lacks the set Undo
+            // brings back when Log is tapped, as when a read lags behind a write.
+            collector.cancel()
+            collector.join()
+            dispatcher.scheduler.advanceTimeBy(UNSUBSCRIBED_MILLIS)
+            dispatcher.scheduler.runCurrent()
+            // The restore Undo launches, run here so it is done before the test ends.
+            val restore = checkNotNull(viewModel.undo.pending.value)
+            viewModel.undo.clear()
+            restore.undo()
+            viewModel.logSet()
+            val logged = awaitSets(bench.workoutId, BENCH_PRESS, count = 2).last()
+            collector = scope.launch { viewModel.uiState.collect {} }
+
+            awaitState(viewModel, "both sets") { state ->
+                state is ActiveWorkoutUiState.Active && state.shows(restored.id) && state.shows(logged.id)
+            }
+            assertEquals(logged.id, activeState(viewModel)?.poppingSetId)
+            awaitLogJob(viewModel)
+            collector.cancel()
+        }
+
+    /**
+     * Waits for the Log write, its record lookup, and the cooldown, advancing
+     * the test clock so no job of the test's view model outlives the test.
+     */
+    private fun awaitLogJob(viewModel: ActiveWorkoutViewModel) {
+        val deadline = System.currentTimeMillis() + 5_000
+        while (System.currentTimeMillis() < deadline) {
+            val job = viewModel.loggingJob
+            if (job == null || !job.isActive) return
+            dispatcher.scheduler.advanceTimeBy(LOG_COOLDOWN_MILLIS + 100)
+            dispatcher.scheduler.runCurrent()
+            Thread.sleep(10)
+        }
+        error("the log job never finished")
+    }
 
     private suspend fun awaitOpenMovement(
         viewModel: ActiveWorkoutViewModel,
