@@ -38,6 +38,10 @@ No new frames. Swipe uses the treatment in `9U-_WaC0og` and `FEnQTQUdP-`
 1. Swipe left with Undo on History workout cards.
 1. Swipe left with Undo on Body entries.
 1. Check the double-tap guards still hold with the shorter transitions.
+1. Tooling: `scripts/emulator.sh stop` also removes the Android scratch the
+   emulator and adb leave in the shell's `$TMPDIR` (`android-$USER`,
+   `netsim.ini*`, `adb.*.log`); 84 such leftovers were found in `/tmp` on
+   2026-12-06.
 
 ## Acceptance criteria
 
