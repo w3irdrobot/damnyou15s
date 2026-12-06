@@ -2,6 +2,14 @@ package io.github.w3irdrobot.damnyou15s.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,13 +23,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -88,6 +100,10 @@ data class WorkoutDetailRoute(
 /** The movement the picker added or reopened, handed back to the active workout. */
 private const val PICKED_MOVEMENT_KEY = "pickedWorkoutMovementId"
 
+// Pushed and popped screens fade in or out in this long; switching tabs shows
+// the new tab at once (D-031).
+private const val SCREEN_FADE_MILLIS = 150
+
 @Composable
 fun AppNavHost(
     container: AppContainer,
@@ -151,8 +167,19 @@ private fun AppDestinations(
     container: AppContainer,
     modifier: Modifier,
 ) {
-    NavHost(navController = navController, startDestination = HomeRoute, modifier = modifier) {
-        composable<HomeRoute> { entry ->
+    NavHost(
+        navController = navController,
+        startDestination = HomeRoute,
+        modifier = modifier,
+        enterTransition = { screenEnter() },
+        exitTransition = { screenExit() },
+        popEnterTransition = { screenEnter() },
+        popExitTransition = { screenExit() },
+        // Every destination fills the screen, so animating their size only
+        // makes the container lag behind the content.
+        sizeTransform = { null },
+    ) {
+        tab<HomeRoute>(navController) { entry ->
             HomeScreen(
                 viewModel = viewModel { HomeViewModel(container.workoutRepository, container.clock) },
                 notificationPermission = container.notificationPermission,
@@ -182,7 +209,7 @@ private fun AppDestinations(
                 onBack = { entry.ifResumed { navController.popBackStack() } },
             )
         }
-        composable<BodyRoute> {
+        tab<BodyRoute>(navController) {
             BodyScreen(
                 viewModel =
                     viewModel {
@@ -195,7 +222,7 @@ private fun AppDestinations(
                 zone = container.clock.zone,
             )
         }
-        composable<HistoryRoute> { entry ->
+        tab<HistoryRoute>(navController) { entry ->
             HistoryScreen(
                 viewModel = viewModel { HistoryViewModel(container.workoutRepository, container.clock) },
                 onOpenImport = { entry.ifResumed { navController.navigate(StrengthLogRoute) } },
@@ -284,6 +311,27 @@ private fun AppDestinations(
 }
 
 /**
+ * A bottom-bar tab, which stops drawing the moment the app switches to another
+ * tab. With no exit animation the tab being left would still be drawn under the
+ * new one for a frame or more: NavHost runs every change, even one with no
+ * animation, as a transition that only advances on the frames after it starts,
+ * and keeps the old screen until it ends. The tab stays composed while it is
+ * hidden, so its saved state, such as the list's scroll, is still saved.
+ */
+private inline fun <reified T : Any> NavGraphBuilder.tab(
+    navController: NavHostController,
+    crossinline content: @Composable (NavBackStackEntry) -> Unit,
+) {
+    composable<T> { entry ->
+        val isLeaving = transition.targetState == EnterExitState.PostExit
+        val isLeavingForAnotherTab = isLeaving && navController.currentDestination?.isTab() == true
+        Box(Modifier.drawWithContent { if (!isLeavingForAnotherTab) drawContent() }) {
+            content(entry)
+        }
+    }
+}
+
+/**
  * Runs a screen action only while it is resumed. During a screen
  * change both screens are on screen and the outgoing one still takes taps, so
  * a double tap would otherwise navigate twice: pop past Home to a blank
@@ -294,6 +342,18 @@ internal inline fun LifecycleOwner.ifResumed(action: () -> Unit) {
         action()
     }
 }
+
+/** The bottom-bar tabs are read at a glance, so moving between them shows no animation. */
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.isTabSwitch(): Boolean =
+    initialState.destination.isTab() && targetState.destination.isTab()
+
+private fun NavDestination.isTab(): Boolean = hasRoute<HomeRoute>() || hasRoute<HistoryRoute>() || hasRoute<BodyRoute>()
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.screenEnter(): EnterTransition =
+    if (isTabSwitch()) EnterTransition.None else fadeIn(tween(SCREEN_FADE_MILLIS))
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.screenExit(): ExitTransition =
+    if (isTabSwitch()) ExitTransition.None else fadeOut(tween(SCREEN_FADE_MILLIS))
 
 private fun NavHostController.switchTab(route: Any) {
     navigate(route) {

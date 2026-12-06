@@ -45,10 +45,12 @@ private const val MAX_SETTLING_MILLIS = 1_000L
  * added, removed, or put back; another movement opening. A tap that only
  * changes a value in place (−30, +30, Skip, a unit switch), focuses a field,
  * or lands on a label marks nothing, so quick repeats on it all count. A
- * screen transition fades the next screen in for longer than the moment, with
- * its controls already under the finger, so touches are ignored for the whole
- * transition and the moment after it. The system Back key on the main window
- * follows the same rule.
+ * screen transition puts the next screen's controls under the finger, so
+ * touches are ignored while it runs and for the moment after it; the fades are
+ * at most 150 ms (D-031), shorter than that moment, so the moment is what
+ * usually covers a double tap. Switching tabs has no animation and is covered
+ * by the moment alone. The system Back key on the main window follows the same
+ * rule.
  *
  * One per app, held by the container so the instrumented tests can wait it
  * out, and reached in composition through [LocalTapGuard].
