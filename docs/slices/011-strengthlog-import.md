@@ -1,6 +1,6 @@
 ---
 id: "011"
-status: in_progress
+status: done
 depends_on: ["002", "003", "009"]
 blockers: []
 ---
@@ -98,4 +98,38 @@ entries) before confirming.
 
 ## Results
 
-Not started.
+Done 2026-12-06, merged to `master` as two signed commits, `fe16b76` ("Parse
+and import StrengthLog exports in one transaction") and `6d90e91` ("Preview
+and confirm StrengthLog imports from History and Settings"). Implementer
+Codex gpt-6.2-sol, rebase by Claude Opus 5.5; reviewers Claude Opus 5.5 and
+Codex gpt-6.2-sol (three rounds plus the rebase review); independent final
+review by Claude Fable 5.2 (PASS). Evidence, including the final reviewer's 33
+refused and many accepted test files, is in the PM's git-ignored
+`.pm/evidence/011/`.
+
+The final reviewer found no input that gets accepted and stored wrong:
+
+- Both synthetic samples, byte for byte, import exactly as D-021 says, checked
+  set by set in the database; supersets regroup by exercise in first-appearance
+  order; zero distance or time imports as blank done sets.
+- Importing the same file twice adds nothing and the preview says so; a newer
+  export adds only the new workouts.
+- Only `bodyweight` rows come from the measurements file, with units honored.
+- Files that are neither format, have the wrong column count, or break the
+  spec's rules show the failure screen and write nothing; a failure midway
+  writes nothing (one transaction).
+- kg at the preview stores different grams than lb.
+- A file shaped like the real export (1,339 sets in 47 workouts) previews and
+  imports in about 6 seconds each, with the UI responsive.
+- Timed rows for a name that is weight × reps in the app (Flutter Kicks) go to
+  "Flutter Kicks (timed)" (D-026 addendum).
+- `check` passes at both commits; a full `connectedCheck` passed 115 of 115.
+
+Follow-ups moved to slice 013: the failure screen gives no reason (the parser
+has one; showing it matters for Alex's one real import), and a picker test on
+`master` races the keypad. Frame `v0qWkeHiT6` labels Walking "Time"; the build
+follows D-021 (distance with a time). The import screens have no instrumented
+test; the final reviewer drove them by hand.
+
+Alex's check on the phone: the first real preview should read 47 workouts,
+1,339 sets, and 11 body weight entries before he confirms.

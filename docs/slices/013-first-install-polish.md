@@ -42,6 +42,11 @@ No new frames. Swipe uses the treatment in `9U-_WaC0og` and `FEnQTQUdP-`
    `RestTimerTest`), the body-weight Date field, or "Create and add" before the
    control has settled must wait for it to settle and for the double-tap
    window to close (see `.pm/evidence/006/review-pass-5.md`).
+1. From slice 011's final review: the import failure screen adds one short
+   line with the parser's reason and row number ("Row 412: wrong number of
+   columns"), and logs it; and
+   `MovementPickerTest.aNameWithOnlyPartialMatchesCanBeCreatedFromBelowTheResults`
+   must scroll to its target instead of waiting for a row the keypad hides.
 1. Tooling: `scripts/emulator.sh stop` also removes the Android scratch the
    emulator and adb leave in the shell's `$TMPDIR` (`android-$USER`,
    `netsim.ini*`, `adb.*.log`); 84 such leftovers were found in `/tmp` on
