@@ -2,6 +2,8 @@ package io.github.w3irdrobot.damnyou15s
 
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -22,6 +24,9 @@ import org.junit.runner.RunWith
 // land there if the field reparsed what was typed instead of reusing the stored grams.
 private const val ROUNDED_GRAMS = 104_100
 private const val REPARSED_GRAMS = 104_099
+
+// Long enough for a second deletion to land, if one was coming.
+private const val SETTLE_MILLIS = 3_000L
 
 @RunWith(AndroidJUnit4::class)
 class EditSetTest {
@@ -136,6 +141,32 @@ class EditSetTest {
         compose.onNodeWithText("Undo").performClick()
         compose.waitForText("Log set 2")
         assertEquals(listOf(1), runBlocking { repository.activeSets().map { it.position } })
+    }
+
+    @Test
+    fun aSwipedSetUndoneStaysAfterTheSettleAndDeletesNothingElse() {
+        compose.startWorkout()
+        compose.addMovement(BENCH_PRESS)
+        compose.typeSet(weight = "225", reps = "5")
+        compose.logSet(1)
+        compose.typeSet(weight = "225", reps = "6")
+        compose.logSet(2)
+
+        compose.swipeLeft("Set 2")
+
+        compose.waitForText("Set 2 deleted")
+        compose.onNodeWithText("Undo").performClick()
+        compose.waitForText("Log set 3")
+
+        // The restored row keeps the id it was deleted with, so its swipe state
+        // must not come back dismissed and delete it again.
+        Thread.sleep(SETTLE_MILLIS)
+        assertEquals(
+            listOf(5, 6),
+            runBlocking { repository.activeSets().sortedBy { it.position }.map { it.reps } },
+        )
+        compose.onAllNodesWithContentDescription("Set 2").assertCountEquals(1)
+        compose.onAllNodes(hasText("Set 2 deleted")).assertCountEquals(0)
     }
 
     @Test
