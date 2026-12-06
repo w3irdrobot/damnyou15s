@@ -443,6 +443,17 @@ Added during slice 006 (PM calls):
   removed one first.
 - An Undo offer that disappears on Back or a second delete is accepted; nothing
   the user did not delete is ever deleted.
+Added during slice 011 (PM calls):
+
+- When an imported name matches a movement of a different kind, the import
+  changes the movement's kind if it has no logged sets (the design's rule);
+  otherwise it creates a custom movement named "<Name> (timed)", "(distance)",
+  or "(weight)" of the right kind, reused on later imports. The preview lists
+  both cases. (Bundled "Flutter Kicks" is weight × reps; StrengthLog logs it
+  timed.)
+- Imported body weight entries keep their source timestamps; the
+  no-future-date rule applies to manual entry only.
+
 - Double taps are handled by one app-wide rule rather than per-widget guards:
   after a tap that changes what is on screen, taps are ignored for about
   400 ms everywhere, so a second tap cannot land on whatever appeared under
