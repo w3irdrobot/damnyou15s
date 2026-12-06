@@ -1,6 +1,7 @@
 package io.github.w3irdrobot.damnyou15s.data
 
 import androidx.room.withTransaction
+import io.github.w3irdrobot.damnyou15s.records.Records
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.sync.Mutex
@@ -72,6 +73,18 @@ class WorkoutRepository(
         movementId: Long,
         before: Instant,
     ): LastSession? = workoutDao.lastSession(movementId, before)
+
+    /** The movement's set ids that are records (D-018, D-020), from its whole history. */
+    suspend fun recordSetIds(
+        movementId: Long,
+        kind: MovementKind,
+    ): Set<Long> = Records.recordSetIds(workoutDao.setsOfMovement(movementId), kind)
+
+    /** Each movement of [workout] mapped to its record set ids. */
+    suspend fun recordSetIds(workout: WorkoutWithMovements): Map<Long, Set<Long>> =
+        workout.movements.associate { entry ->
+            entry.movement.id to recordSetIds(entry.movement.id, entry.movement.kind)
+        }
 
     /** Switches a distance movement between mi/km and ft/m; its sets keep their stored millimeters (D-023). */
     suspend fun setDistanceScale(

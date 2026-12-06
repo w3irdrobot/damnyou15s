@@ -86,6 +86,16 @@ abstract class WorkoutDao {
         return LastSession(startedAt = workout.startedAt, sets = setsOf(workout.id, movementId))
     }
 
+    /** Every set of the movement, from every workout, in any order. */
+    @Query(
+        """
+        SELECT SetEntry.* FROM SetEntry
+        JOIN WorkoutMovement ON WorkoutMovement.id = SetEntry.workoutMovementId
+        WHERE WorkoutMovement.movementId = :movementId
+        """,
+    )
+    abstract suspend fun setsOfMovement(movementId: Long): List<SetEntry>
+
     @Query("SELECT EXISTS(SELECT 1 FROM Workout WHERE startedAt = :start AND endedAt = :end)")
     abstract suspend fun hasWorkoutAt(
         start: Instant,
