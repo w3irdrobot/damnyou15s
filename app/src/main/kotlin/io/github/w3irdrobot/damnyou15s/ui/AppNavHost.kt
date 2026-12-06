@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
@@ -40,6 +41,8 @@ import io.github.w3irdrobot.damnyou15s.ui.home.HomeScreen
 import io.github.w3irdrobot.damnyou15s.ui.home.HomeViewModel
 import io.github.w3irdrobot.damnyou15s.ui.settings.SettingsScreen
 import io.github.w3irdrobot.damnyou15s.ui.settings.SettingsViewModel
+import io.github.w3irdrobot.damnyou15s.ui.strengthlog.StrengthLogScreen
+import io.github.w3irdrobot.damnyou15s.ui.strengthlog.StrengthLogViewModel
 import io.github.w3irdrobot.damnyou15s.ui.summary.StopSummaryScreen
 import io.github.w3irdrobot.damnyou15s.ui.summary.StopSummaryViewModel
 import io.github.w3irdrobot.damnyou15s.ui.theme.Palette
@@ -63,6 +66,9 @@ object ActiveWorkoutRoute
 
 @Serializable
 object SettingsRoute
+
+@Serializable
+object StrengthLogRoute
 
 @Serializable
 data class MovementPickerRoute(
@@ -158,6 +164,21 @@ private fun AppDestinations(
             SettingsScreen(
                 viewModel = viewModel { SettingsViewModel(container.unitSettings, container.appScope) },
                 version = BuildConfig.VERSION_NAME,
+                onOpenImport = { entry.ifResumed { navController.navigate(StrengthLogRoute) } },
+                onBack = { entry.ifResumed { navController.popBackStack() } },
+            )
+        }
+        composable<StrengthLogRoute> { entry ->
+            val files = LocalContext.current.applicationContext.contentResolver
+            StrengthLogScreen(
+                viewModel =
+                    viewModel {
+                        StrengthLogViewModel(
+                            container.strengthLogRepository,
+                            container.unitSettings,
+                            files,
+                        )
+                    },
                 onBack = { entry.ifResumed { navController.popBackStack() } },
             )
         }
@@ -177,6 +198,7 @@ private fun AppDestinations(
         composable<HistoryRoute> { entry ->
             HistoryScreen(
                 viewModel = viewModel { HistoryViewModel(container.workoutRepository, container.clock) },
+                onOpenImport = { entry.ifResumed { navController.navigate(StrengthLogRoute) } },
                 onOpenWorkout = { workoutId ->
                     entry.ifResumed { navController.navigate(WorkoutDetailRoute(workoutId)) }
                 },

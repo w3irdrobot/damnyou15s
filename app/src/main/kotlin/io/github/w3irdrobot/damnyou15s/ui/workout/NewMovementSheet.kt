@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.w3irdrobot.damnyou15s.data.MovementKind
+import io.github.w3irdrobot.damnyou15s.format.movementKindLabel
 import io.github.w3irdrobot.damnyou15s.ui.components.AppButton
 import io.github.w3irdrobot.damnyou15s.ui.components.ButtonTone
 import io.github.w3irdrobot.damnyou15s.ui.components.LocalTapGuard
@@ -148,15 +149,7 @@ private fun KindChoice(
                             inactiveContentColor = Palette.inkMuted,
                         ),
                     icon = {},
-                    label = {
-                        val label =
-                            when (kind) {
-                                MovementKind.WEIGHT_REPS -> "Weight × reps"
-                                MovementKind.DISTANCE -> "Distance"
-                                MovementKind.TIME -> "Time"
-                            }
-                        Text(label, style = MaterialTheme.typography.bodyMedium)
-                    },
+                    label = { Text(movementKindLabel(kind), style = MaterialTheme.typography.bodyMedium) },
                 )
             }
         }

@@ -30,6 +30,7 @@ import io.github.w3irdrobot.damnyou15s.format.formatSetDuration
 import io.github.w3irdrobot.damnyou15s.ui.components.AppTopBar
 import io.github.w3irdrobot.damnyou15s.ui.components.SectionLabel
 import io.github.w3irdrobot.damnyou15s.ui.components.SegmentedChoice
+import io.github.w3irdrobot.damnyou15s.ui.strengthlog.IMPORT_TITLE
 import io.github.w3irdrobot.damnyou15s.ui.theme.Palette
 import io.github.w3irdrobot.damnyou15s.ui.theme.Spacing
 
@@ -38,14 +39,12 @@ private val FIRST_LABEL_TOP_PADDING = 8.dp
 private val LIST_ROW_HEIGHT = 52.dp
 private val DISTANCE_SETTINGS = listOf(DistanceUnit.MI, DistanceUnit.KM)
 
-/**
- * The unit choices, the default rest, and the version (frame RQ34pIKr8v).
- * Import, export, and restore arrive with their slices.
- */
+/** The unit choices, default rest, StrengthLog import, and version (frame RQ34pIKr8v). */
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel,
     version: String,
+    onOpenImport: () -> Unit,
     onBack: () -> Unit,
 ) {
     val units by viewModel.units.collectAsStateWithLifecycle()
@@ -81,6 +80,8 @@ fun SettingsScreen(
                 meta = formatSetDuration(restSeconds),
                 onClick = { showDefaultRest = true },
             )
+            SectionLabel("Your data")
+            ListRow(title = IMPORT_TITLE, onClick = onOpenImport)
             SectionLabel("About")
             ListRow(title = "Version", meta = version)
         }
@@ -101,7 +102,7 @@ fun SettingsScreen(
 @Composable
 private fun ListRow(
     title: String,
-    meta: String,
+    meta: String? = null,
     onClick: (() -> Unit)? = null,
 ) {
     val rowModifier =
@@ -120,6 +121,8 @@ private fun ListRow(
             modifier = Modifier.weight(1f),
             style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
         )
-        Text(meta, style = MaterialTheme.typography.bodyMedium, color = Palette.inkMuted)
+        if (meta != null) {
+            Text(meta, style = MaterialTheme.typography.bodyMedium, color = Palette.inkMuted)
+        }
     }
 }
