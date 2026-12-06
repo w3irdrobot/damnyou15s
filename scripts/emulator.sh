@@ -25,6 +25,16 @@ readonly BOOT_TIMEOUT_SECONDS=300
 readonly CONSOLE_PORT=5556
 readonly EMULATOR_SERIAL="emulator-$CONSOLE_PORT"
 
+# How long stop waits for the emulator to leave adb after the kill.
+readonly DISCONNECT_TIMEOUT_SECONDS=10
+
+# The emulator, its network simulator, and adb leave android-$USER, netsim.ini*,
+# and adb.*.log in $TMPDIR. stop removes them only when $TMPDIR resolves to a
+# directory of its own that `nix develop` made for this shell, such as
+# /tmp/nix-shell.AbC123 or one nested inside it. Anywhere else, /tmp included,
+# other sessions keep their files there too, so it is left alone.
+readonly SHELL_TMPDIR_PATTERN='^/tmp/nix-shell\.[^/]+(/nix-shell\.[^/]+)*$'
+
 require_dev_shell() {
 	if [[ -z "${DY15_EMULATOR_SDK:-}" || -z "${ANDROID_AVD_HOME:-}" ]]; then
 		printf 'Run this inside the dev shell: nix develop -c %s\n' "$0" >&2
@@ -50,6 +60,24 @@ configure_api() {
 
 emulator_adb() {
 	adb -s "$EMULATOR_SERIAL" "$@"
+}
+
+remove_scratch() {
+	local dir
+	if ! dir=$(realpath -e -- "${TMPDIR:-}" 2>/dev/null); then
+		printf 'TMPDIR is unset or missing; the emulator scratch is not cleaned up.\n' >&2
+		return 0
+	fi
+	if [[ ! "$dir" =~ $SHELL_TMPDIR_PATTERN ]]; then
+		printf 'TMPDIR is %s, not a nix-shell directory of its own; the emulator scratch is not cleaned up.\n' \
+			"$dir" >&2
+		return 0
+	fi
+	local path
+	while IFS= read -r path; do
+		rm -rf -- "$path"
+	done < <(find "$dir" -mindepth 1 -maxdepth 1 \
+		\( -name "android-$USER" -o -name 'netsim.ini*' -o -name 'adb.*.log' \))
 }
 
 # Rewritten on every start so a change to the profile reaches existing AVDs.
@@ -120,9 +148,16 @@ start() {
 }
 
 stop() {
-	emulator_adb emu kill
-	# The kill returns before the emulator exits; wait so the next job starts clean.
-	emulator_adb wait-for-disconnect
+	local status=0
+	# A kill that fails, or an emulator that already exited, still leaves the
+	# scratch to clear, so the status is kept and the cleanup always runs.
+	emulator_adb emu kill || status=$?
+	# The kill returns before the emulator exits. The wait is bounded: a console
+	# kill that failed can leave the ADB transport connected, and this must not
+	# hang on a disconnect that will not come.
+	timeout "$DISCONNECT_TIMEOUT_SECONDS" adb -s "$EMULATOR_SERIAL" wait-for-disconnect || true
+	remove_scratch
+	return "$status"
 }
 
 main() {
