@@ -2,6 +2,7 @@ package io.github.w3irdrobot.damnyou15s.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,6 +14,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.contentDescription
@@ -47,6 +49,11 @@ private val UNIT_GAP = 4.dp
  * "1   225 lb   ×   5 reps", "1   1.25 mi   9:41", "1   1:30", or "1   Done"
  * for a distance or timed set logged blank (D-020). [onClick] makes the row
  * open the set's editor; [selected] highlights the row being edited.
+ *
+ * A set that is one of the movement's records (D-018) tints the row and
+ * carries the PR pill; the marker outlasts a tap, so a record being edited
+ * keeps its tint. [popRecord] pops the pill once, as when the set was just
+ * logged.
  */
 @Composable
 fun SetRow(
@@ -55,6 +62,8 @@ fun SetRow(
     units: DisplayUnits,
     modifier: Modifier = Modifier,
     selected: Boolean = false,
+    isRecord: Boolean = false,
+    popRecord: Boolean = false,
     onClick: (() -> Unit)? = null,
 ) {
     var row =
@@ -62,30 +71,45 @@ fun SetRow(
             .fillMaxWidth()
             .height(ROW_HEIGHT)
             .clip(RoundedCornerShape(Radius.md))
-    if (selected) {
+    if (isRecord) {
+        row = row.background(Palette.prDim)
+    } else if (selected) {
         row = row.background(Palette.surfaceHigh)
     }
     if (onClick != null) {
-        row = row.clickable(onClick = onClick).semantics { contentDescription = "Set ${set.position}" }
+        row =
+            row.clickable(onClick = onClick).semantics {
+                contentDescription = "Set ${set.position}" + if (isRecord) ", PR" else ""
+            }
     }
-    Row(
-        modifier =
-            row.padding(start = 12.dp, top = 8.dp, end = 12.dp),
-    ) {
-        Text(
-            text = set.position.toString(),
-            modifier = Modifier.width(INDEX_WIDTH).alignByBaseline(),
-            style = MaterialTheme.typography.bodyMedium,
-            color = Palette.inkFaint,
-        )
-        if (set.isBlank) {
-            DoneValues()
-            return@Row
+    Box(row) {
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(start = 12.dp, top = 8.dp, end = 12.dp),
+        ) {
+            Text(
+                text = set.position.toString(),
+                modifier = Modifier.width(INDEX_WIDTH).alignByBaseline(),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Palette.inkFaint,
+            )
+            if (set.isBlank) {
+                DoneValues()
+                return@Row
+            }
+            when (kind) {
+                MovementKind.WEIGHT_REPS -> WeightRepsValues(set, units)
+                MovementKind.DISTANCE -> DistanceValues(set, units)
+                MovementKind.TIME -> TimeValue(set.durationSeconds)
+            }
         }
-        when (kind) {
-            MovementKind.WEIGHT_REPS -> WeightRepsValues(set, units)
-            MovementKind.DISTANCE -> DistanceValues(set, units)
-            MovementKind.TIME -> TimeValue(set.durationSeconds)
+        if (isRecord) {
+            PrBadge(
+                modifier = Modifier.align(Alignment.CenterEnd).padding(end = 12.dp),
+                pop = popRecord,
+            )
         }
     }
 }

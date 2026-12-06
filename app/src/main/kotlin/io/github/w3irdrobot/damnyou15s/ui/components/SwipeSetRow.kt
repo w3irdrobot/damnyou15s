@@ -10,7 +10,11 @@ import io.github.w3irdrobot.damnyou15s.format.DisplayUnits
 import io.github.w3irdrobot.damnyou15s.ui.theme.Palette
 import io.github.w3irdrobot.damnyou15s.ui.theme.Radius
 
-/** A set row in a card that swipes left to delete (see [SwipeToDelete]); tapping it opens the set editor. */
+/**
+ * A set row in a card that swipes left to delete (see [SwipeToDelete]);
+ * tapping it opens the set editor. A set that is one of the movement's records
+ * keeps its tint and PR pill while it swipes (D-018).
+ */
 @Composable
 fun SwipeSetRow(
     set: SetEntry,
@@ -20,6 +24,8 @@ fun SwipeSetRow(
     onClick: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
+    isRecord: Boolean = false,
+    popRecord: Boolean = false,
 ) {
     val shape = RoundedCornerShape(Radius.md)
     SwipeToDelete(
@@ -32,6 +38,8 @@ fun SwipeSetRow(
                 kind = kind,
                 units = units,
                 selected = selected,
+                isRecord = isRecord,
+                popRecord = popRecord,
                 onClick = onClick,
                 // Opaque, so only the part that has slid away shows the delete background.
                 modifier = Modifier.background(Palette.surface, shape),
