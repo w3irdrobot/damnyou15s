@@ -8,6 +8,7 @@ import io.github.w3irdrobot.damnyou15s.format.formatDay
 import io.github.w3irdrobot.damnyou15s.format.formatDuration
 import io.github.w3irdrobot.damnyou15s.format.formatMonth
 import io.github.w3irdrobot.damnyou15s.format.setCount
+import io.github.w3irdrobot.damnyou15s.records.Records
 import io.github.w3irdrobot.damnyou15s.ui.components.PendingUndo
 import io.github.w3irdrobot.damnyou15s.ui.components.UndoTracker
 import kotlinx.coroutines.flow.SharingStarted
@@ -25,6 +26,8 @@ data class HistoryItem(
     val duration: String,
     val movements: String,
     val sets: String,
+    /** The workout's record sets; the card shows a PR badge when there are any. */
+    val prCount: Int,
 )
 
 data class HistoryMonth(
@@ -50,9 +53,14 @@ class HistoryViewModel(
     private val clock: Clock,
 ) : ViewModel() {
     val uiState: StateFlow<HistoryUiState> =
-        repository.finishedWorkouts
-            .map { workouts ->
-                if (workouts.isEmpty()) HistoryUiState.Empty else HistoryUiState.Workouts(groupByMonth(workouts))
+        repository.allWorkouts
+            .map { allWorkouts ->
+                val finished = allWorkouts.filter { it.workout.endedAt != null }
+                if (finished.isEmpty()) {
+                    HistoryUiState.Empty
+                } else {
+                    HistoryUiState.Workouts(groupByMonth(finished, allWorkouts))
+                }
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), HistoryUiState.Loading)
 
     /** The pending undo for the last delete; the screen shows it as a snackbar. */
@@ -71,12 +79,25 @@ class HistoryViewModel(
         }
     }
 
-    private fun groupByMonth(workouts: List<WorkoutWithMovements>): List<HistoryMonth> =
-        workouts
+    private fun groupByMonth(
+        finished: List<WorkoutWithMovements>,
+        allWorkouts: List<WorkoutWithMovements>,
+    ): List<HistoryMonth> {
+        // Records are judged over every set of the movement, the active
+        // workout's included: an import can be logged later than a set logged
+        // in the active workout. One pass per movement over data in hand.
+        val recordIds = Records.recordSetIds(allWorkouts)
+        return finished
             .groupBy { YearMonth.from(it.workout.startedAt.atZone(clock.zone)) }
-            .map { (month, monthWorkouts) -> HistoryMonth(formatMonth(month), monthWorkouts.map(::toItem)) }
+            .map { (month, monthWorkouts) ->
+                HistoryMonth(formatMonth(month), monthWorkouts.map { toItem(it, recordIds) })
+            }
+    }
 
-    private fun toItem(workout: WorkoutWithMovements): HistoryItem {
+    private fun toItem(
+        workout: WorkoutWithMovements,
+        recordIds: Map<Long, Set<Long>>,
+    ): HistoryItem {
         val startedAt = workout.workout.startedAt
         val endedAt = workout.workout.endedAt ?: startedAt
         return HistoryItem(
@@ -85,6 +106,10 @@ class HistoryViewModel(
             duration = formatDuration(Duration.between(startedAt, endedAt)),
             movements = workout.movements.joinToString(", ") { it.movement.name },
             sets = setCount(workout.setCount),
+            prCount =
+                workout.movements.sumOf { entry ->
+                    entry.sets.count { it.id in recordIds[entry.movement.id].orEmpty() }
+                },
         )
     }
 }

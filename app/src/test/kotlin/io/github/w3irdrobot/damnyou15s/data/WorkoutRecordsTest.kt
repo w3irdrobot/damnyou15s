@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import io.github.w3irdrobot.damnyou15s.records.Records
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -163,6 +164,30 @@ class WorkoutRecordsTest {
 
             assertEquals(setOf(bench, plank), records.keys)
             assertEquals(setOf(benchSet), records[bench])
+            // Plank has never been logged before, so this session carries no marker.
+            assertEquals(emptySet<Long>(), records[plank])
+        }
+
+    @Test
+    fun recordSetIdsOfAWholeHistoryMatchThePerMovementLookups() =
+        runTest {
+            logBench(NOV_24, listOf(5))
+            val second = logBench(NOV_27, listOf(6, 8))
+            val workoutId = repository.startWorkout()
+            val bench = seededId(BENCH_PRESS)
+            val plank = seededId(PLANK)
+            val benchEntry = repository.addMovement(workoutId, bench)
+            val plankEntry = repository.addMovement(workoutId, plank)
+            val benchSet = repository.logSet(benchEntry, SetValues.WeightReps(weightGrams = GRAMS_225_LB, reps = 9))
+            repository.logSet(plankEntry, SetValues.Time(durationSeconds = 90))
+            repository.finishWorkout(workoutId)
+
+            val records = Records.recordSetIds(repository.allWorkouts.first())
+
+            assertEquals(setOf(bench, plank), records.keys)
+            // The whole-history pass finds the same records as the per-movement lookup.
+            assertEquals(setOf(second.first(), second.last(), benchSet), records[bench])
+            assertEquals(repository.recordSetIds(bench, MovementKind.WEIGHT_REPS), records[bench])
             // Plank has never been logged before, so this session carries no marker.
             assertEquals(emptySet<Long>(), records[plank])
         }

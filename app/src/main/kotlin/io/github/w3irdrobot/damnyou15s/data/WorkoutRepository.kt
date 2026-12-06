@@ -24,6 +24,9 @@ class WorkoutRepository(
 
     val finishedWorkouts: Flow<List<WorkoutWithMovements>> = workoutDao.observeFinished()
 
+    /** Every workout, the active one included, for records judged over the whole history. */
+    val allWorkouts: Flow<List<WorkoutWithMovements>> = workoutDao.observeAll()
+
     val latestFinishedWorkout: Flow<Workout?> = workoutDao.observeLatestFinished()
 
     val movements: Flow<List<MovementUsage>> = movementDao.observeUsage().onStart { seedMovements() }

@@ -117,6 +117,7 @@ private fun WorkoutList(
                         duration = workout.duration,
                         movements = workout.movements,
                         sets = workout.sets,
+                        prCount = workout.prCount,
                         onClick = { onOpenWorkout(workout.workoutId) },
                     )
                 }

@@ -23,6 +23,11 @@ abstract class WorkoutDao {
     @Query("SELECT * FROM Workout WHERE endedAt IS NOT NULL ORDER BY startedAt DESC")
     abstract fun observeFinished(): Flow<List<WorkoutWithMovements>>
 
+    /** Every workout, the active one included, newest started first. */
+    @Transaction
+    @Query("SELECT * FROM Workout ORDER BY startedAt DESC")
+    abstract fun observeAll(): Flow<List<WorkoutWithMovements>>
+
     @Query("SELECT * FROM Workout WHERE endedAt IS NOT NULL ORDER BY startedAt DESC LIMIT 1")
     abstract fun observeLatestFinished(): Flow<Workout?>
 

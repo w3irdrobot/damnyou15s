@@ -117,6 +117,7 @@ fun WorkoutDetailScreen(
                                     set = set,
                                     kind = movement.kind,
                                     units = movement.units,
+                                    isRecord = set.id in movement.records,
                                     selected = set.id == editingSetId,
                                     onClick = { editingSetId = set.id },
                                     onDelete = { viewModel.deleteSet(set) },

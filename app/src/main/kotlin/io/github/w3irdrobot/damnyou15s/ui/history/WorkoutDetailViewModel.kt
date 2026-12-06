@@ -12,8 +12,7 @@ import io.github.w3irdrobot.damnyou15s.format.DisplayUnits
 import io.github.w3irdrobot.damnyou15s.format.formatDay
 import io.github.w3irdrobot.damnyou15s.format.formatDuration
 import io.github.w3irdrobot.damnyou15s.format.formatTimeRange
-import io.github.w3irdrobot.damnyou15s.format.movementCount
-import io.github.w3irdrobot.damnyou15s.format.setCount
+import io.github.w3irdrobot.damnyou15s.format.workoutCounts
 import io.github.w3irdrobot.damnyou15s.ui.components.PendingUndo
 import io.github.w3irdrobot.damnyou15s.ui.components.UndoTracker
 import kotlinx.coroutines.flow.SharingStarted
@@ -35,6 +34,8 @@ data class DetailMovement(
     val units: DisplayUnits,
     /** The movement's note, shown under its name. */
     val note: String?,
+    /** The movement's record set ids from its whole history; this workout's sets among them carry the marker. */
+    val records: Set<Long>,
 )
 
 data class WorkoutDetailUiState(
@@ -42,7 +43,7 @@ data class WorkoutDetailUiState(
     val title: String,
     /** "5:32 to 6:35 PM · 1 hr 3 min" */
     val times: String,
-    /** "4 movements · 13 sets" */
+    /** "4 movements · 13 sets · 2 PRs"; the PR count appears only when there are records. */
     val counts: String,
     /** The raw bounds, for the start and end editor. */
     val startedAt: Instant,
@@ -77,7 +78,7 @@ class WorkoutDetailViewModel(
         ) { workout, units -> workout?.let { toDetail(it, units) } }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), null)
 
-    private fun toDetail(
+    private suspend fun toDetail(
         workout: WorkoutWithMovements,
         units: DisplayUnits,
     ): WorkoutDetailUiState? {
@@ -85,6 +86,7 @@ class WorkoutDetailViewModel(
         val endedAt = workout.workout.endedAt ?: return null
         val range = formatTimeRange(startedAt, endedAt, clock.zone)
         val duration = formatDuration(Duration.between(startedAt, endedAt))
+        val recordIds = repository.recordSetIds(workout)
         val movements =
             workout.movements.map { entry ->
                 DetailMovement(
@@ -94,12 +96,16 @@ class WorkoutDetailViewModel(
                     sets = entry.sets,
                     units = units.forScale(entry.movement.distanceScale),
                     note = entry.workoutMovement.note,
+                    records = recordIds[entry.movement.id].orEmpty(),
                 )
             }
+        // records holds the movement's whole-history record ids, so the count
+        // is this workout's sets among them, not the size of the map's sets.
+        val recordTotal = movements.sumOf { movement -> movement.sets.count { it.id in movement.records } }
         return WorkoutDetailUiState(
             title = formatDay(startedAt, clock.instant(), clock.zone),
             times = "$range · $duration",
-            counts = "${movementCount(movements.size)} · ${setCount(workout.setCount)}",
+            counts = workoutCounts(movements.size, workout.setCount, recordTotal),
             startedAt = startedAt,
             endedAt = endedAt,
             note = workout.workout.note,

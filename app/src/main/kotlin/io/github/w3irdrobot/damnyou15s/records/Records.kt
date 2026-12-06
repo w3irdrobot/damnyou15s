@@ -2,6 +2,7 @@ package io.github.w3irdrobot.damnyou15s.records
 
 import io.github.w3irdrobot.damnyou15s.data.MovementKind
 import io.github.w3irdrobot.damnyou15s.data.SetEntry
+import io.github.w3irdrobot.damnyou15s.data.WorkoutWithMovements
 
 /**
  * Which of a movement's sets are personal records (D-018, D-020). Records are
@@ -46,6 +47,29 @@ object Records {
             earlier.add(set)
         }
         return records
+    }
+
+    /**
+     * Each movement's record set ids over [allWorkouts], which must hold
+     * every workout that logged the movement, finished and active alike, in
+     * any order. The History list shows only finished workouts but must pass
+     * the active one too: an imported finished workout can be logged later
+     * than a set logged in the active one, so leaving either out changes
+     * which sets are records. The rule then runs once per movement over the
+     * data in hand, instead of a query per movement per workout.
+     */
+    fun recordSetIds(allWorkouts: List<WorkoutWithMovements>): Map<Long, Set<Long>> {
+        val kindByMovement = HashMap<Long, MovementKind>()
+        val historyByMovement = HashMap<Long, MutableList<SetEntry>>()
+        for (workout in allWorkouts) {
+            for (entry in workout.movements) {
+                kindByMovement.putIfAbsent(entry.movement.id, entry.movement.kind)
+                historyByMovement.getOrPut(entry.movement.id) { mutableListOf() }.addAll(entry.sets)
+            }
+        }
+        return historyByMovement.mapValues { (movementId, history) ->
+            recordSetIds(history, kindByMovement.getValue(movementId))
+        }
     }
 
     /** The number a set of [kind] competes on, or null when it was logged without one. */
