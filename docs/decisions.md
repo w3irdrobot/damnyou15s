@@ -445,12 +445,11 @@ Added during slice 006 (PM calls):
   the user did not delete is ever deleted.
 Added during slice 011 (PM calls):
 
-- When an imported name matches a movement of a different kind, the import
-  changes the movement's kind if it has no logged sets (the design's rule);
-  otherwise it creates a custom movement named "<Name> (timed)", "(distance)",
-  or "(weight)" of the right kind, reused on later imports. The preview lists
-  both cases. (Bundled "Flutter Kicks" is weight × reps; StrengthLog logs it
-  timed.)
+- The import never changes an existing movement's kind. When an imported name
+  matches a movement of a different kind, those rows go to a custom movement
+  named "<Name> (timed)", "(distance)", or "(weight)" of the right kind, reused
+  on later imports and listed in the preview. Alex: Flutter Kicks stays
+  weight × reps (StrengthLog logged it timed).
 - Imported body weight entries keep their source timestamps; the
   no-future-date rule applies to manual entry only.
 
