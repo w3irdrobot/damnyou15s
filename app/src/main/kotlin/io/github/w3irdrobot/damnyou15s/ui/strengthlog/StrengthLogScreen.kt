@@ -125,6 +125,7 @@ internal fun StrengthLogScreen(
                 Failure(
                     title = "That file couldn't be read",
                     message = "${current.name} doesn't look like a StrengthLog export. Nothing was imported.",
+                    reason = current.reason,
                     hint = "Pick the workouts or body measurements CSV that StrengthLog saved.",
                     onChooseFile = chooseFile,
                 )
@@ -165,6 +166,7 @@ private fun Failure(
     message: String,
     hint: String,
     onChooseFile: () -> Unit,
+    reason: String? = null,
 ) {
     Column(
         Modifier.verticalScroll(rememberScrollState()).padding(Spacing.s6),
@@ -172,6 +174,7 @@ private fun Failure(
     ) {
         Text(title, style = MaterialTheme.typography.titleLarge, color = Palette.danger)
         ImportParagraph(message)
+        reason?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Palette.inkMuted) }
         ImportParagraph(hint)
         AppButton(
             "Choose another file",

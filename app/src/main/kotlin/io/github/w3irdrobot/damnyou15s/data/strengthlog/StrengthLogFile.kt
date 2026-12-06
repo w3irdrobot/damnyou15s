@@ -111,22 +111,104 @@ private val MEASUREMENT_HEADER = listOf("type", "timestamp", "value", "unit")
 private val DURATION_PATTERN = Regex("([0-9]{2}):([0-5][0-9]):([0-5][0-9])")
 private val TIMESTAMP_PATTERN = Regex("[0-9]{13}")
 private val DECIMAL_PATTERN = Regex("[0-9]+(\\.[0-9]+)?")
+private val REPS_PATTERN = Regex("[0-9]{1,9}")
+
+/**
+ * A row the import refuses, named by its row number in the file so it can be
+ * found again: the header is row 1, the way a spreadsheet counts. The reason is
+ * one of this parser's own short sentences, never text from the file.
+ */
+internal class StrengthLogFileException(
+    val row: Int,
+    reason: String,
+    cause: Throwable? = null,
+) : IllegalArgumentException("Row $row: ${reason.replaceFirstChar { it.lowercase() }}", cause)
+
+/** The header is the file's first row, so the first data row is row 2. */
+private const val HEADER_ROW = 1
+private const val WRONG_COLUMN_COUNT = "wrong number of columns"
+private const val UNREADABLE_ROW = "unreadable row"
+private const val NUMBER_OUT_OF_RANGE = "number out of range"
 
 internal fun readStrengthLog(source: Reader): StrengthLogFile {
-    val records = csvRecords(source).iterator()
-    require(records.hasNext()) { "Empty CSV" }
-    val header = records.next()
-    val rows =
-        records.asSequence().map {
-            require(it.size == header.size) { "Wrong StrengthLog column count" }
-            it
+    val rows = numberedRecords(csvRecords(source)).iterator()
+    // Nothing at all in the file is the one refusal with no row to blame.
+    if (!rows.hasNext()) {
+        throw IllegalArgumentException("Empty file")
+    }
+    val header = rows.next()
+    val columns = header.second.size
+    return when (header.second) {
+        WORKOUT_HEADER -> {
+            StrengthLogFile.Workouts(rows.asSequence().mapParsed(columns) { workoutRow(it) }.toList())
         }
-    return when (header) {
-        WORKOUT_HEADER -> StrengthLogFile.Workouts(rows.map(::workoutRow).toList())
-        MEASUREMENT_HEADER -> StrengthLogFile.Measurements(rows.mapNotNull(::bodyWeightRow).toList())
-        else -> throw IllegalArgumentException("Unknown StrengthLog header")
+
+        MEASUREMENT_HEADER -> {
+            StrengthLogFile.Measurements(
+                rows
+                    .asSequence()
+                    .mapParsed(columns) { bodyWeightRow(it) }
+                    .filterNotNull()
+                    .toList(),
+            )
+        }
+
+        else -> {
+            throw StrengthLogFileException(header.first, "unknown header")
+        }
     }
 }
+
+/** The file's records with their row numbers, reading one at a time so a bad row is refused early. */
+private fun numberedRecords(records: Sequence<List<String>>): Sequence<Pair<Int, List<String>>> =
+    sequence {
+        val iterator = records.iterator()
+        var row = HEADER_ROW
+        var fields = nextRecord(iterator, row)
+        while (fields != null) {
+            yield(row to fields)
+            row++
+            fields = nextRecord(iterator, row)
+        }
+    }
+
+/** The next record, or null at the end of the file; a record the CSV reader refuses is named by its [row]. */
+private fun nextRecord(
+    records: Iterator<List<String>>,
+    row: Int,
+): List<String>? =
+    try {
+        if (records.hasNext()) records.next() else null
+    } catch (error: IllegalArgumentException) {
+        throw StrengthLogFileException(row, error.message ?: UNREADABLE_ROW, error)
+    }
+
+/** Each data row parsed by [parse], its row number carried into whatever it refuses. */
+private fun <T> Sequence<Pair<Int, List<String>>>.mapParsed(
+    columns: Int,
+    parse: (List<String>) -> T,
+): Sequence<T> =
+    map { (row, fields) ->
+        if (fields.size != columns) {
+            throw StrengthLogFileException(row, WRONG_COLUMN_COUNT)
+        }
+        atRow(row) { parse(fields) }
+    }
+
+/** Runs [parse] for row [row], naming the row in anything it refuses. */
+private inline fun <T> atRow(
+    row: Int,
+    parse: () -> T,
+): T =
+    try {
+        parse()
+    } catch (error: ArithmeticException) {
+        // A value too big for its stored integer unit, which the row's own
+        // range checks may not have reached yet.
+        throw StrengthLogFileException(row, NUMBER_OUT_OF_RANGE, error)
+    } catch (error: IllegalArgumentException) {
+        throw StrengthLogFileException(row, error.message ?: UNREADABLE_ROW)
+    }
 
 private fun workoutRow(fields: List<String>): WorkoutRow {
     fun field(column: WorkoutColumn) = fields[column.ordinal]
@@ -146,7 +228,7 @@ private fun workoutRow(fields: List<String>): WorkoutRow {
     val extraWeight = amount(field(WorkoutColumn.EXTRA_WEIGHT))
     val feet = amount(field(WorkoutColumn.FEET))
     val miles = amount(field(WorkoutColumn.MILES))
-    val reps = field(WorkoutColumn.REPS).takeIf(String::isNotEmpty)?.let(String::toInt)
+    val reps = field(WorkoutColumn.REPS).takeIf(String::isNotEmpty)?.let(::reps)
     val duration = field(WorkoutColumn.TIME).takeIf(String::isNotEmpty)?.let(::durationSeconds)
     val seconds = duration?.takeIf { it > 0 }
 
@@ -201,6 +283,12 @@ private fun bodyWeightRow(fields: List<String>): BodyWeight? {
     val grams = weightToGrams(amount, unit)
     require(grams > 0) { "Body weight must be positive" }
     return BodyWeight(measuredAt = timestamp(measuredAt), weightGrams = grams)
+}
+
+/** A set's repetitions, which the export writes as a whole number and this app refuses to guess at. */
+private fun reps(value: String): Int {
+    require(REPS_PATTERN.matches(value)) { "Reps must be a whole number" }
+    return value.toInt()
 }
 
 private fun timestamp(value: String): Instant {

@@ -81,7 +81,14 @@ class StrengthLogViewModelTest {
 
             viewModel.open(Uri.fromFile(file))
 
-            assertEquals(ImportScreenState.Unreadable(file.name), awaitState<ImportScreenState.Unreadable>())
+            // The damaged row is the file's last one, counted with the header as row 1.
+            val lastRow = damaged.lines().size
+            val state = awaitState<ImportScreenState.Unreadable>()
+
+            assertEquals(
+                ImportScreenState.Unreadable(file.name, reason = "Row $lastRow: wrong number of columns"),
+                state,
+            )
             assertEmptyLog()
         }
 

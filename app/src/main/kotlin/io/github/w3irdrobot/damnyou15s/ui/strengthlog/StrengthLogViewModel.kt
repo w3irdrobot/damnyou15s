@@ -4,6 +4,7 @@ import android.content.ContentResolver
 import android.database.sqlite.SQLiteException
 import android.net.Uri
 import android.provider.OpenableColumns
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.w3irdrobot.damnyou15s.data.UnitSettings
@@ -43,6 +44,8 @@ internal sealed interface ImportScreenState {
 
     data class Unreadable(
         val name: String,
+        /** The parser's reason, with the row it refused; null when the file could not be opened. */
+        val reason: String? = null,
     ) : ImportScreenState
 
     data object SaveFailed : ImportScreenState
@@ -77,15 +80,22 @@ internal class StrengthLogViewModel(
                 val plan = repository.preview(file, unit)
                 selected = file
                 state.value = ImportScreenState.Preview(name, plan)
-            } catch (_: IOException) {
+            } catch (error: IllegalArgumentException) {
+                // A refused row says why and where, on screen and in logcat: nobody
+                // else can run Alex's files, so this is the only report he can give.
+                Log.w(TAG, "refused $name: ${error.message}")
+                state.value = ImportScreenState.Unreadable(name, reason = error.message)
+            } catch (error: IOException) {
+                Log.w(TAG, "could not read $name", error)
                 state.value = ImportScreenState.Unreadable(name)
-            } catch (_: SecurityException) {
+            } catch (error: SecurityException) {
+                Log.w(TAG, "could not open $name", error)
                 state.value = ImportScreenState.Unreadable(name)
-            } catch (_: IllegalArgumentException) {
+            } catch (error: ArithmeticException) {
+                Log.w(TAG, "could not read $name", error)
                 state.value = ImportScreenState.Unreadable(name)
-            } catch (_: ArithmeticException) {
-                state.value = ImportScreenState.Unreadable(name)
-            } catch (_: SQLiteException) {
+            } catch (error: SQLiteException) {
+                Log.w(TAG, "could not save $name", error)
                 state.value = ImportScreenState.SaveFailed
             }
         }
@@ -138,5 +148,9 @@ internal class StrengthLogViewModel(
             val column = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
             if (column >= 0 && cursor.moveToFirst()) cursor.getString(column) else null
         } ?: uri.lastPathSegment ?: "That file"
+    }
+
+    private companion object {
+        const val TAG = "StrengthLogImport"
     }
 }
