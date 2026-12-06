@@ -118,4 +118,30 @@ class SetsTest {
         assertEquals("1 movement", movementCount(1))
         assertEquals("4 movements", movementCount(4))
     }
+
+    @Test
+    fun aWeightedRecordSpellsOutItsUnit() {
+        assertEquals("225 lb × 6", recordValue(weightSet(GRAMS_225_LB, 6), MovementKind.WEIGHT_REPS, POUNDS))
+    }
+
+    @Test
+    fun aBodyweightRecordReadsAsReps() {
+        assertEquals("8 reps", recordValue(weightSet(null, 8), MovementKind.WEIGHT_REPS, POUNDS))
+    }
+
+    @Test
+    fun distanceAndTimedRecordsReadAsOnASetRow() {
+        assertEquals(
+            "1.0 mi in 7:58",
+            recordValue(set(distanceMm = MM_PER_MILE, durationSeconds = 478), MovementKind.DISTANCE, MILES),
+        )
+        assertEquals("1:45", recordValue(set(durationSeconds = 105), MovementKind.TIME, POUNDS))
+    }
+
+    @Test
+    fun workoutCountsAddPrsOnlyWhenThereAreAny() {
+        assertEquals("4 movements · 13 sets · 2 PRs", workoutCounts(movements = 4, sets = 13, records = 2))
+        assertEquals("1 movement · 1 set · 1 PR", workoutCounts(movements = 1, sets = 1, records = 1))
+        assertEquals("1 movement · 1 set", workoutCounts(movements = 1, sets = 1, records = 0))
+    }
 }

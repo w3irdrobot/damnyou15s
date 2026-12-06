@@ -9,9 +9,10 @@ import io.github.w3irdrobot.damnyou15s.format.DisplayUnits
 import io.github.w3irdrobot.damnyou15s.format.formatDay
 import io.github.w3irdrobot.damnyou15s.format.formatElapsed
 import io.github.w3irdrobot.damnyou15s.format.formatTimeRange
-import io.github.w3irdrobot.damnyou15s.format.movementCount
+import io.github.w3irdrobot.damnyou15s.format.recordValue
 import io.github.w3irdrobot.damnyou15s.format.setCount
 import io.github.w3irdrobot.damnyou15s.format.setsSummary
+import io.github.w3irdrobot.damnyou15s.format.workoutCounts
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -26,15 +27,22 @@ data class SummaryMovement(
     val count: String,
 )
 
+data class SummaryRecord(
+    val name: String,
+    val value: String,
+)
+
 data class StopSummaryUiState(
     /** "Tue, Dec 1 · 5:32 to 6:35 PM" */
     val dateAndTimes: String,
     /** "1:02:44" */
     val duration: String,
-    /** "4 movements · 13 sets" */
+    /** "4 movements · 13 sets · 2 PRs"; the PR count appears only when there are records. */
     val counts: String,
     /** The workout's note, shown when it has one; the button below edits it. */
     val note: String?,
+    /** The workout's record sets in movement then set order; empty when it set none. */
+    val records: List<SummaryRecord>,
     val movements: List<SummaryMovement>,
 )
 
@@ -59,7 +67,7 @@ class StopSummaryViewModel(
         viewModelScope.launch { repository.updateWorkoutNote(workoutId, note) }
     }
 
-    private fun summarize(
+    private suspend fun summarize(
         workout: WorkoutWithMovements,
         units: DisplayUnits,
     ): StopSummaryUiState? {
@@ -67,6 +75,19 @@ class StopSummaryViewModel(
         val endedAt = workout.workout.endedAt ?: return null
         val day = formatDay(startedAt, clock.instant(), clock.zone)
         val range = formatTimeRange(startedAt, endedAt, clock.zone)
+        val recordIds = repository.recordSetIds(workout)
+        val records =
+            workout.movements.flatMap { entry ->
+                val movementUnits = units.forScale(entry.movement.distanceScale)
+                entry.sets
+                    .filter { it.id in recordIds[entry.movement.id].orEmpty() }
+                    .map { set ->
+                        SummaryRecord(
+                            name = entry.movement.name,
+                            value = recordValue(set, entry.movement.kind, movementUnits),
+                        )
+                    }
+            }
         val movements =
             workout.movements.map { entry ->
                 val movementUnits = units.forScale(entry.movement.distanceScale)
@@ -79,8 +100,9 @@ class StopSummaryViewModel(
         return StopSummaryUiState(
             dateAndTimes = "$day · $range",
             duration = formatElapsed(Duration.between(startedAt, endedAt)),
-            counts = "${movementCount(movements.size)} · ${setCount(workout.setCount)}",
+            counts = workoutCounts(movements.size, workout.setCount, records.size),
             note = workout.workout.note,
+            records = records,
             movements = movements,
         )
     }

@@ -8,6 +8,7 @@ import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -29,10 +30,10 @@ private const val SHARE_TOLERANCE = 0.05f
 private const val FRAME_MILLIS = 16L
 
 /**
- * Personal record markers through the real app, on a set as it is logged
- * (D-018). Each test starts from a fresh install, so it logs the history its
- * records beat first. Animations are on, as on a phone, so the tag's pop
- * really runs.
+ * Personal record markers through the real app: on a set as it is logged, and
+ * in the stop summary's Records block (D-018). Each test starts from a fresh
+ * install, so it logs the history its records beat first. Animations are on,
+ * as on a phone, so the tag's pop really runs.
  */
 @RunWith(AndroidJUnit4::class)
 class PrMarkersTest {
@@ -147,5 +148,19 @@ class PrMarkersTest {
         val settledWidth = prTagIn("Set 1, PR").width()
 
         assertEquals(POP_FROM_SHARE, firstFrameWidth / settledWidth, SHARE_TOLERANCE)
+    }
+
+    @Test
+    fun theStopSummaryListsTheWorkoutsRecords() {
+        logTwoBenchRecordsAndARepeat()
+
+        finishWorkout()
+
+        compose.onNodeWithText("1 movement · 3 sets · 2 PRs").assertIsDisplayed()
+        compose.onNodeWithText("RECORDS").assertIsDisplayed()
+        compose.onNodeWithText("235 lb × 5").assertIsDisplayed()
+        compose.onNodeWithText("235 lb × 6").assertIsDisplayed()
+        // Each record's line carries its own tag; nothing else on the summary does.
+        compose.onAllNodesWithText("PR", useUnmergedTree = true).assertCountEquals(2)
     }
 }
