@@ -95,10 +95,16 @@ class MovementPickerTest {
         compose.startWorkout()
         openPicker()
         compose.searchMovements(PLAIN_BENCH)
-        compose.waitForText(LATER_BENCH)
+        compose.waitUntil(WAIT_MILLIS) { compose.isKeypadShowing() }
+
+        // The keypad leaves about nine matches on screen, and this name has more
+        // than that, so the results are scrolled to rather than waited for.
+        val results = compose.onNode(hasScrollToIndexAction())
+        results.performScrollToNode(hasText(LATER_BENCH))
+        compose.onNodeWithText(LATER_BENCH).assertIsDisplayed()
 
         val createRow = hasText("Create “$PLAIN_BENCH”")
-        compose.onNode(hasScrollToIndexAction()).performScrollToNode(createRow)
+        results.performScrollToNode(createRow)
         compose.onNode(createRow).performClick()
         compose.waitForText("New movement")
         // The search's keypad goes down as the sheet opens, and moves its buttons.

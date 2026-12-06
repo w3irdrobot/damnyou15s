@@ -474,6 +474,8 @@ class DoubleTapTest {
         compose.waitForText("Create “Landmine Twist”")
         compose.tapTwice(compose.onNodeWithText("Create “Landmine Twist”"))
         compose.waitForText("Create and add")
+        // The search's keypad goes down as the sheet opens and moves its buttons.
+        compose.waitUntil(WAIT_MILLIS) { !compose.isKeypadShowing() }
 
         compose.tapTwice(compose.onNodeWithText("Create and add"))
 

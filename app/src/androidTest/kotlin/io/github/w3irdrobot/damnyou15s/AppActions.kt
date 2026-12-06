@@ -11,6 +11,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.IdlingResource
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -21,9 +22,11 @@ import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.printToLog
 import androidx.compose.ui.unit.toSize
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -80,8 +83,19 @@ internal fun ComposeTestRule.waitForText(
     substring: Boolean = false,
     timeoutMillis: Long = WAIT_MILLIS,
 ) {
-    waitUntil(timeoutMillis) { onAllNodes(hasText(text, substring = substring)).fetchSemanticsNodes().isNotEmpty() }
+    try {
+        waitUntil(timeoutMillis) {
+            onAllNodes(hasText(text, substring = substring)).fetchSemanticsNodes().isNotEmpty()
+        }
+    } catch (error: ComposeTimeoutException) {
+        // Say what was on screen instead, in logcat, under the tag below.
+        onRoot().printToLog(MISSING_TEXT_TAG)
+        throw AssertionError("'$text' never appeared within $timeoutMillis ms", error)
+    }
 }
+
+/** The logcat tag a failed [waitForText] prints the screen under. */
+internal const val MISSING_TEXT_TAG = "MissingText"
 
 /** Grants what the notification needs on API 33+, as if the user had allowed it. */
 internal fun grantNotificationPermission() {
@@ -186,10 +200,10 @@ internal fun AppRule.awaitStill(
     withTheKeypad: Boolean = false,
 ): Rect {
     val frames = FrameCounter()
+    var bounds = Rect.Zero
+    var keypadTop: Float? = null
+    var stillSince = SystemClock.uptimeMillis()
     try {
-        var bounds = Rect.Zero
-        var keypadTop: Float? = null
-        var stillSince = 0L
         var framesBefore = 0
         waitUntil(WAIT_MILLIS) {
             val nowBounds = node.boundsOnScreen()
@@ -205,6 +219,14 @@ internal fun AppRule.awaitStill(
             inPlace && now - stillSince >= STILL_MILLIS && frames.count - framesBefore >= STILL_FRAMES
         }
         return bounds
+    } catch (error: ComposeTimeoutException) {
+        // A bare 30 s timeout says nothing about which half of the wait failed.
+        val keypad = if (isKeypadShowing()) "up" else "down"
+        throw AssertionError(
+            "The target never held still: last bounds $bounds, keypad $keypad, " +
+                "keypad top $keypadTop, keypad required $withTheKeypad",
+            error,
+        )
     } finally {
         frames.stop()
     }
@@ -289,10 +311,16 @@ internal fun AppRule.typeKeys(
     keys.forEach { key -> node.performTextInput(key.toString()) }
 }
 
+/**
+ * Taps the Log button once it has stopped moving, which the keypad opening or
+ * closing above it does. The keypad is not required: typing into a field
+ * focuses it, but the emulator's hardware keyboard means the keypad may stay
+ * down, and a Log tap that waited for one would hang.
+ */
 internal fun AppRule.logSet(number: Int) {
     val button = "Log set $number"
     waitForText(button)
-    onNodeWithText(button).performClick()
+    clickWhenStill(onNodeWithText(button))
     waitForText("Log set ${number + 1}")
     Thread.sleep(LOG_COOLDOWN_MILLIS)
 }
@@ -301,7 +329,7 @@ internal fun AppRule.logSet(number: Int) {
 internal fun AppRule.logSetAsDone(number: Int) {
     val button = "Log set $number as done"
     waitForText(button)
-    onNodeWithText(button).performClick()
+    clickWhenStill(onNodeWithText(button))
     waitForText("Log set ${number + 1} as done")
     Thread.sleep(LOG_COOLDOWN_MILLIS)
 }

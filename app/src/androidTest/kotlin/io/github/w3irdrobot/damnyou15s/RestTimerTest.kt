@@ -56,8 +56,7 @@ class RestTimerTest {
         compose.typeSet(weight = "225", reps = "5")
 
         val beforeLog = Instant.now()
-        compose.onNodeWithText("Log set 1").performClick()
-        compose.waitForText("Log set 2")
+        compose.logSet(1)
         compose.waitForText("REST")
 
         val initial = waitForRest()
@@ -138,8 +137,7 @@ class RestTimerTest {
         compose.startWorkout()
         compose.addMovement(BENCH_PRESS)
         compose.typeSet(weight = "225", reps = "5")
-        compose.onNodeWithText("Log set 1").performClick()
-        compose.waitForText("Log set 2")
+        compose.logSet(1)
 
         closeKeypad()
         pressBack()
@@ -195,7 +193,7 @@ class RestTimerTest {
         compose.startWorkout()
         compose.addMovement(BENCH_PRESS)
         compose.typeSet(weight = "225", reps = "5")
-        compose.onNodeWithText("Log set 1").performClick()
+        compose.logSet(1)
         waitForRest()
 
         shell("input keyevent KEYCODE_SLEEP")

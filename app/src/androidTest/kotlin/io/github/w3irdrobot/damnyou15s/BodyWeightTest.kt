@@ -259,7 +259,7 @@ class BodyWeightTest {
         compose.waitForText("Save")
         val today = LocalDate.now(ZONE)
         val tomorrow = today.plusDays(1)
-        compose.onNodeWithText("Date").performClick()
+        compose.clickWhenStill(compose.onNodeWithText("Date"), withTheKeypad = true)
         compose.waitForText("Select date")
         if (tomorrow.month != today.month) {
             compose.onNodeWithContentDescription("Change to next month").performClick()
@@ -407,7 +407,7 @@ class BodyWeightTest {
      * 2026"); the emulator runs en-US, so match that pattern.
      */
     private fun pickDay(day: LocalDate) {
-        compose.onNodeWithText("Date").performClick()
+        compose.clickWhenStill(compose.onNodeWithText("Date"), withTheKeypad = true)
         compose.waitForText("Select date")
         var visible = LocalDate.now(ZONE).withDayOfMonth(1)
         while (visible.isAfter(day.withDayOfMonth(1))) {
