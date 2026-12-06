@@ -7,6 +7,7 @@ import android.view.Choreographer
 import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -337,9 +338,11 @@ internal suspend fun WorkoutRepository.activeSets() =
 private const val SWIPE_STEPS = 16
 
 /** Drags the row named [contentDescription] from right to left, the way a thumb would. */
-internal fun AppRule.swipeLeft(contentDescription: String) {
-    val node = onNodeWithContentDescription(contentDescription).fetchSemanticsNode()
-    val bounds = node.boundsInWindow
+internal fun AppRule.swipeLeft(contentDescription: String) = swipeLeft(onNodeWithContentDescription(contentDescription))
+
+/** Drags [node], across its whole width, from right to left, the way a thumb would. */
+internal fun AppRule.swipeLeft(node: SemanticsNodeInteraction) {
+    val bounds = node.fetchSemanticsNode().boundsInWindow
     val y = (bounds.top + bounds.bottom) / 2f
     val fromX = bounds.right - 24f
     val toX = bounds.left + 24f
@@ -350,6 +353,21 @@ internal fun AppRule.swipeLeft(contentDescription: String) {
         injectTouch(downTime, MotionEvent.ACTION_MOVE, fromX + (toX - fromX) * fraction, y)
     }
     injectTouch(downTime, MotionEvent.ACTION_UP, toX, y)
+}
+
+/**
+ * One real tap at [point] on screen, the way a thumb sends it, stamped with
+ * [downTime] so a caller can judge it by the app's double-tap rule. The test
+ * framework's own clicks go through Compose's semantics and skip the window
+ * filters a finger passes, so a control only ever proven that way is not
+ * proven for a thumb.
+ */
+internal fun tapOn(
+    point: Offset,
+    downTime: Long = SystemClock.uptimeMillis(),
+) {
+    injectTouch(downTime, MotionEvent.ACTION_DOWN, point.x, point.y)
+    injectTouch(downTime, MotionEvent.ACTION_UP, point.x, point.y)
 }
 
 /**

@@ -330,9 +330,28 @@ abstract class WorkoutDao {
         }
     }
 
-    /** Deletes a workout and everything in it; the foreign keys cascade. Returns false when it does not exist. */
+    /** Deletes a workout and everything in it; the foreign keys cascade. Null when it does not exist. */
     @Transaction
-    open suspend fun deleteWorkout(workoutId: Long): Boolean = deleteWorkoutById(workoutId) > 0
+    open suspend fun removeWorkout(workoutId: Long): DeletedWorkout? {
+        val workout = workoutById(workoutId) ?: return null
+        val movements = workoutMovementsOf(workoutId)
+        val removedMovements = movements.map { RemovedMovement(it, setsForEntry(it.id)) }
+        deleteWorkoutById(workoutId)
+        return DeletedWorkout(workout = workout, movements = removedMovements)
+    }
+
+    /** Puts a deleted workout back with its movements, sets, and notes, in their old places. */
+    @Transaction
+    open suspend fun restoreWorkout(deleted: DeletedWorkout) {
+        insertWorkout(deleted.workout)
+        deleted.movements.forEach { removed ->
+            insertWorkoutMovement(removed.workoutMovement)
+            removed.sets.forEach { insertSet(it) }
+        }
+    }
+
+    @Query("SELECT * FROM Workout WHERE id = :workoutId")
+    protected abstract suspend fun workoutById(workoutId: Long): Workout?
 
     @Query("DELETE FROM Workout WHERE id = :workoutId")
     protected abstract suspend fun deleteWorkoutById(workoutId: Long): Int

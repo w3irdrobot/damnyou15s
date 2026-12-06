@@ -8,8 +8,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -218,7 +218,7 @@ class WorkoutEditTest {
             val squatId = pickMovement(second, BACK_SQUAT)
             repository.logSet(squatId, SetValues.WeightReps(GRAMS_225_LB, reps = 3))
 
-            assertTrue(repository.deleteWorkout(first))
+            assertNotNull(repository.removeWorkout(first))
 
             assertNull(repository.workout(first).first())
             val remaining = repository.workout(second).first()!!
@@ -378,7 +378,49 @@ class WorkoutEditTest {
     @Test
     fun deletingAWorkoutThatIsGoneChangesNothing() =
         runTest {
-            assertEquals(false, repository.deleteWorkout(999L))
+            assertNull(repository.removeWorkout(999L))
+        }
+
+    @Test
+    fun restoringADeletedWorkoutBringsBackItsSetsNotesAndPlaces() =
+        runTest {
+            val workoutId = repository.startWorkout()
+            val benchId = pickMovement(workoutId, BENCH_PRESS)
+            repository.logSet(benchId, SetValues.WeightReps(GRAMS_225_LB, reps = 5))
+            repository.logSet(benchId, SetValues.WeightReps(GRAMS_225_LB, reps = 6))
+            val squatId = pickMovement(workoutId, BACK_SQUAT)
+            repository.logSet(squatId, SetValues.Time(durationSeconds = 65))
+            repository.updateWorkoutNote(workoutId, "felt strong")
+            repository.updateMovementNote(benchId, "pause at the chest")
+            repository.finishWorkout(workoutId)
+            val before = repository.workout(workoutId).first()!!
+
+            val deleted = repository.removeWorkout(workoutId)!!
+            assertNull(repository.workout(workoutId).first())
+
+            repository.restoreWorkout(deleted)
+
+            val after = repository.workout(workoutId).first()!!
+            assertEquals(before.workout, after.workout)
+            assertEquals(
+                before.movements.map { it.workoutMovement.id to it.workoutMovement.note },
+                after.movements.map { it.workoutMovement.id to it.workoutMovement.note },
+            )
+            assertEquals(before.movements.map { it.movement.name }, after.movements.map { it.movement.name })
+            assertEquals(before.movements.flatMap { it.sets }, after.movements.flatMap { it.sets })
+            assertEquals(0, orphanedSetCount())
+        }
+
+    @Test
+    fun aRestoredWorkoutShowsUpInTheFinishedListAgain() =
+        runTest {
+            val first = repository.startWorkout()
+            pickMovement(first, BENCH_PRESS)
+            repository.finishWorkout(first)
+
+            repository.restoreWorkout(repository.removeWorkout(first)!!)
+
+            assertEquals(listOf(first), repository.finishedWorkouts.first().map { it.workout.id })
         }
 
     @Test

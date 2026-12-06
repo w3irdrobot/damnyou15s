@@ -1,6 +1,7 @@
 package io.github.w3irdrobot.damnyou15s.ui.history
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,9 +22,13 @@ import io.github.w3irdrobot.damnyou15s.ui.components.AppButton
 import io.github.w3irdrobot.damnyou15s.ui.components.AppTopBar
 import io.github.w3irdrobot.damnyou15s.ui.components.ButtonTone
 import io.github.w3irdrobot.damnyou15s.ui.components.HistoryCard
+import io.github.w3irdrobot.damnyou15s.ui.components.MarksRowChanges
 import io.github.w3irdrobot.damnyou15s.ui.components.SectionLabel
+import io.github.w3irdrobot.damnyou15s.ui.components.SwipeToDelete
+import io.github.w3irdrobot.damnyou15s.ui.components.UndoSnackbarHost
 import io.github.w3irdrobot.damnyou15s.ui.strengthlog.IMPORT_TITLE
 import io.github.w3irdrobot.damnyou15s.ui.theme.Palette
+import io.github.w3irdrobot.damnyou15s.ui.theme.Radius
 import io.github.w3irdrobot.damnyou15s.ui.theme.Spacing
 
 // The first month's label tucks up under the app bar, as drawn.
@@ -36,21 +42,24 @@ fun HistoryScreen(
     onOpenWorkout: (workoutId: Long) -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        AppTopBar(title = "History")
-        when (val state = uiState) {
-            HistoryUiState.Loading -> {
-                // Nothing to draw until the database answers.
-            }
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().statusBarsPadding()) {
+            AppTopBar(title = "History")
+            when (val state = uiState) {
+                HistoryUiState.Loading -> {
+                    // Nothing to draw until the database answers.
+                }
 
-            HistoryUiState.Empty -> {
-                EmptyHistory(onOpenImport)
-            }
+                HistoryUiState.Empty -> {
+                    EmptyHistory(onOpenImport)
+                }
 
-            is HistoryUiState.Workouts -> {
-                WorkoutList(state.months, onOpenWorkout)
+                is HistoryUiState.Workouts -> {
+                    WorkoutList(state.months, onOpenWorkout, viewModel::deleteWorkout)
+                }
             }
         }
+        UndoSnackbarHost(viewModel.undo)
     }
 }
 
@@ -82,7 +91,9 @@ private fun EmptyHistory(onOpenImport: () -> Unit) {
 private fun WorkoutList(
     months: List<HistoryMonth>,
     onOpenWorkout: (workoutId: Long) -> Unit,
+    onDeleteWorkout: (workoutId: Long) -> Unit,
 ) {
+    MarksRowChanges(months.map { month -> month.workouts.map { it.workoutId } })
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = Spacing.s4, end = Spacing.s4, bottom = Spacing.s4),
@@ -96,14 +107,19 @@ private fun WorkoutList(
                 }
             }
             items(month.workouts, key = { it.workoutId }) { workout ->
-                HistoryCard(
-                    date = workout.date,
-                    duration = workout.duration,
-                    movements = workout.movements,
-                    sets = workout.sets,
-                    onClick = { onOpenWorkout(workout.workoutId) },
+                SwipeToDelete(
+                    shape = RoundedCornerShape(Radius.lg),
+                    onDelete = { onDeleteWorkout(workout.workoutId) },
                     modifier = Modifier.padding(bottom = Spacing.s2),
-                )
+                ) {
+                    HistoryCard(
+                        date = workout.date,
+                        duration = workout.duration,
+                        movements = workout.movements,
+                        sets = workout.sets,
+                        onClick = { onOpenWorkout(workout.workoutId) },
+                    )
+                }
             }
         }
     }

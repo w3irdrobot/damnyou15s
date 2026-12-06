@@ -10,3 +10,9 @@ data class RemovedMovement(
     val workoutMovement: WorkoutMovement,
     val sets: List<SetEntry>,
 )
+
+/** What [WorkoutRepository.removeWorkout] took out, kept so the delete can be undone. */
+data class DeletedWorkout(
+    val workout: Workout,
+    val movements: List<RemovedMovement>,
+)

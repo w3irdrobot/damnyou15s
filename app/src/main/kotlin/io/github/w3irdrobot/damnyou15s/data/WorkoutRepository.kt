@@ -101,8 +101,11 @@ class WorkoutRepository(
     /** Puts a movement removed with [removeMovement] back, with its sets and its place in the order. */
     suspend fun restoreMovement(removed: RemovedMovement) = workoutDao.restoreMovement(removed)
 
-    /** Deletes a workout with its movements and sets. There is no undo; deleting is confirmed in the UI. */
-    suspend fun deleteWorkout(workoutId: Long): Boolean = workoutDao.deleteWorkout(workoutId)
+    /** Deletes a workout with its movements and sets; the returned capture restores it with [restoreWorkout]. */
+    suspend fun removeWorkout(workoutId: Long): DeletedWorkout? = workoutDao.removeWorkout(workoutId)
+
+    /** Puts a workout deleted with [removeWorkout] back, with its movements, sets, notes, and places. */
+    suspend fun restoreWorkout(deleted: DeletedWorkout) = workoutDao.restoreWorkout(deleted)
 
     /** A blank note clears it. */
     suspend fun updateWorkoutNote(

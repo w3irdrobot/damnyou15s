@@ -168,7 +168,7 @@ class WorkoutDetailViewModel(
     /** Deletes the workout, its movements, and its sets; there is no undo. [onDone] runs on the main thread once it is gone. */
     fun deleteWorkout(onDone: () -> Unit) {
         viewModelScope.launch {
-            repository.deleteWorkout(workoutId)
+            repository.removeWorkout(workoutId)
             onDone()
         }
     }
