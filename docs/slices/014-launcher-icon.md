@@ -1,6 +1,6 @@
 ---
 id: "014"
-status: in_progress
+status: done
 depends_on: ["001"]
 blockers: []
 ---
@@ -22,7 +22,7 @@ match, and the README logo. No other UI change.
 
 Depends on 001. Decision D-032. Source SVGs are in
 [../brand/](../brand/README.md); convert them faithfully to Android vector
-drawables (`mipmap-anydpi-v26/ic_launcher.xml` and `ic_launcher_round.xml`
+drawables (`mipmap-anydpi/ic_launcher.xml` and `ic_launcher_round.xml`, not `-v26`, which lint rejects as redundant at minSdk 26,
 with `<monochrome>`), keeping exact colors and paths. Remove the old generic
 icon resources.
 
@@ -51,4 +51,21 @@ icon resources.
 
 ## Results
 
-Not started.
+Done 2026-12-06, merged to `master` as two signed commits: "Ship the Stamped
+15 adaptive launcher icon" and "Show the Stamped 15 logo in the README".
+Implementer Maple Ergo, then Codex gpt-6.2-sol to finish verification;
+reviewer Claude Opus 5.5 (PASS, round 1). The PM checked the result himself
+instead of a separate final review: every path and fill in the three vector
+drawables matches the approved SVGs exactly, and the API 35 launcher
+screenshots show the default and themed icons as designed.
+
+- API 35 default and themed icons, and API 26: screenshots in the PM's
+  `.pm/evidence/014/screenshots/`.
+- The foreground's orange is the literal `#C86B34`, so the icon never follows
+  a later theme change; the now-unused `accent` color resource was removed.
+- The notification keeps its white dumbbell small icon (PM call): it reads
+  better at status-bar size than a silhouette of the plate.
+- `check` passes at both commits; the reviewer's `connectedCheck` passed 94 of
+  94 (before the color-literal change, which is identical in value).
+
+Not checked: the icon on Alex's phone and launcher.
