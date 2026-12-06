@@ -1,6 +1,6 @@
 ---
 id: "006"
-status: in_progress
+status: done
 depends_on: ["003"]
 blockers: []
 ---
@@ -90,4 +90,39 @@ frame's screen and compare them with the frames.
 
 ## Results
 
-Not started.
+Done 2026-12-06, merged to `master` as ten signed commits, "Add edit, delete,
+and restore operations for sets, movements, and workouts" through "Ignore a
+system Back that arrives while the screen is changing" (`b3393ca`).
+Implementer Maple inkling-2-small (rounds 1–3), then Claude Opus 5.5 for five
+fix passes; reviewer Codex gpt-6.2-sol; independent final review and re-check
+by Claude Fable 5.2. The longest slice so far: the final review found double
+taps writing sets nobody logged (through Undo, Remove movement, and a sheet's
+Save), which led to the app-wide double-tap rule in D-026. Evidence is in the
+PM's git-ignored `.pm/evidence/006/`.
+
+Acceptance criteria, all met, checked by the final reviewer with database
+readbacks on the API 35 emulator:
+
+- Editing a set changes it everywhere; deleting renumbers the rest.
+- Undo after a swipe delete restores the set exactly, position included;
+  Undo after removing a movement restores it, its sets, and its notes (both
+  notes kept after a re-add).
+- Removing a movement or deleting a workout removes its rows, verified by DAO
+  tests and readbacks; workout delete confirms.
+- An end time before the start, or in the future, is refused with a message.
+- Notes appear in the active workout, the stop summary, and workout detail.
+- Format, lint, history: `check` passes at all ten commits; two full
+  `connectedCheck` runs passed 115 of 115 each.
+
+Also here: the app-wide double-tap rule (taps ignored for about 400 ms after a
+screen change, never after a value change in place), the Stop dialog ignoring
+taps outside it (API 26 included), the Stop dialog's "You can still edit it
+afterward from History." sentence back, and the body-weight date test made to
+wait for its write.
+
+Test debt, moved to slice 013: several device tests still tap Log, Date, or
+"Create and add" before the control settles; none failed in the saved runs.
+Accepted notes: an Undo offer lost on Back or a second delete; two fast system
+Backs exit the app on API 26.
+
+Not checked: the phone items in the [index](README.md).
