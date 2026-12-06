@@ -24,7 +24,7 @@ the slice is responsible for (D-027).
 8. [008 — See a movement's progression](008-movement-progress.md) — planned; depends on 002, 007.
 9. [009 — Track body weight](009-body-weight.md) — done; depends on 001.
 10. [010 — Export, restore, and system backup](010-export-restore-backup.md) — planned; depends on 006, 009.
-11. [011 — Import from StrengthLog](011-strengthlog-import.md) — planned; depends on 002, 003, 009.
+11. [011 — Import from StrengthLog](011-strengthlog-import.md) — in progress; depends on 002, 003, 009.
 12. [012 — Signed releases on GitHub for Obtainium](012-signed-release.md) — done (v0.1.0 released); depends on 001.
 13. [013 — Faster screen changes and swipe to delete everywhere](013-first-install-polish.md) — planned; depends on 006, 009 (Alex's v0.1.0 feedback, D-031).
 14. [014 — The new launcher icon and logo](014-launcher-icon.md) — done; depends on 001 (D-032).
