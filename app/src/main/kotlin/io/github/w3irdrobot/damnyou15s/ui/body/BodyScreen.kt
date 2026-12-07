@@ -3,7 +3,6 @@ package io.github.w3irdrobot.damnyou15s.ui.body
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -43,6 +42,7 @@ import io.github.w3irdrobot.damnyou15s.ui.components.ButtonSize
 import io.github.w3irdrobot.damnyou15s.ui.components.LineChart
 import io.github.w3irdrobot.damnyou15s.ui.components.MarksRowChanges
 import io.github.w3irdrobot.damnyou15s.ui.components.SectionLabel
+import io.github.w3irdrobot.damnyou15s.ui.components.SwipeRevealProvider
 import io.github.w3irdrobot.damnyou15s.ui.components.SwipeToDelete
 import io.github.w3irdrobot.damnyou15s.ui.theme.Palette
 import io.github.w3irdrobot.damnyou15s.ui.theme.Radius
@@ -70,7 +70,7 @@ fun BodyScreen(
 
     OfferUndo(deleted, snackbarHostState, viewModel)
 
-    Box(Modifier.fillMaxSize()) {
+    SwipeRevealProvider {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             AppTopBar(title = "Body weight")
             when (val state = uiState) {
@@ -246,6 +246,7 @@ private fun BodyContent(
             SwipeToDelete(
                 shape = ENTRY_SHAPE,
                 onDelete = { onDelete(entry) },
+                rowId = entry.id,
             ) {
                 EntryRow(entry, onClick = { onEdit(entry) })
             }

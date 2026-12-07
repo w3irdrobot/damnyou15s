@@ -11,9 +11,9 @@ import io.github.w3irdrobot.damnyou15s.ui.theme.Palette
 import io.github.w3irdrobot.damnyou15s.ui.theme.Radius
 
 /**
- * A set row in a card that swipes left to delete (see [SwipeToDelete]);
- * tapping it opens the set editor. A set that is one of the movement's records
- * keeps its tint and PR pill while it swipes (D-018).
+ * A set row in a card that swipes left to reveal a Delete button (see
+ * [SwipeToDelete]); tapping it opens the set editor. A set that is one of the
+ * movement's records keeps its tint and PR pill while it swipes (D-018).
  */
 @Composable
 fun SwipeSetRow(
@@ -31,6 +31,7 @@ fun SwipeSetRow(
     SwipeToDelete(
         shape = shape,
         onDelete = onDelete,
+        rowId = set.id,
         modifier = modifier,
         content = {
             SetRow(

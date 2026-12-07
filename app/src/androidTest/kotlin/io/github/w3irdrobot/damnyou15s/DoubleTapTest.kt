@@ -253,15 +253,17 @@ class DoubleTapTest {
     }
 
     /**
-     * Swipes the last set away, then double taps Undo where the snackbar
-     * covers Log. The second tap lands as soon as the snackbar has left and
-     * the set is back, which is when Log is under it again; Undo moves Log with
-     * the set, so the taps aim where Undo covers Log both with and without it.
+     * Swipes the last set's Delete into view, taps it, then double taps Undo
+     * where the snackbar covers Log. The second tap lands as soon as the
+     * snackbar has left and the set is back, which is when Log is under it
+     * again; Undo moves Log with the set, so the taps aim where Undo covers
+     * Log both with and without it.
      */
     private fun doubleTapUndoOverLog(sets: Int) {
         val before = runBlocking { repository.activeSets() }
         val logWithTheSet = compose.onNode(hasText("Log set", substring = true)).boundsOnScreen()
         compose.swipeLeft("Set $sets")
+        compose.tapRevealedDelete()
         compose.waitForText("Undo")
         val undo = compose.onNodeWithText("Undo").boundsOnScreen()
         val logWithoutTheSet = compose.onNode(hasText("Log set", substring = true)).boundsOnScreen()

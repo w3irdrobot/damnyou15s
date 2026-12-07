@@ -5,6 +5,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -127,7 +128,7 @@ class EditSetTest {
     }
 
     @Test
-    fun swipeLeftOnASetDeletesItAndUndoRestoresIt() {
+    fun swipingRevealsDeleteAndTappingItDeletesTheSetAndUndoRestoresIt() {
         compose.startWorkout()
         compose.addMovement(BENCH_PRESS)
         compose.typeSet(weight = "225", reps = "5")
@@ -135,12 +136,46 @@ class EditSetTest {
 
         compose.swipeLeft("Set 1")
 
+        // The swipe only revealed: the set is still there, behind Delete.
+        compose.onNodeWithText("Delete").assertExists()
+        assertEquals(1, runBlocking { repository.activeSets().size })
+
+        compose.tapRevealedDelete()
+
         compose.waitForText("Set 1 deleted")
         assertEquals(0, runBlocking { repository.activeSets().size })
 
         compose.onNodeWithText("Undo").performClick()
         compose.waitForText("Log set 2")
         assertEquals(listOf(1), runBlocking { repository.activeSets().map { it.position } })
+    }
+
+    @Test
+    fun aSwipeAloneRevealsDeleteWithoutDeleting() {
+        compose.startWorkout()
+        compose.addMovement(BENCH_PRESS)
+        compose.typeSet(weight = "225", reps = "5")
+        compose.logSet(1)
+
+        compose.swipeLeft("Set 1")
+
+        // The swipe revealed the Delete button but deleted nothing: the set is
+        // still in the workout, and no snackbar is up.
+        compose.onNodeWithText("Delete").assertExists()
+        compose.waitForText("Log set 2")
+        assertEquals(1, runBlocking { repository.activeSets().size })
+        compose.onAllNodes(hasText("deleted", substring = true)).assertCountEquals(0)
+
+        // Tapping the row closes the reveal, and still deletes nothing.
+        tapOn(
+            compose
+                .onNodeWithContentDescription("Set 1")
+                .fetchSemanticsNode()
+                .boundsInWindow.center,
+        )
+        Thread.sleep(SETTLE_MILLIS)
+        compose.onAllNodesWithText("Delete").assertCountEquals(0)
+        assertEquals(1, runBlocking { repository.activeSets().size })
     }
 
     @Test
@@ -154,12 +189,14 @@ class EditSetTest {
 
         compose.swipeLeft("Set 2")
 
+        compose.tapRevealedDelete()
+
         compose.waitForText("Set 2 deleted")
         compose.onNodeWithText("Undo").performClick()
         compose.waitForText("Log set 3")
 
         // The restored row keeps the id it was deleted with, so its swipe state
-        // must not come back dismissed and delete it again.
+        // must not come back revealed and delete it again.
         Thread.sleep(SETTLE_MILLIS)
         assertEquals(
             listOf(5, 6),
@@ -167,6 +204,7 @@ class EditSetTest {
         )
         compose.onAllNodesWithContentDescription("Set 2").assertCountEquals(1)
         compose.onAllNodes(hasText("Set 2 deleted")).assertCountEquals(0)
+        compose.onAllNodesWithText("Delete").assertCountEquals(0)
     }
 
     @Test
@@ -182,7 +220,9 @@ class EditSetTest {
 
         compose.swipeLeft("Set 1")
 
-        // One swipe deletes one set; the two below it survive and close up.
+        compose.tapRevealedDelete()
+
+        // One swipe reveals, one tap deletes; the two sets below survive and close up.
         compose.waitForText("Set 1 deleted")
         assertEquals(
             listOf(5, 6),

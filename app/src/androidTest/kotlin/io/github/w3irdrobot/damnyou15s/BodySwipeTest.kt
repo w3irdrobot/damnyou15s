@@ -45,6 +45,13 @@ class BodySwipeTest {
         compose.waitForText("184.6 lb")
 
         compose.swipeLeft(compose.onNodeWithText("184.6 lb"))
+
+        // The swipe only revealed; the entry is still there, behind Delete.
+        compose.onNodeWithText("Delete").assertExists()
+        assertEquals(2, runBlocking { bodyWeightRepository.entries.first() }.size)
+
+        compose.tapRevealedDelete()
+
         compose.waitForText(DELETED)
         compose.waitUntil(WAIT_MILLIS) { runBlocking { bodyWeightRepository.entries.first() }.size == 1 }
 
@@ -69,6 +76,11 @@ class BodySwipeTest {
         compose.waitForText("184.6 lb")
 
         compose.swipeLeft(compose.onNodeWithText("184.6 lb"))
+
+        // The swipe only revealed; the tap on Delete does the deleting.
+        compose.onNodeWithText("Delete").assertExists()
+        compose.tapRevealedDelete()
+
         compose.waitForText(DELETED)
         compose.waitUntil(WAIT_MILLIS) { runBlocking { bodyWeightRepository.entries.first() }.size == 1 }
 

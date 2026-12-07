@@ -60,6 +60,7 @@ import io.github.w3irdrobot.damnyou15s.ui.components.MovementCard
 import io.github.w3irdrobot.damnyou15s.ui.components.MovementMenu
 import io.github.w3irdrobot.damnyou15s.ui.components.MovementSummary
 import io.github.w3irdrobot.damnyou15s.ui.components.RestTimerBar
+import io.github.w3irdrobot.damnyou15s.ui.components.SwipeRevealProvider
 import io.github.w3irdrobot.damnyou15s.ui.components.SwipeSetRow
 import io.github.w3irdrobot.damnyou15s.ui.components.UndoSnackbarHost
 import io.github.w3irdrobot.damnyou15s.ui.sheets.EditSetSheet
@@ -109,92 +110,94 @@ fun ActiveWorkoutScreen(
         onPickedMovementHandled()
     }
 
-    when (val state = uiState) {
-        ActiveWorkoutUiState.Loading -> {
-            // Nothing to draw until the database answers.
-        }
+    SwipeRevealProvider {
+        when (val state = uiState) {
+            ActiveWorkoutUiState.Loading -> {
+                // Nothing to draw until the database answers.
+            }
 
-        ActiveWorkoutUiState.NoActiveWorkout -> {
-            LaunchedEffect(Unit) { onBack() }
-        }
+            ActiveWorkoutUiState.NoActiveWorkout -> {
+                LaunchedEffect(Unit) { onBack() }
+            }
 
-        is ActiveWorkoutUiState.Active -> {
-            BackHandler(onBack = onBack)
-            val density = LocalDensity.current
-            val isKeypadOpen = WindowInsets.ime.getBottom(density) > 0
-            val visibleRest = state.rest?.takeUnless { isKeypadOpen }
-            Column(
-                Modifier
-                    .fillMaxSize()
-                    .statusBarsPadding()
-                    .imePadding(),
-            ) {
-                WorkoutTopBar(
-                    elapsed = state.elapsed,
-                    since = state.since,
-                    hasNote = state.note != null,
-                    onBack = onBack,
-                    onOpenNote = {
-                        noteTarget = NoteTarget.WorkoutNote(state.note.orEmpty())
-                    },
-                    onStop = { isStopDialogOpen = true },
-                )
-                // The rest bar pads itself for the navigation bar, so the
-                // content above it, the Undo snackbar included, doesn't.
-                val contentInsets =
-                    if (visibleRest == null) {
-                        Modifier.navigationBarsPadding()
-                    } else {
-                        Modifier.consumeWindowInsets(WindowInsets.navigationBars)
-                    }
-                Box(
+            is ActiveWorkoutUiState.Active -> {
+                BackHandler(onBack = onBack)
+                val density = LocalDensity.current
+                val isKeypadOpen = WindowInsets.ime.getBottom(density) > 0
+                val visibleRest = state.rest?.takeUnless { isKeypadOpen }
+                Column(
                     Modifier
-                        .weight(1f)
-                        .then(contentInsets),
+                        .fillMaxSize()
+                        .statusBarsPadding()
+                        .imePadding(),
                 ) {
-                    if (state.movements.isEmpty()) {
-                        EmptyWorkout(onAddMovement = { onAddMovement(state.workoutId) })
-                    } else {
-                        WorkoutLog(
-                            state = state,
-                            viewModel = viewModel,
-                            editingSetId = editingSet?.set?.id,
-                            onEditSet = { movement, set -> editingSet = EditTarget(movement, set) },
-                            onDeleteSet = viewModel::deleteSet,
-                            onAddNote = { movement ->
-                                noteTarget =
-                                    NoteTarget.MovementNote(
-                                        movement.workoutMovementId,
-                                        movement.name,
-                                        movement.note.orEmpty(),
-                                    )
-                            },
-                            onRemoveMovement = viewModel::removeMovement,
-                            onAddMovement = { onAddMovement(state.workoutId) },
+                    WorkoutTopBar(
+                        elapsed = state.elapsed,
+                        since = state.since,
+                        hasNote = state.note != null,
+                        onBack = onBack,
+                        onOpenNote = {
+                            noteTarget = NoteTarget.WorkoutNote(state.note.orEmpty())
+                        },
+                        onStop = { isStopDialogOpen = true },
+                    )
+                    // The rest bar pads itself for the navigation bar, so the
+                    // content above it, the Undo snackbar included, doesn't.
+                    val contentInsets =
+                        if (visibleRest == null) {
+                            Modifier.navigationBarsPadding()
+                        } else {
+                            Modifier.consumeWindowInsets(WindowInsets.navigationBars)
+                        }
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .then(contentInsets),
+                    ) {
+                        if (state.movements.isEmpty()) {
+                            EmptyWorkout(onAddMovement = { onAddMovement(state.workoutId) })
+                        } else {
+                            WorkoutLog(
+                                state = state,
+                                viewModel = viewModel,
+                                editingSetId = editingSet?.set?.id,
+                                onEditSet = { movement, set -> editingSet = EditTarget(movement, set) },
+                                onDeleteSet = viewModel::deleteSet,
+                                onAddNote = { movement ->
+                                    noteTarget =
+                                        NoteTarget.MovementNote(
+                                            movement.workoutMovementId,
+                                            movement.name,
+                                            movement.note.orEmpty(),
+                                        )
+                                },
+                                onRemoveMovement = viewModel::removeMovement,
+                                onAddMovement = { onAddMovement(state.workoutId) },
+                            )
+                        }
+                        // Above the rest bar, as drawn.
+                        UndoSnackbarHost(viewModel.undo)
+                    }
+                    if (visibleRest != null) {
+                        RestTimerBar(
+                            remaining = visibleRest.remaining,
+                            remainingFraction = visibleRest.remainingFraction,
+                            onMinus30 = viewModel::minus30,
+                            onPlus30 = viewModel::plus30,
+                            onSkip = viewModel::skipRest,
                         )
                     }
-                    // Above the rest bar, as drawn.
-                    UndoSnackbarHost(viewModel.undo)
                 }
-                if (visibleRest != null) {
-                    RestTimerBar(
-                        remaining = visibleRest.remaining,
-                        remainingFraction = visibleRest.remainingFraction,
-                        onMinus30 = viewModel::minus30,
-                        onPlus30 = viewModel::plus30,
-                        onSkip = viewModel::skipRest,
+                if (isStopDialogOpen) {
+                    StopDialog(
+                        summary = state.stopSummary,
+                        onKeepGoing = { isStopDialogOpen = false },
+                        onFinish = {
+                            isStopDialogOpen = false
+                            viewModel.finish(onFinished)
+                        },
                     )
                 }
-            }
-            if (isStopDialogOpen) {
-                StopDialog(
-                    summary = state.stopSummary,
-                    onKeepGoing = { isStopDialogOpen = false },
-                    onFinish = {
-                        isStopDialogOpen = false
-                        viewModel.finish(onFinished)
-                    },
-                )
             }
         }
     }

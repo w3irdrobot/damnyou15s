@@ -1,7 +1,6 @@
 package io.github.w3irdrobot.damnyou15s.ui.history
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,6 +27,7 @@ import io.github.w3irdrobot.damnyou15s.ui.components.AppTopBar
 import io.github.w3irdrobot.damnyou15s.ui.components.MarksRowChanges
 import io.github.w3irdrobot.damnyou15s.ui.components.MovementCard
 import io.github.w3irdrobot.damnyou15s.ui.components.MovementMenu
+import io.github.w3irdrobot.damnyou15s.ui.components.SwipeRevealProvider
 import io.github.w3irdrobot.damnyou15s.ui.components.SwipeSetRow
 import io.github.w3irdrobot.damnyou15s.ui.components.UndoSnackbarHost
 import io.github.w3irdrobot.damnyou15s.ui.components.WorkoutMenu
@@ -52,7 +52,7 @@ fun WorkoutDetailScreen(
     var confirmingDelete by remember { mutableStateOf(false) }
     val editing = state?.findSet(editingSetId)
 
-    Box(Modifier.fillMaxSize()) {
+    SwipeRevealProvider {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             AppTopBar(
                 title = state?.title.orEmpty(),

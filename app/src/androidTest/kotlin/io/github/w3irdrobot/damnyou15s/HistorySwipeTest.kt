@@ -45,6 +45,12 @@ class HistorySwipeTest {
 
         compose.swipeLeft(compose.onNodeWithText("3 sets"))
 
+        // The swipe only revealed; the workout is still there, behind Delete.
+        compose.onNodeWithText("Delete").assertExists()
+        assertNotNull("the swipe alone deleted the workout", runBlocking { repository.workout(workoutId).first() })
+
+        compose.tapRevealedDelete()
+
         compose.waitForText(DELETED)
         compose.waitUntil(WAIT_MILLIS) { runBlocking { repository.workout(workoutId).first() } == null }
 
@@ -75,6 +81,10 @@ class HistorySwipeTest {
         val deletedSnapshot = runBlocking { summary(otherId) }
 
         compose.swipeLeft(compose.onNodeWithText("3 sets"))
+
+        // The swipe only revealed; the tap on Delete does the deleting.
+        compose.onNodeWithText("Delete").assertExists()
+        compose.tapRevealedDelete()
 
         compose.waitForText(DELETED)
         compose.waitUntil(WAIT_MILLIS) { runBlocking { repository.workout(workoutId).first() } == null }

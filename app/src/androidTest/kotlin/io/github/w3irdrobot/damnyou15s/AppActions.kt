@@ -20,6 +20,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -381,6 +382,15 @@ internal fun AppRule.swipeLeft(node: SemanticsNodeInteraction) {
         injectTouch(downTime, MotionEvent.ACTION_MOVE, fromX + (toX - fromX) * fraction, y)
     }
     injectTouch(downTime, MotionEvent.ACTION_UP, toX, y)
+}
+
+/**
+ * Taps the Delete button a swipe revealed, the way a thumb would. The swipe
+ * alone deletes nothing; this tap is what deletes (D-034).
+ */
+internal fun AppRule.tapRevealedDelete() {
+    waitUntil { onAllNodesWithText("Delete").fetchSemanticsNodes().isNotEmpty() }
+    tapOn(onNodeWithText("Delete").fetchSemanticsNode().boundsInWindow.center)
 }
 
 /**

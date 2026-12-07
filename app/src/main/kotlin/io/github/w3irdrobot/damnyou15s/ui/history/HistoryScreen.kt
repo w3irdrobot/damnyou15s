@@ -1,7 +1,6 @@
 package io.github.w3irdrobot.damnyou15s.ui.history
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,6 +23,7 @@ import io.github.w3irdrobot.damnyou15s.ui.components.ButtonTone
 import io.github.w3irdrobot.damnyou15s.ui.components.HistoryCard
 import io.github.w3irdrobot.damnyou15s.ui.components.MarksRowChanges
 import io.github.w3irdrobot.damnyou15s.ui.components.SectionLabel
+import io.github.w3irdrobot.damnyou15s.ui.components.SwipeRevealProvider
 import io.github.w3irdrobot.damnyou15s.ui.components.SwipeToDelete
 import io.github.w3irdrobot.damnyou15s.ui.components.UndoSnackbarHost
 import io.github.w3irdrobot.damnyou15s.ui.strengthlog.IMPORT_TITLE
@@ -42,7 +42,7 @@ fun HistoryScreen(
     onOpenWorkout: (workoutId: Long) -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    Box(Modifier.fillMaxSize()) {
+    SwipeRevealProvider {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             AppTopBar(title = "History")
             when (val state = uiState) {
@@ -110,6 +110,7 @@ private fun WorkoutList(
                 SwipeToDelete(
                     shape = RoundedCornerShape(Radius.lg),
                     onDelete = { onDeleteWorkout(workout.workoutId) },
+                    rowId = workout.workoutId,
                     modifier = Modifier.padding(bottom = Spacing.s2),
                 ) {
                     HistoryCard(
