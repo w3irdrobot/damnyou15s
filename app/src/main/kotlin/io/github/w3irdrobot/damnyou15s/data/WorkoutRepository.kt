@@ -73,9 +73,18 @@ class WorkoutRepository(
         movementId: Long,
     ): Long = workoutDao.addMovement(workoutId, movementId)
 
-    /** Returns null for a duplicate. The name check and both inserts share a transaction. */
+    /** Adds a newly created movement to the workout; null for a duplicate name. */
     suspend fun createMovement(
         workoutId: Long,
+        name: String,
+        kind: MovementKind,
+    ): Long? {
+        val movementId = createMovement(name, kind) ?: return null
+        return workoutDao.addMovement(workoutId, movementId)
+    }
+
+    /** Creates a custom movement without adding it to a workout; null for a duplicate. */
+    suspend fun createMovement(
         name: String,
         kind: MovementKind,
     ): Long? {
@@ -87,9 +96,9 @@ class WorkoutRepository(
             }
             val normalizedName = name.normalizedMovementName()
             val distanceScale = if (kind == MovementKind.DISTANCE) DistanceScale.LONG else null
-            val movement = Movement(name = normalizedName, kind = kind, distanceScale = distanceScale, isCustom = true)
-            val movementId = movementDao.insert(movement)
-            workoutDao.addMovement(workoutId, movementId)
+            movementDao.insert(
+                Movement(name = normalizedName, kind = kind, distanceScale = distanceScale, isCustom = true),
+            )
         }
     }
 

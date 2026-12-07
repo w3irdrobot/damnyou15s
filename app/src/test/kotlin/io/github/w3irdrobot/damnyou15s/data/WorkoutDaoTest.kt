@@ -480,6 +480,31 @@ class WorkoutDaoTest {
             assertEquals(START, usage.lastUsed)
         }
 
+    @Test
+    fun aMovementCanBeCreatedWithoutAWorkout() =
+        runTest {
+            val created = repository.createMovement("  Home  Hold ", MovementKind.DISTANCE)
+
+            requireNotNull(created)
+            val movement = repository.movement(created).first()
+            assertEquals("Home Hold", movement?.name)
+            assertEquals(MovementKind.DISTANCE, movement?.kind)
+            assertEquals(DistanceScale.LONG, movement?.distanceScale)
+            assertTrue(movement?.isCustom == true)
+            // It belongs to no workout, so it has no usage yet.
+            val usage = repository.movements.first().single { it.movement.id == created }
+            assertEquals(null, usage.lastUsed)
+            assertEquals(0, usage.workoutCount)
+        }
+
+    @Test
+    fun creatingWithoutAWorkoutRefusesADuplicateToo() =
+        runTest {
+            repository.createMovement("Home Hold", MovementKind.TIME)
+
+            assertNull(repository.createMovement("home  hold", MovementKind.TIME))
+        }
+
     private suspend fun seededId(name: String): Long =
         repository.movements
             .first()
