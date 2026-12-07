@@ -3,6 +3,7 @@ package io.github.w3irdrobot.damnyou15s.ui
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -10,9 +11,11 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -22,10 +25,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -104,6 +109,10 @@ private const val PICKED_MOVEMENT_KEY = "pickedWorkoutMovementId"
 // the new tab at once (D-031).
 private const val SCREEN_FADE_MILLIS = 150
 
+// The bar's height, set on the NavigationBar itself so slot and bar cannot
+// drift apart; the tab() wrapper keeps this much clear above the gesture inset.
+private val BOTTOM_BAR_HEIGHT = 80.dp
+
 @Composable
 fun AppNavHost(
     container: AppContainer,
@@ -140,16 +149,29 @@ fun AppNavHost(
         }
     }
 
-    Column(Modifier.fillMaxSize()) {
-        AppDestinations(navController, container, Modifier.weight(1f))
-        if (isOnHome || isOnHistory || isOnBody) {
+    // The bar overlays the screen rather than sitting under it in a Column:
+    // its appearing and disappearing must never resize the NavHost, or the
+    // screen being left re-lays out under the fade and its content jumps
+    // (D-034). The tab() wrapper keeps the bar's slot clear on the tab screens.
+    // The bar fades with the screens, not before them: it appears and vanishes
+    // over the same 150 ms the screens do, so no frame shows a tab screen
+    // without its bar or a pushed screen with one.
+    val isOnTab = isOnHome || isOnHistory || isOnBody
+    Box(Modifier.fillMaxSize()) {
+        AppDestinations(navController, container, Modifier.fillMaxSize())
+        AnimatedVisibility(
+            visible = isOnTab,
+            enter = fadeIn(tween(SCREEN_FADE_MILLIS)),
+            exit = fadeOut(tween(SCREEN_FADE_MILLIS)),
+            modifier = Modifier.align(Alignment.BottomCenter),
+        ) {
             BottomNav(
                 isOnHome = isOnHome,
                 isOnHistory = isOnHistory,
                 isOnBody = isOnBody,
-                onSelectHome = { navController.switchTab(HomeRoute) },
-                onSelectHistory = { navController.switchTab(HistoryRoute) },
-                onSelectBody = { navController.switchTab(BodyRoute) },
+                onSelectHome = { if (isOnTab) navController.switchTab(HomeRoute) },
+                onSelectHistory = { if (isOnTab) navController.switchTab(HistoryRoute) },
+                onSelectBody = { if (isOnTab) navController.switchTab(BodyRoute) },
             )
         }
     }
@@ -325,7 +347,17 @@ private inline fun <reified T : Any> NavGraphBuilder.tab(
     composable<T> { entry ->
         val isLeaving = transition.targetState == EnterExitState.PostExit
         val isLeavingForAnotherTab = isLeaving && navController.currentDestination?.isTab() == true
-        Box(Modifier.drawWithContent { if (!isLeavingForAnotherTab) drawContent() }) {
+        Box(
+            Modifier
+                .drawWithContent { if (!isLeavingForAnotherTab) drawContent() }
+                .fillMaxSize()
+                // The bottom bar overlays this screen, so keep its slot clear:
+                // the bar covers only this padding, never content, and the
+                // screen is the size it was when the bar sat in the layout.
+                .navigationBarsPadding()
+                // Room for the overlayed bar, whose height is pinned to this constant.
+                .padding(bottom = BOTTOM_BAR_HEIGHT),
+        ) {
             content(entry)
         }
     }
@@ -366,6 +398,7 @@ private fun NavHostController.switchTab(route: Any) {
 /** Workout, History, and Body; slice 008 inserts Movements before Body. */
 @Composable
 private fun BottomNav(
+    modifier: Modifier = Modifier,
     isOnHome: Boolean,
     isOnHistory: Boolean,
     isOnBody: Boolean,
@@ -373,7 +406,7 @@ private fun BottomNav(
     onSelectHistory: () -> Unit,
     onSelectBody: () -> Unit,
 ) {
-    NavigationBar(containerColor = Palette.surface) {
+    NavigationBar(containerColor = Palette.surface, modifier = modifier.height(BOTTOM_BAR_HEIGHT)) {
         BottomNavItem(label = "Workout", icon = R.drawable.ic_workout, selected = isOnHome, onClick = onSelectHome)
         BottomNavItem(
             label = "History",
