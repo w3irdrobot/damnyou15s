@@ -631,3 +631,24 @@ before acting.
 
 **Tradeoff:** `USE_EXACT_ALARM` is restricted for Play apps; this app is
 sideloaded. Firing with the screen off is unverified until Alex's phone.
+
+## D-034 — Feedback from v0.2.0
+
+Accepted: 2026-12-07
+
+**Choice:** From Alex's use of v0.2.0:
+
+- Swiping a row left (sets, History workouts, Body entries) reveals a Delete
+  button; tapping it deletes. A swipe alone deletes nothing. The Undo snackbar
+  stays after the tap. This replaces "swipe left to delete" in D-022 and D-031.
+- Every Undo snackbar disappears after a few seconds measured by the clock,
+  whether or not its screen is showing, and its offer ends with it.
+- Moving between screens must not repaint or shift content before the change
+  (seen on Start workout, Back to workout, and Settings), and one Back press
+  from the active workout returns to the previous screen.
+
+**Why:** Alex found the snackbar lingered about ten seconds and only counted
+down on History, a swipe deleted too easily, screens jittered while the bottom
+bar and header came and went, and Back took two presses from the workout.
+
+**Tradeoff:** Deleting takes a swipe and a tap instead of a swipe.

@@ -28,6 +28,7 @@ the slice is responsible for (D-027).
 12. [012 — Signed releases on GitHub for Obtainium](012-signed-release.md) — done (v0.1.0 released); depends on 001.
 13. [013 — Faster screen changes and swipe to delete everywhere](013-first-install-polish.md) — done; depends on 006, 009 (Alex's v0.1.0 feedback, D-031).
 14. [014 — The new launcher icon and logo](014-launcher-icon.md) — done; depends on 001 (D-032).
+15. [015 — Fixes from using v0.2.0](015-v0.2-feedback.md) — planned; depends on 013 (Alex's v0.2.0 feedback, D-034).
 
 After 001, three tracks can run side by side: 002 → 003 → 006 → 007 → 008,
 004 (then 005 once 003 lands), and 009. Slice 001 creates the whole schema
@@ -77,7 +78,7 @@ leaked emulator caused the "emulator drops off adb" flakes).
   `AppNavHost.kt`'s tab callbacks) before its final review. The import frame
   `v0qWkeHiT6` labels Walking "Time"; D-021 maps those rows to distance with a
   time, and the build follows D-021.
-- 007 is in a final fix pass. Next: 008 and 010.
+- 007 is in a final fix pass; 015 (v0.2.0 feedback) next to it. Then 008 and 010.
   Two teams at a time; each team runs one heavy job at a time.
 - Teams share the one emulator through
   `/home/w3irdrobot/.cache/damnyou15s/emulator.lock` (`flock -o` plus a stop
