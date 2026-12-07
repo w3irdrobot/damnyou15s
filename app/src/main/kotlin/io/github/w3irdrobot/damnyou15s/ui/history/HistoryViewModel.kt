@@ -9,7 +9,6 @@ import io.github.w3irdrobot.damnyou15s.format.formatDuration
 import io.github.w3irdrobot.damnyou15s.format.formatMonth
 import io.github.w3irdrobot.damnyou15s.format.setCount
 import io.github.w3irdrobot.damnyou15s.records.Records
-import io.github.w3irdrobot.damnyou15s.ui.components.PendingUndo
 import io.github.w3irdrobot.damnyou15s.ui.components.UndoTracker
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -64,17 +63,15 @@ class HistoryViewModel(
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), HistoryUiState.Loading)
 
     /** The pending undo for the last delete; the screen shows it as a snackbar. */
-    val undo = UndoTracker(viewModelScope)
+    val undo = UndoTracker(viewModelScope, clock)
 
     /** Deletes a workout with its movements and sets; the snackbar offers Undo. */
     fun deleteWorkout(workoutId: Long) {
         viewModelScope.launch {
             repository.removeWorkout(workoutId)?.let { deleted ->
-                undo.track(
-                    PendingUndo("Workout deleted") {
-                        repository.restoreWorkout(deleted)
-                    },
-                )
+                undo.track("Workout deleted") {
+                    repository.restoreWorkout(deleted)
+                }
             }
         }
     }

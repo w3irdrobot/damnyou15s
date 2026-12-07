@@ -15,16 +15,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -36,7 +32,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.w3irdrobot.damnyou15s.format.WEIGHT_AXIS_STEP
 import io.github.w3irdrobot.damnyou15s.format.weightAxisText
 import io.github.w3irdrobot.damnyou15s.ui.components.AppButton
-import io.github.w3irdrobot.damnyou15s.ui.components.AppSnackbarHost
 import io.github.w3irdrobot.damnyou15s.ui.components.AppTopBar
 import io.github.w3irdrobot.damnyou15s.ui.components.ButtonSize
 import io.github.w3irdrobot.damnyou15s.ui.components.LineChart
@@ -44,10 +39,10 @@ import io.github.w3irdrobot.damnyou15s.ui.components.MarksRowChanges
 import io.github.w3irdrobot.damnyou15s.ui.components.SectionLabel
 import io.github.w3irdrobot.damnyou15s.ui.components.SwipeRevealProvider
 import io.github.w3irdrobot.damnyou15s.ui.components.SwipeToDelete
+import io.github.w3irdrobot.damnyou15s.ui.components.UndoSnackbarHost
 import io.github.w3irdrobot.damnyou15s.ui.theme.Palette
 import io.github.w3irdrobot.damnyou15s.ui.theme.Radius
 import io.github.w3irdrobot.damnyou15s.ui.theme.Spacing
-import kotlinx.coroutines.withTimeoutOrNull
 import java.time.ZoneId
 
 // The empty state sits slightly below center, as drawn.
@@ -63,12 +58,8 @@ fun BodyScreen(
     zone: ZoneId,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val deleted by viewModel.deleted.collectAsStateWithLifecycle()
     // Saved, so the sheet is still open after a rotation.
     var sheetTarget by rememberSaveable(stateSaver = SheetTargetSaver) { mutableStateOf<SheetTarget?>(null) }
-    val snackbarHostState = remember { SnackbarHostState() }
-
-    OfferUndo(deleted, snackbarHostState, viewModel)
 
     SwipeRevealProvider {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
@@ -93,7 +84,7 @@ fun BodyScreen(
                 }
             }
         }
-        AppSnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter))
+        UndoSnackbarHost(viewModel.undo)
     }
 
     sheetTarget?.let { target ->
@@ -169,27 +160,6 @@ private val SheetTargetSaver =
         },
         restore = { saved -> if (saved == ADD_SHEET) SheetTarget.Add else SheetTarget.Edit(saved) },
     )
-
-/**
- * Shows "Entry deleted" with Undo for each delete, for whatever is left of
- * its offer by the clock, so a return to the tab after it has passed shows
- * nothing. A new delete replaces the offer.
- */
-@Composable
-private fun OfferUndo(
-    deleted: DeletedEntry?,
-    hostState: SnackbarHostState,
-    viewModel: BodyViewModel,
-) {
-    LaunchedEffect(deleted) {
-        val offer = deleted ?: return@LaunchedEffect
-        val result =
-            withTimeoutOrNull(viewModel.undoTimeLeft(offer).toMillis()) {
-                hostState.showSnackbar("Entry deleted", actionLabel = "Undo", duration = SnackbarDuration.Indefinite)
-            }
-        if (result == SnackbarResult.ActionPerformed) viewModel.undoDelete() else viewModel.forgetDeleted(offer)
-    }
-}
 
 @Composable
 private fun EmptyState(onLog: () -> Unit) {

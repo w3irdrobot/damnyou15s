@@ -7,6 +7,7 @@ import io.github.w3irdrobot.damnyou15s.data.BodyWeight
 import io.github.w3irdrobot.damnyou15s.data.BodyWeightRepository
 import io.github.w3irdrobot.damnyou15s.data.UnitSettings
 import io.github.w3irdrobot.damnyou15s.format.WeightUnit
+import io.github.w3irdrobot.damnyou15s.ui.components.UNDO_WINDOW
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -98,11 +99,11 @@ class BodyViewModelTest {
 
             viewModel.delete(row)
             assertEquals(emptyList<BodyWeight>(), repository.entries.first())
-            viewModel.undoDelete()
+            viewModel.undo.undo()
 
             val restored = repository.entries.first().single()
             assertEquals(before, restored)
-            assertNull(viewModel.deleted.value)
+            assertNull(viewModel.undo.pending.value)
         }
 
     @Test
@@ -111,8 +112,8 @@ class BodyViewModelTest {
             repository.add(83_733, NOW)
             viewModel.delete(storedRow())
 
-            viewModel.undoDelete()
-            viewModel.undoDelete()
+            viewModel.undo.undo()
+            viewModel.undo.undo()
 
             assertEquals(1, repository.entries.first().size)
         }
@@ -124,8 +125,8 @@ class BodyViewModelTest {
             val row = storedRow()
             viewModel.delete(row)
 
-            viewModel.forgetDeleted(viewModel.deleted.value!!)
-            viewModel.undoDelete()
+            viewModel.undo.clear()
+            viewModel.undo.undo()
 
             assertEquals(emptyList<BodyWeight>(), repository.entries.first())
         }
@@ -138,10 +139,10 @@ class BodyViewModelTest {
 
             // Away from the tab long enough; the offer ends by the clock, not by the snackbar.
             clock.now = NOW.plus(UNDO_WINDOW).plusMillis(1)
-            viewModel.undoDelete()
+            viewModel.undo.undo()
 
             assertEquals(emptyList<BodyWeight>(), repository.entries.first())
-            assertNull(viewModel.deleted.value)
+            assertNull(viewModel.undo.pending.value)
         }
 
     @Test
@@ -149,12 +150,12 @@ class BodyViewModelTest {
         runTest {
             repository.add(83_733, NOW)
             viewModel.delete(storedRow())
-            val offer = viewModel.deleted.value!!
+            val offer = viewModel.undo.pending.value!!
 
             clock.now = NOW.plusSeconds(2)
-            assertEquals(UNDO_WINDOW.minusSeconds(2), viewModel.undoTimeLeft(offer))
+            assertEquals(UNDO_WINDOW.minusSeconds(2), viewModel.undo.timeLeft(offer))
             clock.now = NOW.plus(UNDO_WINDOW).plusSeconds(60)
-            assertEquals(Duration.ZERO, viewModel.undoTimeLeft(offer))
+            assertEquals(Duration.ZERO, viewModel.undo.timeLeft(offer))
         }
 
     @Test

@@ -13,7 +13,6 @@ import io.github.w3irdrobot.damnyou15s.format.formatDay
 import io.github.w3irdrobot.damnyou15s.format.formatDuration
 import io.github.w3irdrobot.damnyou15s.format.formatTimeRange
 import io.github.w3irdrobot.damnyou15s.format.workoutCounts
-import io.github.w3irdrobot.damnyou15s.ui.components.PendingUndo
 import io.github.w3irdrobot.damnyou15s.ui.components.UndoTracker
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -62,7 +61,7 @@ class WorkoutDetailViewModel(
     private val clock: Clock,
 ) : ViewModel() {
     /** The pending undo for the last delete; the screen shows it as a snackbar. */
-    val undo = UndoTracker(viewModelScope)
+    val undo = UndoTracker(viewModelScope, clock)
 
     /** The current time, for the time sheet's future check. */
     fun now(): Instant = clock.instant()
@@ -125,11 +124,9 @@ class WorkoutDetailViewModel(
     fun deleteSet(set: SetEntry) {
         viewModelScope.launch {
             repository.deleteSet(set.id)?.let { deleted ->
-                undo.track(
-                    PendingUndo("Set ${deleted.set.position} deleted") {
-                        repository.restoreSet(deleted)
-                    },
-                )
+                undo.track("Set ${deleted.set.position} deleted") {
+                    repository.restoreSet(deleted)
+                }
             }
         }
     }
@@ -141,11 +138,9 @@ class WorkoutDetailViewModel(
     ) {
         viewModelScope.launch {
             repository.removeMovement(workoutMovementId)?.let { removed ->
-                undo.track(
-                    PendingUndo("$name removed") {
-                        repository.restoreMovement(removed)
-                    },
-                )
+                undo.track("$name removed") {
+                    repository.restoreMovement(removed)
+                }
             }
         }
     }

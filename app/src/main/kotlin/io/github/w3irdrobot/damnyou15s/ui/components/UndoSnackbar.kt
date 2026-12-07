@@ -18,13 +18,25 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import java.time.Clock
+import java.time.Duration
+import java.time.Instant
 
 /**
- * One deletion the user can still take back. The snackbar shows [message];
- * tapping Undo runs [restore].
+ * How long every undo offer lasts, by the clock, wherever it was made: the
+ * snackbar leaves when the window passes, and a screen that was away while it
+ * ran shows nothing on return, not a fresh window (D-034).
+ */
+internal val UNDO_WINDOW: Duration = Duration.ofSeconds(4)
+
+/**
+ * One deletion the user can still take back, until [offeredUntil] by the
+ * clock. The snackbar shows [message]; tapping Undo runs [restore].
  */
 class PendingUndo(
     val message: String,
+    val offeredUntil: Instant,
     private val restore: suspend () -> Unit,
 ) {
     suspend fun undo() = restore()
@@ -36,30 +48,51 @@ class PendingUndo(
  * if the screen leaves composition while the snackbar is up. Screens observe
  * [pending]; the screen's snackbar calls [undo] or [clear]. A new deletion
  * replaces a pending one, making the older one final.
+ *
+ * The offer is clock-counted: [track] stamps it [UNDO_WINDOW] ahead, and
+ * [timeLeft] shows whatever remains, so the window runs while its screen is
+ * away and never restarts on return.
  */
 class UndoTracker(
     private val scope: CoroutineScope,
+    private val clock: Clock,
 ) {
     private val _pending = MutableStateFlow<PendingUndo?>(null)
     val pending: StateFlow<PendingUndo?> = _pending.asStateFlow()
 
-    fun track(pending: PendingUndo) {
-        _pending.value = pending
+    /** Offers [message] with Undo for [UNDO_WINDOW] by the clock. */
+    fun track(
+        message: String,
+        restore: suspend () -> Unit,
+    ) {
+        _pending.value = PendingUndo(message, clock.instant().plus(UNDO_WINDOW), restore)
     }
+
+    /** Whatever is left of [pending]'s offer by the clock. */
+    fun timeLeft(pending: PendingUndo): Duration =
+        Duration.between(clock.instant(), pending.offeredUntil).coerceAtLeast(Duration.ZERO)
 
     fun clear() {
         _pending.value = null
     }
 
-    /** Runs the pending restore on [scope] and clears it; a no-op when nothing is pending. */
+    /**
+     * Runs the pending restore on [scope] and clears it; a no-op when nothing is
+     * pending or the offer already ran out, so an undo tapped as the window ends
+     * cannot resurrect the deleted row.
+     */
     fun undo() {
         val pending = _pending.value ?: return
         _pending.value = null
+        if (timeLeft(pending).isZero) return
         scope.launch { pending.undo() }
     }
 }
 
-/** The canvas's Snackbar with Undo, above the navigation bar, for the pending deletion. */
+/**
+ * The canvas's Snackbar with Undo, above the navigation bar, for the pending
+ * deletion, for whatever is left of its offer by the clock.
+ */
 @Composable
 fun UndoSnackbarHost(
     undo: UndoTracker,
@@ -70,16 +103,20 @@ fun UndoSnackbarHost(
 
     LaunchedEffect(pending) {
         val current = pending ?: return@LaunchedEffect
-        val result =
-            hostState.showSnackbar(
-                message = current.message,
-                actionLabel = "Undo",
-                duration = SnackbarDuration.Long,
-            )
-        when (result) {
-            SnackbarResult.ActionPerformed -> undo.undo()
-            SnackbarResult.Dismissed -> undo.clear()
+        val remaining = undo.timeLeft(current)
+        if (remaining.isZero) {
+            undo.clear()
+            return@LaunchedEffect
         }
+        val result =
+            withTimeoutOrNull(remaining.toMillis()) {
+                hostState.showSnackbar(
+                    message = current.message,
+                    actionLabel = "Undo",
+                    duration = SnackbarDuration.Indefinite,
+                )
+            }
+        if (result == SnackbarResult.ActionPerformed) undo.undo() else undo.clear()
     }
 
     Box(

@@ -23,7 +23,6 @@ import io.github.w3irdrobot.damnyou15s.format.movementCount
 import io.github.w3irdrobot.damnyou15s.format.setCount
 import io.github.w3irdrobot.damnyou15s.format.setsSummary
 import io.github.w3irdrobot.damnyou15s.notify.RestTimerController
-import io.github.w3irdrobot.damnyou15s.ui.components.PendingUndo
 import io.github.w3irdrobot.damnyou15s.ui.components.UndoTracker
 import io.github.w3irdrobot.damnyou15s.ui.ticker
 import kotlinx.coroutines.CompletableDeferred
@@ -135,7 +134,7 @@ class ActiveWorkoutViewModel(
     private val restMath = RestTimerMath(clock)
 
     /** The pending undo for the last delete; the screen shows it as a snackbar. */
-    val undo = UndoTracker(viewModelScope)
+    val undo = UndoTracker(viewModelScope, clock)
 
     private val workout =
         repository.activeWorkout.flatMapLatest { active ->
@@ -330,11 +329,9 @@ class ActiveWorkoutViewModel(
     fun deleteSet(set: SetEntry) {
         viewModelScope.launch {
             repository.deleteSet(set.id)?.let { deleted ->
-                undo.track(
-                    PendingUndo("Set ${deleted.set.position} deleted") {
-                        repository.restoreSet(deleted)
-                    },
-                )
+                undo.track("Set ${deleted.set.position} deleted") {
+                    repository.restoreSet(deleted)
+                }
             }
         }
     }
@@ -344,11 +341,9 @@ class ActiveWorkoutViewModel(
         val wasOpen = openMovementFields.draftMovementId == movement.workoutMovementId
         viewModelScope.launch {
             repository.removeMovement(movement.workoutMovementId)?.let { removed ->
-                undo.track(
-                    PendingUndo("${movement.name} removed") {
-                        repository.restoreMovement(removed)
-                    },
-                )
+                undo.track("${movement.name} removed") {
+                    repository.restoreMovement(removed)
+                }
                 if (wasOpen) {
                     // The fields still hold the removed movement's text; fill them
                     // from the survivor's last set instead of leaking it across.
