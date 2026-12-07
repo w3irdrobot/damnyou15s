@@ -37,6 +37,21 @@ class WorkoutRepository(
     /** Every set of the movement with its workout's bounds, for the progression page (D-022). */
     fun movementHistory(id: Long): Flow<List<MovementHistorySet>> = movementDao.observeHistory(id)
 
+    /**
+     * Changes a movement's kind, which only a movement with no sets allows:
+     * the kind decides what a set's fields mean, so it is fixed once one is
+     * logged (D-003's escape hatch). A distance movement keeps the scale it
+     * had, or takes the long one a new distance movement starts with.
+     */
+    suspend fun setMovementKind(
+        movementId: Long,
+        kind: MovementKind,
+    ): Boolean {
+        val movement = movementDao.byId(movementId) ?: return false
+        val scale = if (kind == MovementKind.DISTANCE) movement.distanceScale ?: DistanceScale.LONG else null
+        return movementDao.setKind(movementId, kind, scale)
+    }
+
     fun workout(id: Long): Flow<WorkoutWithMovements?> = workoutDao.observeWorkout(id)
 
     /** Starts a workout unless one is running; returns the running one's id either way. */

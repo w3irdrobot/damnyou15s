@@ -5,6 +5,7 @@ import androidx.room.Embedded
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 import java.time.Instant
 
@@ -24,12 +25,12 @@ data class MovementHistorySet(
 )
 
 @Dao
-interface MovementDao {
+abstract class MovementDao {
     @Query("SELECT * FROM Movement ORDER BY id")
-    suspend fun all(): List<Movement>
+    abstract suspend fun all(): List<Movement>
 
     @Query("SELECT name FROM Movement")
-    suspend fun names(): List<String>
+    abstract suspend fun names(): List<String>
 
     // For entries without sets, schema v1 records insertion order through the generated entry ID.
     @Query(
@@ -48,13 +49,16 @@ interface MovementDao {
         GROUP BY Movement.id
         """,
     )
-    fun observeUsage(): Flow<List<MovementUsage>>
+    abstract fun observeUsage(): Flow<List<MovementUsage>>
 
     @Insert
-    suspend fun insert(movement: Movement): Long
+    abstract suspend fun insert(movement: Movement): Long
 
     @Query("SELECT * FROM Movement WHERE id = :id")
-    fun observe(id: Long): Flow<Movement?>
+    abstract fun observe(id: Long): Flow<Movement?>
+
+    @Query("SELECT * FROM Movement WHERE id = :id")
+    abstract suspend fun byId(id: Long): Movement?
 
     /**
      * Every set of the movement, from finished and active workouts alike,
@@ -74,14 +78,45 @@ interface MovementDao {
         ORDER BY Workout.startedAt DESC, SetEntry.position
         """,
     )
-    fun observeHistory(movementId: Long): Flow<List<MovementHistorySet>>
+    abstract fun observeHistory(movementId: Long): Flow<List<MovementHistorySet>>
 
     @Query("UPDATE Movement SET distanceScale = :scale WHERE id = :movementId AND kind = 'DISTANCE'")
-    suspend fun setDistanceScale(
+    abstract suspend fun setDistanceScale(
         movementId: Long,
         scale: DistanceScale,
     )
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun insertBuiltins(movements: List<Movement>)
+    abstract suspend fun insertBuiltins(movements: List<Movement>)
+
+    @Query(
+        "SELECT EXISTS(SELECT 1 FROM SetEntry" +
+            " JOIN WorkoutMovement ON WorkoutMovement.id = SetEntry.workoutMovementId" +
+            " WHERE WorkoutMovement.movementId = :movementId)",
+    )
+    protected abstract suspend fun hasSets(movementId: Long): Boolean
+
+    @Query("UPDATE Movement SET kind = :kind, distanceScale = :distanceScale WHERE id = :movementId")
+    protected abstract suspend fun updateKind(
+        movementId: Long,
+        kind: MovementKind,
+        distanceScale: DistanceScale?,
+    ): Int
+
+    /**
+     * Changes the kind while the movement has no sets, returning whether it
+     * did; the check and the update share a transaction, so a set logged
+     * while the change runs still fixes the kind.
+     */
+    @Transaction
+    open suspend fun setKind(
+        movementId: Long,
+        kind: MovementKind,
+        distanceScale: DistanceScale?,
+    ): Boolean {
+        if (hasSets(movementId)) {
+            return false
+        }
+        return updateKind(movementId, kind, distanceScale) == 1
+    }
 }
