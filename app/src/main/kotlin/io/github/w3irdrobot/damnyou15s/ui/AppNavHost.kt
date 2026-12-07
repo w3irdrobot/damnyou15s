@@ -67,6 +67,7 @@ import io.github.w3irdrobot.damnyou15s.ui.workout.ActiveWorkoutScreen
 import io.github.w3irdrobot.damnyou15s.ui.workout.ActiveWorkoutViewModel
 import io.github.w3irdrobot.damnyou15s.ui.workout.MovementPickerScreen
 import io.github.w3irdrobot.damnyou15s.ui.workout.MovementPickerViewModel
+import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -178,8 +179,24 @@ fun AppNavHost(
 
     // A second system Back can arrive between destinations. The NavHost's
     // automatic Back would pop again before the incoming screen is resumed.
+    // The swallow check happens right here, in the handler, against the clock:
+    // a Compose-managed `enabled` flag would only change on the next frame,
+    // and a second Back dispatched before that frame would still pop. A Back
+    // dispatched while the transition that a pop (or a tap that changes
+    // screens) started is the tail of that change, not a deliberate second
+    // step, so it is swallowed; one dispatched after the moment ends pops.
+    // Backs on Home and Backs no transition armed are unaffected. Android
+    // 16+ never dispatches a Back key event, so the swallow lives here rather
+    // than in a key-event filter. Screens with their own BackHandler (the
+    // active workout, the stop summary) outrank this one and pop without the
+    // swallow, and it is off on Home, so two fast Backs can still skip a
+    // screen or leave the app.
     BackHandler(enabled = destination != null && !isOnHome) {
-        navController.currentBackStackEntry?.ifResumed { navController.popBackStack() }
+        if (container.tapGuard.isBackSwallowArmed()) return@BackHandler
+        navController.currentBackStackEntry?.ifResumed {
+            container.tapGuard.armBackSwallow()
+            navController.popBackStack()
+        }
     }
 }
 

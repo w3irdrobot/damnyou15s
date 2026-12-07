@@ -293,11 +293,12 @@ internal fun AppRule.pressBackTwiceFromTheKeypad() {
 /**
  * The system Back key, sent the way the navigation bar sends it. A test's own
  * Back is a deliberate one, so like its taps it waits out the moment after a
- * screen change, when the app ignores Back.
+ * screen change, when the app swallows Back and taps alike.
  */
 internal fun pressBack() {
     val guard = ApplicationProvider.getApplicationContext<DamnYouApplication>().container.tapGuard
-    while (guard.isIgnoringTouches) {
+    val deadline = SystemClock.uptimeMillis() + WAIT_MILLIS
+    while ((guard.isIgnoringTouches || guard.isBackSwallowArmed()) && SystemClock.uptimeMillis() < deadline) {
         SystemClock.sleep(GUARD_POLL_MILLIS)
     }
     InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)

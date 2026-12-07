@@ -2,7 +2,6 @@ package io.github.w3irdrobot.damnyou15s.ui.components
 
 import android.annotation.SuppressLint
 import android.os.SystemClock
-import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.Window
@@ -25,7 +24,7 @@ import kotlinx.coroutines.flow.drop
 
 // Long enough to cover the second tap of a quick double tap, short enough
 // that a deliberate next tap is rarely the one ignored.
-private const val QUIET_MILLIS = 400L
+internal const val QUIET_MILLIS = 400L
 
 // A screen transition ignores taps until it ends, but never longer than this,
 // so a transition that somehow never finishes can't leave the app unusable.
@@ -49,8 +48,21 @@ private const val MAX_SETTLING_MILLIS = 1_000L
  * touches are ignored while it runs and for the moment after it; the fades are
  * at most 150 ms (D-031), shorter than that moment, so the moment is what
  * usually covers a double tap. Switching tabs has no animation and is covered
- * by the moment alone. The system Back key on the main window follows the same
- * rule.
+ * by the moment alone.
+ *
+ * The system Back follows a narrower rule, enforced on the back-dispatcher
+ * path in AppNavHost (Android 16+ never dispatches a Back key event for apps
+ * targeting this SDK, so the main window cannot see one): only a screen
+ * transition swallows it — while the transition runs, and for the moment
+ * after it ends. The check is made inside that handler, against the clock,
+ * so it holds no matter when the press was dispatched relative to
+ * recomposition. It is not a double-Back guarantee: screens with their own
+ * Back handler (the active workout, the stop summary) pop without it, and the
+ * handler is off on Home, so two fast Backs from the workout, Settings, or the
+ * picker can still skip a screen or leave the app. The quieter changes a
+ * touch waits out never swallow a Back: logging a set puts a row on screen
+ * and a snackbar over it, and a deliberate Back right behind that must still
+ * leave the workout (D-034).
  *
  * One per app, held by the container so the instrumented tests can wait it
  * out, and reached in composition through [LocalTapGuard].
@@ -64,15 +76,49 @@ class TapGuard {
     @Volatile
     private var settlingSince: Long? = null
 
+    // When the Back swallow was last armed: a transition starting, a
+    // transition ending, or a Back-consuming pop. Checked against the clock
+    // in the handler itself, never through composition.
+    @Volatile
+    private var backSwallowArmedAt = 0L
+
     fun screenChanged() {
         changedAt = SystemClock.uptimeMillis()
     }
 
-    /** A screen transition started ([isSettling]) or ended; either is a change. */
+    /**
+     * A screen transition started ([isSettling]) or ended; either is a change.
+     * Both arm the Back swallow: the arm runs from the change itself until
+     * the moment is over.
+     */
     fun screenSettling(isSettling: Boolean) {
         val now = SystemClock.uptimeMillis()
-        settlingSince = if (isSettling) settlingSince ?: now else null
+        if (isSettling) {
+            settlingSince = settlingSince ?: now
+            backSwallowArmedAt = now
+        } else {
+            if (settlingSince != null) backSwallowArmedAt = now
+            settlingSince = null
+        }
         changedAt = now
+    }
+
+    /**
+     * Arm the Back swallow synchronously, from inside the handler that is
+     * about to pop: a second Back can be dispatched before any frame for the
+     * first pop has run, and only a same-call-stack arm is guaranteed visible
+     * to it.
+     */
+    fun armBackSwallow() {
+        backSwallowArmedAt = SystemClock.uptimeMillis()
+    }
+
+    /** Whether a Back dispatched now is the tail of the transition that armed the swallow. */
+    fun isBackSwallowArmed(): Boolean {
+        val now = SystemClock.uptimeMillis()
+        val since = settlingSince
+        return (since != null && now - since < MAX_SETTLING_MILLIS) ||
+            (backSwallowArmedAt != 0L && now - backSwallowArmedAt < QUIET_MILLIS)
     }
 
     /**
@@ -121,44 +167,6 @@ internal class WindowTouchFilter(
         }
         return isIgnoringGesture
     }
-}
-
-/**
- * Applies [guard] to the system Back key on the main window. The second Back
- * of a quick double press waits in the queue while the first one's screen
- * transition draws, and reaches the app once the screen it opened is resumed,
- * which would close that screen too. A Back is judged like a touch, and the
- * decision on its press holds for its repeats and its release.
- */
-internal class BackKeyFilter(
-    private val guard: TapGuard,
-) {
-    private var isIgnoringPress = false
-
-    /** Whether [event] is ignored, so the window must not handle it. */
-    fun ignores(event: KeyEvent): Boolean {
-        if (event.keyCode != KeyEvent.KEYCODE_BACK) return false
-        val isNewPress = event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0
-        if (isNewPress) {
-            isIgnoringPress = guard.ignoresTouchDownAt(event.downTime)
-        }
-        return isIgnoringPress
-    }
-}
-
-/** Runs [filter] ahead of every key event [window] receives. */
-internal fun filterBackKey(
-    window: Window,
-    filter: BackKeyFilter,
-) {
-    window.callback = BackGuardedWindowCallback(window.callback, filter)
-}
-
-private class BackGuardedWindowCallback(
-    private val callback: Window.Callback,
-    private val filter: BackKeyFilter,
-) : Window.Callback by callback {
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean = filter.ignores(event) || callback.dispatchKeyEvent(event)
 }
 
 /**

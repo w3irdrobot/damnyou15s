@@ -1,6 +1,5 @@
 package io.github.w3irdrobot.damnyou15s
 
-import android.os.Build
 import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -36,7 +35,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
-import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
@@ -400,6 +398,25 @@ class DoubleTapTest {
     }
 
     @Test
+    fun backRightAfterLoggingASetLeavesTheWorkout() {
+        compose.startWorkout()
+        compose.addMovement(JOGGING)
+
+        // The set is logged with blank fields and its row lands; a deliberate
+        // Back right behind it must leave, not be eaten as a double press
+        // (D-034). No field is focused, so no keypad is up to take the Back
+        // for itself. The tap and the Back are raw touches, like a thumb, with
+        // no waiting out of any window in between.
+        compose.waitForText("Log set 1 as done")
+        val button = compose.onNodeWithText("Log set 1 as done").fetchSemanticsNode().boundsInWindow
+        tapOn(button.center)
+        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+
+        compose.waitForText("Back to workout")
+        compose.onNodeWithText("Back to workout").assertIsDisplayed()
+    }
+
+    @Test
     fun doubleTapOnAHistoryCardOpensOneWorkout() {
         showAPastWorkoutInHistory()
 
@@ -486,47 +503,6 @@ class DoubleTapTest {
         compose.waitForText("ALL MOVEMENTS")
 
         compose.tapTwice(compose.onNodeWithContentDescription("Back"))
-
-        compose.waitForText("Nothing logged yet")
-        compose.onNodeWithText("Nothing logged yet").assertIsDisplayed()
-    }
-
-    @Test
-    fun twoSystemBackPressesFromDetailStayOnHistory() {
-        compose.startWorkoutWithOneSet()
-        compose.onNodeWithText("Stop").performClick()
-        compose.onNodeWithText("Finish").performClick()
-        compose.waitForText("Done")
-        compose.onNodeWithText("Done").performClick()
-        compose.waitForText("History")
-        compose.onNodeWithText("History").performClick()
-        compose.waitForText("1 set")
-        compose.onNodeWithText("1 set").performClick()
-        compose.waitForText("1 movement · 1 set")
-
-        pressBackTwice()
-
-        compose.waitUntil(
-            WAIT_MILLIS,
-        ) { compose.onAllNodes(hasText("1 movement · 1 set")).fetchSemanticsNodes().isEmpty() }
-        compose.onNodeWithText("1 set").assertIsDisplayed()
-    }
-
-    @Test
-    fun twoSystemBackPressesFromPickerStayInTheWorkout() {
-        // API 26 dispatches both system Backs to the picker before the app's
-        // back handler runs, so the app exits and the launcher shows. The
-        // dispatch order predates this slice and cannot be changed from here,
-        // and the stored data is safe; the behavior is asserted on API 27+.
-        assumeTrue(
-            "API 26 dispatches both Backs to the picker and exits the app",
-            Build.VERSION.SDK_INT != Build.VERSION_CODES.O,
-        )
-        compose.startWorkout()
-        compose.onNodeWithText("Add movement").performClick()
-        compose.waitForText("ALL MOVEMENTS")
-
-        pressBackTwice()
 
         compose.waitForText("Nothing logged yet")
         compose.onNodeWithText("Nothing logged yet").assertIsDisplayed()
@@ -801,18 +777,6 @@ class DoubleTapTest {
         compose.logSet(2)
 
         assertEquals(2, runBlocking { repository.activeSets() }.size)
-    }
-}
-
-/** Queue both presses before waiting for the emulator to draw the transition. */
-private fun pressBackTwice() {
-    val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
-    repeat(2) {
-        val time = SystemClock.uptimeMillis()
-        for (action in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) {
-            val event = KeyEvent(time, time, action, KeyEvent.KEYCODE_BACK, 0)
-            check(automation.injectInputEvent(event, false))
-        }
     }
 }
 

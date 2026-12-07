@@ -14,10 +14,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.w3irdrobot.damnyou15s.notify.WorkoutNotification
 import io.github.w3irdrobot.damnyou15s.ui.AppNavHost
-import io.github.w3irdrobot.damnyou15s.ui.components.BackKeyFilter
 import io.github.w3irdrobot.damnyou15s.ui.components.LocalTapGuard
 import io.github.w3irdrobot.damnyou15s.ui.components.WindowTouchFilter
-import io.github.w3irdrobot.damnyou15s.ui.components.filterBackKey
 import io.github.w3irdrobot.damnyou15s.ui.theme.DamnYouTheme
 
 class MainActivity : ComponentActivity() {
@@ -38,10 +36,6 @@ class MainActivity : ComponentActivity() {
         }
         val container = (application as DamnYouApplication).container
         touchFilter = WindowTouchFilter(container.tapGuard)
-        // The double-tap rule also judges every system Back that isn't the
-        // keypad's or a sheet's. It wraps the window's callback because androidx
-        // keeps the activity's dispatchKeyEvent to itself.
-        filterBackKey(window, BackKeyFilter(container.tapGuard))
         setContent {
             DamnYouTheme {
                 CompositionLocalProvider(LocalTapGuard provides container.tapGuard) {
