@@ -1,6 +1,6 @@
 ---
 id: "007"
-status: in_progress
+status: done
 depends_on: ["003", "006"]
 blockers: []
 ---
@@ -79,4 +79,32 @@ a real phone; unverified until then.
 
 ## Results
 
-Not started.
+Done 2026-12-07, merged to `master` as six signed commits, `cae8097`
+("Compute personal records from set history") through `0c31b69` ("Mark
+records in History and the workout detail"). Implementers Maple GLM 5.3 and
+Ergo, then Claude Opus 5.5 for the final fixes; reviewer Codex gpt-6.2-sol;
+independent final review and re-check by Claude Fable 5.2. A stale Maple run
+kept starting emulators outside the lock for a while (D-026 brief rules now
+require one locked command per device session). Evidence is in the PM's
+git-ignored `.pm/evidence/007/`.
+
+Acceptance criteria, all met:
+
+- Table-driven tests for the rule: heavier weight, more reps at the same or a
+  heavier weight, a lighter never-used weight, equal sets, first session,
+  blank sets, distance and time longest; plus bodyweight sets competing as 0
+  added weight (Alex, D-026 addendum) and markers hidden until a movement's
+  first session with a number (PM call).
+- Editing or deleting a set re-evaluates later sets; swipe-delete and Undo
+  (slice 013) too.
+- The stop summary's Records block and the History and detail PR counts match
+  the markers, checked against the database.
+- Logging a PR shows the tag with its pop (never drawn full size first).
+- `check` passes at all six commits; one full `connectedCheck` passed 134 of
+  134 in a single run; with a real-size imported history (1,339 sets) the
+  screens stayed responsive.
+
+A flaky JVM test (it read the view model's value before its collector had the
+state) was fixed before merge and passed 20 of 20 runs.
+
+Not checked: the haptic on Alex's phone, API 26, rotation.
