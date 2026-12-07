@@ -1,6 +1,6 @@
 ---
 id: "013"
-status: in_progress
+status: done
 depends_on: ["006", "009"]
 blockers: []
 ---
@@ -70,4 +70,36 @@ counted from the result XML; screenshots of History and Body mid-swipe.
 
 ## Results
 
-Not started.
+Done 2026-12-07, merged to `master` as eight signed commits, "Fade pushed
+screens in and out; switch tabs at once" through "Double tap History cards,
+Body rows, and the import screen on a device" (`da87b28`). Implementer Maple
+DeepSeek v4.1 Flash, then Claude Opus 5.5 for the fix pass; reviewer Codex
+gpt-6.2-sol (three rounds plus the fix pass); independent final review by
+Claude Fable 5.2 (PASS). Evidence is in the PM's git-ignored
+`.pm/evidence/013/`.
+
+Acceptance criteria, all met:
+
+- Tab switches have no animation in all six directions (frame captures, and a
+  test that fails without the fix); pushed screens fade in 150 ms and settle
+  about 176 ms after the tap on the test clock.
+- Swiping a History card deletes the workout, its movements, sets, and notes;
+  Undo restores every row exactly, ids and positions included, read from the
+  database file. Body entries likewise.
+- Double taps still never skip a screen or write twice with the shorter
+  timings.
+- `check` passes at all eight commits; one full `connectedCheck` passed 129 of
+  129 in a single run.
+
+Also here: slice 006's device-test debt (tests wait for controls to settle and
+scroll to their targets), the StrengthLog import failure screen naming the row
+and reason (and logging it), and `scripts/emulator.sh stop` removing the
+Android scratch its own shell created, never anything shared.
+
+Notes: History's Undo offer has no time limit while you are away from the tab
+(Body's does); nothing is ever deleted that you didn't delete. The emulator
+script's cleanup doesn't run in the two-shell flow `AGENTS.md` describes
+(tooling only), and a path containing a newline would confuse it (never
+produced by Nix, adb, or the emulator).
+
+Not checked: the feel of the transitions on Alex's phone.
