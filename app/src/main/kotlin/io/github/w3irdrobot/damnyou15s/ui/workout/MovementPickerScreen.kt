@@ -1,12 +1,9 @@
 package io.github.w3irdrobot.damnyou15s.ui.workout
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -21,10 +18,8 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -33,14 +28,17 @@ import io.github.w3irdrobot.damnyou15s.data.MovementUsage
 import io.github.w3irdrobot.damnyou15s.ui.components.AppButton
 import io.github.w3irdrobot.damnyou15s.ui.components.ButtonSize
 import io.github.w3irdrobot.damnyou15s.ui.components.ButtonTone
+import io.github.w3irdrobot.damnyou15s.ui.components.MovementRow
 import io.github.w3irdrobot.damnyou15s.ui.components.SearchField
 import io.github.w3irdrobot.damnyou15s.ui.components.SectionLabel
 import io.github.w3irdrobot.damnyou15s.ui.ifResumed
+import io.github.w3irdrobot.damnyou15s.ui.movements.matchesMovementQuery
+import io.github.w3irdrobot.damnyou15s.ui.movements.movementsByName
+import io.github.w3irdrobot.damnyou15s.ui.movements.movementsByUsage
 import io.github.w3irdrobot.damnyou15s.ui.theme.Palette
 import io.github.w3irdrobot.damnyou15s.ui.theme.Spacing
 
 private const val MAX_CREATE_LABEL_NAME_LENGTH = 28
-private val ROW_MIN_HEIGHT = 52.dp
 
 @Composable
 fun MovementPickerScreen(
@@ -153,32 +151,12 @@ private fun MovementResults(
     }
 }
 
-@Composable
-private fun MovementRow(
-    usage: MovementUsage,
-    date: String?,
-    onPick: (Long) -> Unit,
-) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clickable { onPick(usage.movement.id) }
-                .heightIn(min = ROW_MIN_HEIGHT)
-                .padding(horizontal = Spacing.s6, vertical = Spacing.s2),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.s3),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = usage.movement.name,
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.Medium,
-        )
-        if (date != null) {
-            Text(date, style = MaterialTheme.typography.bodyMedium, color = Palette.inkMuted)
-        }
-    }
+/** "Create “Bench Press”", the name shortened to fit one line. */
+private fun createLabel(query: String): String {
+    val name = query.trim()
+    val isTooLong = name.length > MAX_CREATE_LABEL_NAME_LENGTH
+    val shown = if (isTooLong) "${name.take(MAX_CREATE_LABEL_NAME_LENGTH - 1)}…" else name
+    return "Create “$shown”"
 }
 
 @Composable
@@ -217,12 +195,4 @@ private fun NoMovement(
             }
         }
     }
-}
-
-/** "Create “Bench Press”", the name shortened to fit one line. */
-private fun createLabel(query: String): String {
-    val name = query.trim()
-    val isTooLong = name.length > MAX_CREATE_LABEL_NAME_LENGTH
-    val shown = if (isTooLong) "${name.take(MAX_CREATE_LABEL_NAME_LENGTH - 1)}…" else name
-    return "Create “$shown”"
 }

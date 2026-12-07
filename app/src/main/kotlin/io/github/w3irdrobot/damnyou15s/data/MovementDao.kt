@@ -14,6 +14,8 @@ data class MovementUsage(
     val lastUsed: Instant?,
     val workoutCount: Int,
     val lastUnloggedEntryId: Long?,
+    /** How many sets the movement has; the tab's Logged section is the ones with some. */
+    val setCount: Int,
 )
 
 /** One set of a movement with the bounds of the workout it was logged in. */
@@ -37,6 +39,7 @@ abstract class MovementDao {
         """
         SELECT Movement.*, MAX(COALESCE(SetEntry.loggedAt, Workout.startedAt)) AS lastUsed,
                COUNT(DISTINCT WorkoutMovement.workoutId) AS workoutCount,
+               COUNT(SetEntry.id) AS setCount,
                CASE
                    WHEN MAX(SetEntry.loggedAt) IS NULL OR
                         MAX(CASE WHEN SetEntry.id IS NULL THEN Workout.startedAt END) > MAX(SetEntry.loggedAt)

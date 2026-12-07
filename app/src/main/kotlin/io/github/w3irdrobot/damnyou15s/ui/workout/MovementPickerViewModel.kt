@@ -9,6 +9,9 @@ import io.github.w3irdrobot.damnyou15s.data.MovementUsage
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
 import io.github.w3irdrobot.damnyou15s.data.isSameMovementName
 import io.github.w3irdrobot.damnyou15s.format.formatRecentDay
+import io.github.w3irdrobot.damnyou15s.ui.movements.matchesMovementQuery
+import io.github.w3irdrobot.damnyou15s.ui.movements.movementsByName
+import io.github.w3irdrobot.damnyou15s.ui.movements.movementsByUsage
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -19,13 +22,6 @@ import kotlinx.coroutines.launch
 import java.time.Clock
 
 private const val RECENT_LIMIT = 8
-private val WORD = Regex("[\\p{L}\\p{N}]+")
-private val byName = compareBy<MovementUsage> { it.movement.name.lowercase() }.thenBy { it.movement.id }
-private val byUsage =
-    compareByDescending<MovementUsage> { it.lastUsed }
-        .thenByDescending { it.lastUnloggedEntryId }
-        .thenByDescending { it.workoutCount }
-        .then(byName)
 
 data class PickerResults(
     val query: String,
@@ -87,24 +83,16 @@ internal fun rankMovements(
     query: String,
 ): PickerResults {
     if (query.isBlank()) {
-        val recent = entries.filter { it.lastUsed != null }.sortedWith(byUsage).take(RECENT_LIMIT)
-        return PickerResults(query, recent, (entries - recent.toSet()).sortedWith(byName), offersCreate = false)
+        val recent = entries.filter { it.lastUsed != null }.sortedWith(movementsByUsage).take(RECENT_LIMIT)
+        return PickerResults(
+            query,
+            recent,
+            (entries - recent.toSet()).sortedWith(movementsByName),
+            offersCreate = false,
+        )
     }
     val hasExactName = entries.any { isSameMovementName(it.movement.name, query) }
     val offersCreate = !hasExactName
-    val prefixes = WORD.findAll(query).map { it.value }.toList()
-    if (prefixes.isEmpty()) {
-        // A name of only symbols, like "!!!", has no words to match; typed whole, it is found.
-        val exactMatches = entries.filter { isSameMovementName(it.movement.name, query) }
-        return PickerResults(query, emptyList(), exactMatches, offersCreate)
-    }
-
-    val matches =
-        entries.filter { entry ->
-            val words = WORD.findAll(entry.movement.name).map { it.value }.toList()
-            val matchesEveryPrefix =
-                prefixes.all { prefix -> words.any { it.startsWith(prefix, ignoreCase = true) } }
-            matchesEveryPrefix
-        }
-    return PickerResults(query, emptyList(), matches.sortedWith(byUsage), offersCreate)
+    val matches = entries.filter { matchesMovementQuery(it.movement.name, query) }
+    return PickerResults(query, emptyList(), matches.sortedWith(movementsByUsage), offersCreate)
 }
