@@ -72,6 +72,32 @@ object Records {
         }
     }
 
+    /**
+     * The movement's single best set (D-022): the heaviest weight for weight ×
+     * reps, ties broken by reps; the longest distance or duration otherwise.
+     * Only sets that carry the number their kind records can hold it, so a
+     * blank "Done" set never does, and when the best value was set more than
+     * once, the first set to hold it is the record, as D-018 counts a match
+     * as no record. The best set is always among the sets [recordSetIds]
+     * marks: nothing before it matched or beat it on both weight and reps, or
+     * ran as far or as long.
+     */
+    fun bestSet(
+        history: List<SetEntry>,
+        kind: MovementKind,
+    ): SetEntry? {
+        val numbered = history.filter { comparedNumber(it, kind) != null }
+        if (numbered.isEmpty()) {
+            return null
+        }
+        val ordered = numbered.sortedWith(compareBy({ it.loggedAt }, { it.position }, { it.id }))
+        return when (kind) {
+            MovementKind.WEIGHT_REPS -> ordered.maxWithOrNull(compareBy({ it.weightGrams ?: 0 }, { it.reps ?: 0 }))
+            MovementKind.DISTANCE -> ordered.maxWithOrNull(compareBy { it.distanceMm ?: 0 })
+            MovementKind.TIME -> ordered.maxWithOrNull(compareBy { it.durationSeconds ?: 0 })
+        }
+    }
+
     /** The number a set of [kind] competes on, or null when it was logged without one. */
     private fun comparedNumber(
         set: SetEntry,
