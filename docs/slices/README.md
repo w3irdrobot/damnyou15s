@@ -21,7 +21,7 @@ the slice is responsible for (D-027).
 5. [005 — Rest timer](005-rest-timer.md) — done; depends on 003, 004.
 6. [006 — Edit and delete sets, movements, and workouts; add notes](006-edit-delete-notes.md) — done; depends on 003.
 7. [007 — PR markers](007-records.md) — done; depends on 003, 006.
-8. [008 — See a movement's progression](008-movement-progress.md) — planned; depends on 002, 007.
+8. [008 — See a movement's progression](008-movement-progress.md) — in progress; depends on 002, 007.
 9. [009 — Track body weight](009-body-weight.md) — done; depends on 001.
 10. [010 — Export, restore, and system backup](010-export-restore-backup.md) — planned; depends on 006, 009.
 11. [011 — Import from StrengthLog](011-strengthlog-import.md) — done; depends on 002, 003, 009.
