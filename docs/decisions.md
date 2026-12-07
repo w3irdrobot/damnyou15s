@@ -453,6 +453,16 @@ Added during slice 011 (PM calls):
 - Imported body weight entries keep their source timestamps; the
   no-future-date rule applies to manual entry only.
 
+Added during slice 007:
+
+- Alex, 2026-12-07: a bodyweight set (no added weight) counts as 0 added
+  weight and competes with weighted sets under D-018, so bodyweight × 5 is not
+  a PR after 25 lb × 8, but bodyweight × 9 would be.
+- PM call: a movement's PR markers stay hidden until the first session that
+  has a number for it, which acts like the first session (D-018). An all-"Done"
+  first session (D-020), common in imported history, doesn't make the next
+  numbered set a record.
+
 - Double taps are handled by one app-wide rule rather than per-widget guards:
   after a tap that changes what is on screen, taps are ignored for about
   400 ms everywhere, so a second tap cannot land on whatever appeared under
