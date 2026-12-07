@@ -31,6 +31,12 @@ class WorkoutRepository(
 
     val movements: Flow<List<MovementUsage>> = movementDao.observeUsage().onStart { seedMovements() }
 
+    /** The movement itself, for its detail page. */
+    fun movement(id: Long): Flow<Movement?> = movementDao.observe(id)
+
+    /** Every set of the movement with its workout's bounds, for the progression page (D-022). */
+    fun movementHistory(id: Long): Flow<List<MovementHistorySet>> = movementDao.observeHistory(id)
+
     fun workout(id: Long): Flow<WorkoutWithMovements?> = workoutDao.observeWorkout(id)
 
     /** Starts a workout unless one is running; returns the running one's id either way. */

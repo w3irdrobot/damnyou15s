@@ -15,6 +15,14 @@ data class MovementUsage(
     val lastUnloggedEntryId: Long?,
 )
 
+/** One set of a movement with the bounds of the workout it was logged in. */
+data class MovementHistorySet(
+    @Embedded val set: SetEntry,
+    val workoutId: Long,
+    val workoutStartedAt: Instant,
+    val workoutEndedAt: Instant?,
+)
+
 @Dao
 interface MovementDao {
     @Query("SELECT * FROM Movement ORDER BY id")
@@ -44,6 +52,29 @@ interface MovementDao {
 
     @Insert
     suspend fun insert(movement: Movement): Long
+
+    @Query("SELECT * FROM Movement WHERE id = :id")
+    fun observe(id: Long): Flow<Movement?>
+
+    /**
+     * Every set of the movement, from finished and active workouts alike,
+     * newest workout first and sets in their logged order, each with its
+     * workout's bounds. A movement's progression page reads its whole history
+     * from this (D-022): the chart and sessions come from the finished
+     * workouts, the record from every set.
+     */
+    @Query(
+        """
+        SELECT SetEntry.*, WorkoutMovement.workoutId AS workoutId,
+               Workout.startedAt AS workoutStartedAt, Workout.endedAt AS workoutEndedAt
+        FROM SetEntry
+        JOIN WorkoutMovement ON WorkoutMovement.id = SetEntry.workoutMovementId
+        JOIN Workout ON Workout.id = WorkoutMovement.workoutId
+        WHERE WorkoutMovement.movementId = :movementId
+        ORDER BY Workout.startedAt DESC, SetEntry.position
+        """,
+    )
+    fun observeHistory(movementId: Long): Flow<List<MovementHistorySet>>
 
     @Query("UPDATE Movement SET distanceScale = :scale WHERE id = :movementId AND kind = 'DISTANCE'")
     suspend fun setDistanceScale(
