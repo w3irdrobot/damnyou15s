@@ -9,6 +9,7 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
@@ -28,6 +29,7 @@ import io.github.w3irdrobot.damnyou15s.data.BodyWeightRepository
 import io.github.w3irdrobot.damnyou15s.data.SetValues
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
 import io.github.w3irdrobot.damnyou15s.ui.components.TapGuard
+import io.github.w3irdrobot.damnyou15s.ui.strengthlog.IMPORT_TITLE
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -174,6 +176,14 @@ class DoubleTapTest {
 
     /** Writes a finished workout to the database and opens it from History. */
     private fun openAPastWorkout() {
+        showAPastWorkoutInHistory()
+        compose.waitForText("10 sets")
+        compose.onNodeWithText("10 sets").performClick()
+        compose.waitForText(PAST_WORKOUT_SUMMARY)
+    }
+
+    /** Writes a finished workout to the database and leaves History showing it. */
+    private fun showAPastWorkoutInHistory() {
         runBlocking {
             val ids = repository.movements.first().associate { it.movement.name to it.movement.id }
             val workoutId = repository.startWorkout()
@@ -190,8 +200,6 @@ class DoubleTapTest {
         compose.waitForText("History")
         compose.onNodeWithText("History").performClick()
         compose.waitForText("10 sets")
-        compose.onNodeWithText("10 sets").performClick()
-        compose.waitForText(PAST_WORKOUT_SUMMARY)
     }
 
     /**
@@ -387,6 +395,63 @@ class DoubleTapTest {
 
         compose.waitForText("Back to workout")
         compose.onNodeWithText("Back to workout").assertIsDisplayed()
+    }
+
+    @Test
+    fun doubleTapOnAHistoryCardOpensOneWorkout() {
+        showAPastWorkoutInHistory()
+
+        compose.tapTwice(compose.onNodeWithText("10 sets"))
+
+        compose.waitForText(PAST_WORKOUT_SUMMARY)
+        Thread.sleep(SETTLE_MILLIS)
+        // One screen opened, and the second tap did not push a second one.
+        compose.onNodeWithText(PAST_WORKOUT_SUMMARY).assertIsDisplayed()
+        compose.onNodeWithContentDescription("Workout actions").assertIsDisplayed()
+
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.waitForText("10 sets")
+        compose.onNodeWithText("10 sets").assertIsDisplayed()
+    }
+
+    @Test
+    fun doubleTapOnABodyEntryOpensOneSheet() {
+        logBodyWeights("184.6")
+        compose.waitForText("184.6 lb")
+
+        compose.tapTwice(compose.onNodeWithText("184.6 lb"))
+
+        compose.waitForText("Delete")
+        Thread.sleep(SETTLE_MILLIS)
+        // The edit sheet is up once: its Delete button is the only Delete on screen.
+        compose.onAllNodes(hasText("Delete") and hasClickAction()).assertCountEquals(1)
+        compose.onNodeWithContentDescription("Weight").assertIsDisplayed()
+
+        pressBack()
+        compose.waitForText("184.6 lb")
+        compose.onNodeWithText("184.6 lb").assertIsDisplayed()
+    }
+
+    @Test
+    fun doubleTapOnTheImportButtonOpensOneScreenAndOneBackLeavesIt() {
+        // History's empty state carries the same import button as Settings.
+        compose.waitForText("History")
+        compose.onNodeWithText("History").performClick()
+        compose.waitForText(IMPORT_TITLE)
+
+        compose.tapTwice(compose.onNodeWithText(IMPORT_TITLE))
+
+        compose.waitForText("Choose a file")
+        Thread.sleep(SETTLE_MILLIS)
+        // One import screen: the intro is up, and no file picker opened under it.
+        compose.onNodeWithText("Choose a file").assertIsDisplayed()
+        compose.onNodeWithText("StrengthLog exports two CSV files", substring = true).assertIsDisplayed()
+
+        // A second quick tap on Back must not leave the import screen twice.
+        compose.tapTwice(compose.onNodeWithContentDescription("Back"))
+        compose.waitForText("No workouts yet")
+        compose.onNodeWithText(IMPORT_TITLE).assertIsDisplayed()
+        compose.onNodeWithContentDescription("Workout actions").assertDoesNotExist()
     }
 
     @Test
@@ -691,14 +756,14 @@ class DoubleTapTest {
                 whileTapsAreNotWaitedOut {
                     whileWatchingForIgnoredTaps {
                         if (compose.isKeypadShowing()) return@whileWatchingForIgnoredTaps null
-                        tap(noteField.boundsOnScreen().center)
+                        tapOn(noteField.boundsOnScreen().center)
                         compose.awaitStill(save, withTheKeypad = true).center
                     }
                 }
             val savePoint = watched.result ?: return@repeat
             val downTime = SystemClock.uptimeMillis()
             val ignoredAtSave = tapGuard.ignoresTouchDownAt(downTime)
-            tap(savePoint, downTime)
+            tapOn(savePoint, downTime)
 
             compose.waitUntil(WAIT_MILLIS) { compose.onAllNodes(hasText("Save")).fetchSemanticsNodes().isEmpty() }
             assertFalse("The app ignored taps while the keypad came up", watched.ignoredTaps)
@@ -778,7 +843,7 @@ private fun tapAll(
         if (index > 0) {
             Thread.sleep(gapMillis)
         }
-        tap(point)
+        tapOn(point)
     }
 }
 
@@ -792,12 +857,12 @@ private fun AppRule.tapAgainOnceChanged(
     point: Offset,
     changed: () -> Boolean,
 ): Boolean {
-    tap(point)
+    tapOn(point)
     return whileTapsAreNotWaitedOut {
         waitUntil(WAIT_MILLIS, changed)
         val downTime = SystemClock.uptimeMillis()
         val ignored = tapGuard.ignoresTouchDownAt(downTime)
-        tap(point, downTime)
+        tapOn(point, downTime)
         ignored
     }
 }
@@ -853,22 +918,14 @@ private fun AppRule.tapTwiceWhileFramesRun(
     withTheKeypad: Boolean = false,
 ) {
     val point = awaitStill(node, withTheKeypad).center
-    tap(point)
+    tapOn(point)
     val second =
         thread {
             Thread.sleep(DOUBLE_TAP_GAP_MILLIS)
-            tap(point)
+            tapOn(point)
         }
     while (second.isAlive) {
         mainClock.advanceTimeByFrame()
         Thread.sleep(FRAME_MILLIS)
     }
-}
-
-private fun tap(
-    point: Offset,
-    downTime: Long = SystemClock.uptimeMillis(),
-) {
-    injectTouch(downTime, MotionEvent.ACTION_DOWN, point.x, point.y)
-    injectTouch(downTime, MotionEvent.ACTION_UP, point.x, point.y)
 }
