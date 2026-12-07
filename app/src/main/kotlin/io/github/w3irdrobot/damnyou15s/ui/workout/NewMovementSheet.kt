@@ -1,11 +1,9 @@
 package io.github.w3irdrobot.damnyou15s.ui.workout
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -14,10 +12,7 @@ import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SheetValue
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
@@ -31,18 +26,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.w3irdrobot.damnyou15s.data.MovementKind
-import io.github.w3irdrobot.damnyou15s.format.movementKindLabel
 import io.github.w3irdrobot.damnyou15s.ui.components.AppButton
 import io.github.w3irdrobot.damnyou15s.ui.components.ButtonTone
+import io.github.w3irdrobot.damnyou15s.ui.components.KIND_CHANGE_HINT
+import io.github.w3irdrobot.damnyou15s.ui.components.KindChoice
 import io.github.w3irdrobot.damnyou15s.ui.components.LocalTapGuard
 import io.github.w3irdrobot.damnyou15s.ui.components.MarksSheetLanding
 import io.github.w3irdrobot.damnyou15s.ui.components.tapGuardedWindow
-import io.github.w3irdrobot.damnyou15s.ui.theme.CapsLabel
 import io.github.w3irdrobot.damnyou15s.ui.theme.Palette
 import io.github.w3irdrobot.damnyou15s.ui.theme.Radius
 import io.github.w3irdrobot.damnyou15s.ui.theme.Spacing
 
-private val KIND_CHOICE_HEIGHT = 48.dp
+/** The create sheet's confirm button, which names what the sheet does with the movement. */
+private const val CREATE_AND_ADD = "Create and add"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -52,6 +48,7 @@ fun NewMovementSheet(
     onEdit: () -> Unit,
     onDismiss: () -> Unit,
     onCreate: (String, MovementKind) -> Unit,
+    confirmLabel: String = CREATE_AND_ADD,
 ) {
     var name by rememberSaveable { mutableStateOf(initialName) }
     var kind by rememberSaveable { mutableStateOf(MovementKind.WEIGHT_REPS) }
@@ -105,51 +102,21 @@ fun NewMovementSheet(
                     ),
             )
             KindChoice(kind, onChoice = { kind = it })
+            Text(
+                KIND_CHANGE_HINT,
+                Modifier.padding(start = Spacing.s1),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Palette.inkMuted,
+            )
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.s2, Alignment.End),
             ) {
                 AppButton("Cancel", onClick = onDismiss, tone = ButtonTone.Text)
                 AppButton(
-                    "Create and add",
+                    confirmLabel,
                     onClick = { onCreate(name, kind) },
                     enabled = name.isNotBlank() && !duplicate,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun KindChoice(
-    selected: MovementKind,
-    onChoice: (MovementKind) -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.s2)) {
-        Text(
-            "LOGGED AS",
-            Modifier.padding(start = Spacing.s1),
-            style = CapsLabel,
-            color = Palette.inkMuted,
-        )
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            val kinds = MovementKind.entries
-            kinds.forEachIndexed { index, kind ->
-                SegmentedButton(
-                    selected = selected == kind,
-                    onClick = { onChoice(kind) },
-                    modifier = Modifier.heightIn(min = KIND_CHOICE_HEIGHT),
-                    shape = SegmentedButtonDefaults.itemShape(index, kinds.size),
-                    border = BorderStroke(1.dp, Palette.outlineStrong),
-                    colors =
-                        SegmentedButtonDefaults.colors(
-                            activeContainerColor = Palette.surfaceHighest,
-                            activeContentColor = Palette.ink,
-                            inactiveContainerColor = Palette.surface,
-                            inactiveContentColor = Palette.inkMuted,
-                        ),
-                    icon = {},
-                    label = { Text(movementKindLabel(kind), style = MaterialTheme.typography.bodyMedium) },
                 )
             }
         }
