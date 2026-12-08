@@ -469,6 +469,9 @@ Added during slice 007:
   the finger (the final review found extra sets logged through Undo and menu
   items). Log also keeps its own one-second rule from slice 001.
 - The Stop dialog is not dismissed by a tap outside it.
+- Amended 2026-12-08 (Alex): two very fast Back presses are not guarded; the
+  key-based guard never ran on Android 16+ and the case is too obscure to hold
+  releases for.
 - API 35 gates device tests; API 26 runs targeted checks. Two fast system Backs
   from the picker exit the app on API 26 (no data lost).
 

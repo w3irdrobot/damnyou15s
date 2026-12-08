@@ -28,7 +28,7 @@ the slice is responsible for (D-027).
 12. [012 — Signed releases on GitHub for Obtainium](012-signed-release.md) — done (v0.1.0 released); depends on 001.
 13. [013 — Faster screen changes and swipe to delete everywhere](013-first-install-polish.md) — done; depends on 006, 009 (Alex's v0.1.0 feedback, D-031).
 14. [014 — The new launcher icon and logo](014-launcher-icon.md) — done; depends on 001 (D-032).
-15. [015 — Fixes from using v0.2.0](015-v0.2-feedback.md) — in progress; depends on 013 (Alex's v0.2.0 feedback, D-034).
+15. [015 — Fixes from using v0.2.0](015-v0.2-feedback.md) — done; depends on 013 (Alex's v0.2.0 feedback, D-034).
 
 After 001, three tracks can run side by side: 002 → 003 → 006 → 007 → 008,
 004 (then 005 once 003 lands), and 009. Slice 001 creates the whole schema
@@ -55,7 +55,7 @@ leaked emulator caused the "emulator drops off adb" flakes).
   2026-12-02 pushing `master` after each merged slice; tags and releases still
   need his OK. First push 2026-12-02 at `b455960`.
 - Done: 001 (`8552d8a`), 002 (`b1c230c`), 004 (`0be4081`), 003 (`9198318`),
-  009 (`4e1d668`), 012 (`98257cc`; v0.1.0 released 2026-12-04), 005 (`fd3815e`), 014 (new icon), 006 (`b3393ca`), 011 (`6d90e91`), 013 (`da87b28`), 007 (`0c31b69`). v0.2.0 released 2026-12-07 from `a8caf58` (versionCode 200, signed with the release certificate, checksum verified by the PM). Their worktrees
+  009 (`4e1d668`), 012 (`98257cc`; v0.1.0 released 2026-12-04), 005 (`fd3815e`), 014 (new icon), 006 (`b3393ca`), 011 (`6d90e91`), 013 (`da87b28`), 007 (`0c31b69`), 015 (`de37128`). v0.2.0 released 2026-12-07 from `a8caf58` (versionCode 200, signed with the release certificate, checksum verified by the PM). Their worktrees
   were archived on 2026-12-02 with Alex's OK (he approved archiving future
   slices' worktrees once merged and their evidence saved); evidence is in the
   git-ignored `.pm/evidence/<id>/` in this checkout.
@@ -78,7 +78,7 @@ leaked emulator caused the "emulator drops off adb" flakes).
   `AppNavHost.kt`'s tab callbacks) before its final review. The import frame
   `v0qWkeHiT6` labels Walking "Time"; D-021 maps those rows to distance with a
   time, and the build follows D-021.
-- 015 (v0.2.0 feedback) in progress. Next: 008 and 010.
+- 008 in its last round. Next: 010.
   Two teams at a time; each team runs one heavy job at a time.
 - Teams share the one emulator through
   `/home/w3irdrobot/.cache/damnyou15s/emulator.lock` (`flock -o` plus a stop
