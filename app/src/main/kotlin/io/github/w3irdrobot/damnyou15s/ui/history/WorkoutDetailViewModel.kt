@@ -3,6 +3,7 @@ package io.github.w3irdrobot.damnyou15s.ui.history
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.w3irdrobot.damnyou15s.data.MovementKind
+import io.github.w3irdrobot.damnyou15s.data.PendingRestores
 import io.github.w3irdrobot.damnyou15s.data.SetEntry
 import io.github.w3irdrobot.damnyou15s.data.SetValues
 import io.github.w3irdrobot.damnyou15s.data.UnitSettings
@@ -57,6 +58,7 @@ private const val STOP_TIMEOUT_MILLIS = 5_000L
 class WorkoutDetailViewModel(
     private val workoutId: Long,
     private val repository: WorkoutRepository,
+    private val pendingRestores: PendingRestores,
     unitSettings: UnitSettings,
     private val clock: Clock,
 ) : ViewModel() {
@@ -123,10 +125,15 @@ class WorkoutDetailViewModel(
     /** Deletes a set; the snackbar offers Undo. */
     fun deleteSet(set: SetEntry) {
         viewModelScope.launch {
-            repository.deleteSet(set.id)?.let { deleted ->
-                undo.track("Set ${deleted.set.position} deleted") {
-                    repository.restoreSet(deleted)
-                }
+            val movementId = repository.movementIdOfEntry(set.workoutMovementId) ?: return@launch
+            val registration = pendingRestores.cover(listOf(movementId))
+            val deleted = repository.deleteSet(set.id)
+            if (deleted == null) {
+                registration.release()
+                return@launch
+            }
+            undo.track("Set ${deleted.set.position} deleted", onGone = registration::release) {
+                repository.restoreSet(deleted)
             }
         }
     }
@@ -137,12 +144,21 @@ class WorkoutDetailViewModel(
         name: String,
     ) {
         viewModelScope.launch {
-            repository.removeMovement(workoutMovementId)?.let { removed ->
-                undo.track("$name removed") {
-                    repository.restoreMovement(removed)
-                }
+            val movementId = repository.movementIdOfEntry(workoutMovementId) ?: return@launch
+            val registration = pendingRestores.cover(listOf(movementId))
+            val removed = repository.removeMovement(workoutMovementId)
+            if (removed == null) {
+                registration.release()
+                return@launch
+            }
+            undo.track("$name removed", onGone = registration::release) {
+                repository.restoreMovement(removed)
             }
         }
+    }
+
+    override fun onCleared() {
+        undo.clear()
     }
 
     /** Sets the workout's note; a blank note clears it. */

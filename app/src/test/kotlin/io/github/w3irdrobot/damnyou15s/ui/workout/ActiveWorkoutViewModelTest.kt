@@ -4,9 +4,15 @@ import android.app.Application
 import android.content.Context
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.snapshots.Snapshot
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import io.github.w3irdrobot.damnyou15s.data.AppDatabase
+import io.github.w3irdrobot.damnyou15s.data.DistanceScale
+import io.github.w3irdrobot.damnyou15s.data.MovementKind
+import io.github.w3irdrobot.damnyou15s.data.PendingRestores
 import io.github.w3irdrobot.damnyou15s.data.RestTimerStore
 import io.github.w3irdrobot.damnyou15s.data.SetEntry
 import io.github.w3irdrobot.damnyou15s.data.SetValues
@@ -15,6 +21,7 @@ import io.github.w3irdrobot.damnyou15s.data.Workout
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
 import io.github.w3irdrobot.damnyou15s.data.readBundledMovements
 import io.github.w3irdrobot.damnyou15s.notify.RestTimerController
+import io.github.w3irdrobot.damnyou15s.ui.components.UndoTracker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -27,6 +34,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -42,6 +50,8 @@ import java.util.concurrent.CopyOnWriteArrayList
 
 private const val BENCH_PRESS = "Barbell Bench Press - Medium Grip"
 private const val BACK_SQUAT = "Barbell Squat"
+private const val BICYCLING = "Bicycling"
+private const val MM_2_MI = 3_218_688
 private const val GRAMS_135_LB = 61_235
 private const val GRAMS_225_LB = 102_058
 private const val GRAMS_315_LB = 142_882
@@ -62,6 +72,7 @@ class ActiveWorkoutViewModelTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private lateinit var database: AppDatabase
     private lateinit var repository: WorkoutRepository
+    private lateinit var pendingRestores: PendingRestores
     private lateinit var settingsFile: File
     private lateinit var restTimerFile: File
 
@@ -74,8 +85,9 @@ class ActiveWorkoutViewModelTest {
                 .databaseBuilder(context, AppDatabase::class.java, DATABASE)
                 .allowMainThreadQueries()
                 .build()
+        pendingRestores = PendingRestores()
         repository =
-            WorkoutRepository(database, Clock.fixed(START, ZoneOffset.UTC)) {
+            WorkoutRepository(database, Clock.fixed(START, ZoneOffset.UTC), pendingRestores) {
                 readBundledMovements(context.assets)
             }
         settingsFile = File.createTempFile("settings", ".preferences_pb")
@@ -498,11 +510,14 @@ class ActiveWorkoutViewModelTest {
             // brings back when Log is tapped, as when a read lags behind a write.
             collector.cancel()
             collector.join()
-            dispatcher.scheduler.advanceTimeBy(UNSUBSCRIBED_MILLIS)
-            dispatcher.scheduler.runCurrent()
-            // The restore Undo launches, run here so it is done before the test ends.
+            // Take the offer before the virtual clock runs past its 4 s window,
+            // which ends an offer by the clock with no screen up to keep it.
             val restore = checkNotNull(viewModel.undo.pending.value)
             viewModel.undo.clear()
+            dispatcher.scheduler.advanceTimeBy(UNSUBSCRIBED_MILLIS)
+            dispatcher.scheduler.runCurrent()
+            // The restore runs here, with the state's collection stopped, so the
+            // screen state still lacks the set Undo brings back when Log is tapped.
             restore.undo()
             viewModel.logSet()
             val logged = awaitSets(bench.workoutId, BENCH_PRESS, count = 2).last()
@@ -615,10 +630,148 @@ class ActiveWorkoutViewModelTest {
         return setsOf(workoutId, name)
     }
 
+    @Test
+    fun aPendingSetUndoLocksTheMovementsKindUntilUndone() =
+        runBlocking {
+            // The movement's only set is in the workout still running.
+            val workoutId = repository.startWorkout()
+            val bench = repository.addMovement(workoutId, seededId(BENCH_PRESS))
+            repository.logSet(bench, SetValues.WeightReps(GRAMS_135_LB, reps = 10))
+            val benchId = seededId(BENCH_PRESS)
+            val scope = collectorScope()
+            val viewModel = viewModel(scope)
+            val collector = scope.launch { viewModel.uiState.collect {} }
+
+            val set = awaitMovement(viewModel, bench).sets.single()
+            viewModel.deleteSet(set)
+            awaitPending(viewModel.undo)
+            assertTrue(pendingRestores.covers(benchId))
+            // Empty or not, its kind stays locked while the Undo could bring the set back.
+            assertFalse(repository.setMovementKind(benchId, MovementKind.TIME))
+
+            viewModel.undo.undo()
+            val restored = awaitSets(workoutId, BENCH_PRESS, count = 1).single()
+            assertEquals(GRAMS_135_LB, restored.weightGrams)
+            awaitReleased(benchId)
+            assertEquals(MovementKind.WEIGHT_REPS, repository.movement(benchId).first()?.kind)
+            collector.cancel()
+        }
+
+    @Test
+    fun clearingTheViewModelEndsItsOffer() =
+        runBlocking {
+            // The movement's only set is in the workout still running.
+            val workoutId = repository.startWorkout()
+            val bench = repository.addMovement(workoutId, seededId(BENCH_PRESS))
+            repository.logSet(bench, SetValues.WeightReps(GRAMS_135_LB, reps = 10))
+            val benchId = seededId(BENCH_PRESS)
+            val scope = collectorScope()
+            val store = ViewModelStore()
+            val viewModel =
+                ViewModelProvider(
+                    store,
+                    object : ViewModelProvider.Factory {
+                        @Suppress("UNCHECKED_CAST")
+                        override fun <T : ViewModel> create(modelClass: Class<T>): T = viewModel(scope) as T
+                    },
+                )[ActiveWorkoutViewModel::class.java]
+            val collector = scope.launch { viewModel.uiState.collect {} }
+
+            val set = awaitMovement(viewModel, bench).sets.single()
+            viewModel.deleteSet(set)
+            awaitPending(viewModel.undo)
+            assertTrue(pendingRestores.covers(benchId))
+
+            // Leaving the workout for good ends the offer, so the lock goes with it.
+            store.clear()
+            assertFalse(pendingRestores.covers(benchId))
+            collector.cancel()
+        }
+
+    @Test
+    fun aPendingMovementUndoLocksTheMovementsKindUntilUndone() =
+        runBlocking {
+            val workoutId = repository.startWorkout()
+            val bench = repository.addMovement(workoutId, seededId(BENCH_PRESS))
+            repository.logSet(bench, SetValues.WeightReps(GRAMS_135_LB, reps = 10))
+            val benchId = seededId(BENCH_PRESS)
+            val scope = collectorScope()
+            val viewModel = viewModel(scope)
+            val collector = scope.launch { viewModel.uiState.collect {} }
+
+            viewModel.removeMovement(awaitMovement(viewModel, bench))
+            awaitPending(viewModel.undo)
+            assertTrue(pendingRestores.covers(benchId))
+            assertFalse(repository.setMovementKind(benchId, MovementKind.TIME))
+
+            viewModel.undo.undo()
+            val restored = awaitSets(workoutId, BENCH_PRESS, count = 1).single()
+            assertEquals(GRAMS_135_LB, restored.weightGrams)
+            awaitReleased(benchId)
+            collector.cancel()
+        }
+
+    @Test
+    fun aDistanceScaleChangeWhileASetUndoIsPendingDoesNotBlockIt() =
+        runBlocking {
+            val workoutId = repository.startWorkout()
+            val bicycling = repository.addMovement(workoutId, seededId(BICYCLING))
+            repository.logSet(bicycling, SetValues.Distance(MM_2_MI, durationSeconds = 900))
+            val bicyclingId = seededId(BICYCLING)
+            val scope = collectorScope()
+            val viewModel = viewModel(scope)
+            val collector = scope.launch { viewModel.uiState.collect {} }
+
+            val set = awaitMovement(viewModel, bicycling).sets.single()
+            viewModel.deleteSet(set)
+            awaitPending(viewModel.undo)
+            assertTrue(pendingRestores.covers(bicyclingId))
+
+            // The scale is display-only (D-023): switching it never blocks the Undo.
+            repository.setDistanceScale(bicyclingId, DistanceScale.SHORT)
+            assertEquals(DistanceScale.SHORT, repository.movement(bicyclingId).first()?.distanceScale)
+
+            viewModel.undo.undo()
+            val restored = awaitSets(workoutId, BICYCLING, count = 1).single()
+            assertEquals(MM_2_MI, restored.distanceMm)
+            assertEquals(MovementKind.DISTANCE, repository.movement(bicyclingId).first()?.kind)
+            assertEquals(DistanceScale.SHORT, repository.movement(bicyclingId).first()?.distanceScale)
+            awaitReleased(bicyclingId)
+            collector.cancel()
+        }
+
+    /** Waits until the Undo's coverage of [movementId] lifts, which lands just after the restore. */
+    private fun awaitReleased(movementId: Long) {
+        val deadline = System.currentTimeMillis() + 5_000
+        while (System.currentTimeMillis() < deadline) {
+            if (!pendingRestores.covers(movementId)) {
+                return
+            }
+            Thread.sleep(10)
+        }
+        error("the coverage never lifted")
+    }
+
+    /** Waits for a delete's Undo offer to be tracked. */
+    private fun awaitPending(undo: UndoTracker) {
+        val deadline = System.currentTimeMillis() + 5_000
+        while (System.currentTimeMillis() < deadline) {
+            if (undo.pending.value != null) return
+            Thread.sleep(10)
+        }
+        error("the undo offer never appeared")
+    }
+
     private fun viewModel(scope: kotlinx.coroutines.CoroutineScope): ActiveWorkoutViewModel {
         val settings = UnitSettings.open(settingsFile, scope)
         val restTimer = RestTimerController(context, RestTimerStore.open(restTimerFile, scope))
-        return ActiveWorkoutViewModel(repository, settings, restTimer, Clock.fixed(START, ZoneOffset.UTC))
+        return ActiveWorkoutViewModel(
+            repository,
+            settings,
+            restTimer,
+            pendingRestores,
+            Clock.fixed(START, ZoneOffset.UTC),
+        )
     }
 
     private fun collectorScope() = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default)

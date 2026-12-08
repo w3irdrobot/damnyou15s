@@ -13,6 +13,7 @@ import java.time.Instant
 class WorkoutRepository(
     private val database: AppDatabase,
     private val clock: Clock,
+    private val pendingRestores: PendingRestores = PendingRestores(),
     private val bundledMovements: suspend () -> List<Movement>,
 ) {
     private val movementDao = database.movementDao()
@@ -40,13 +41,18 @@ class WorkoutRepository(
     /**
      * Changes a movement's kind, which only a movement with no sets allows:
      * the kind decides what a set's fields mean, so it is fixed once one is
-     * logged (D-003's escape hatch). A distance movement keeps the scale it
-     * had, or takes the long one a new distance movement starts with.
+     * logged (D-003's escape hatch). A movement a pending Undo could bring
+     * sets back for counts as having sets too, so its kind stays locked
+     * until the offer ends. A distance movement keeps the scale it had, or
+     * takes the long one a new distance movement starts with.
      */
     suspend fun setMovementKind(
         movementId: Long,
         kind: MovementKind,
     ): Boolean {
+        if (pendingRestores.covers(movementId)) {
+            return false
+        }
         val movement = movementDao.byId(movementId) ?: return false
         val scale = if (kind == MovementKind.DISTANCE) movement.distanceScale ?: DistanceScale.LONG else null
         return movementDao.setKind(movementId, kind, scale)
@@ -134,6 +140,13 @@ class WorkoutRepository(
         setId: Long,
         values: SetValues,
     ) = workoutDao.updateSet(setId, values)
+
+    /** The movements with sets in [workoutId]; a workout delete's Undo covers them. */
+    suspend fun movementIdsWithSetsIn(workoutId: Long): List<Long> = workoutDao.movementIdsWithSetsIn(workoutId)
+
+    /** The movement an entry belongs to; null when the entry is gone. */
+    suspend fun movementIdOfEntry(workoutMovementId: Long): Long? =
+        workoutDao.workoutMovementById(workoutMovementId)?.movementId
 
     /** Deletes a set and closes the gap; the returned capture restores it with [restoreSet]. */
     suspend fun deleteSet(setId: Long): DeletedSet? = workoutDao.deleteSet(setId)?.let(::DeletedSet)

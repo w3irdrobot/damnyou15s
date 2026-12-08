@@ -6,6 +6,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import io.github.w3irdrobot.damnyou15s.data.AppDatabase
 import io.github.w3irdrobot.damnyou15s.data.MovementKind
+import io.github.w3irdrobot.damnyou15s.data.PendingRestores
 import io.github.w3irdrobot.damnyou15s.data.SetValues
 import io.github.w3irdrobot.damnyou15s.data.UnitSettings
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
@@ -14,6 +15,7 @@ import io.github.w3irdrobot.damnyou15s.format.WeightUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -60,6 +62,7 @@ class MovementDetailViewModelTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private lateinit var database: AppDatabase
     private lateinit var repository: WorkoutRepository
+    private lateinit var pendingRestores: PendingRestores
     private lateinit var settingsFile: File
 
     @Before
@@ -72,6 +75,7 @@ class MovementDetailViewModelTest {
                 .allowMainThreadQueries()
                 .build()
         repository = repositoryOn(database)
+        pendingRestores = PendingRestores()
         settingsFile = File.createTempFile("settings", ".preferences_pb")
     }
 
@@ -344,6 +348,46 @@ class MovementDetailViewModelTest {
         }
     }
 
+    @Test
+    fun theKindSelectorHidesWhileAnUndoCouldBringTheMovementsSetsBack() =
+        runBlocking {
+            val movementId = requireNotNull(repository.createMovement("Home Hold", MovementKind.TIME))
+            val scope = CoroutineScope(Dispatchers.Default)
+            val settings = UnitSettings.open(settingsFile, scope)
+            val viewModel = viewModel(movementId, settings)
+            val collector = scope.launch { viewModel.uiState.collect {} }
+            try {
+                // No sets, no offer: the selector is open.
+                awaitState(viewModel) { it.canChangeKind }
+
+                // An Undo that would bring this movement's sets back covers it.
+                val registration = pendingRestores.cover(listOf(movementId))
+                awaitState(viewModel) { !it.canChangeKind }
+
+                // The offer ended; the open page shows the selector again.
+                registration.release()
+                assertTrue(awaitState(viewModel) { it.canChangeKind }.canChangeKind)
+            } finally {
+                collector.cancel()
+                scope.cancel()
+            }
+        }
+
+    /** Waits until the page state matches [expect]. */
+    private fun awaitState(
+        viewModel: MovementDetailViewModel,
+        expect: (MovementDetailUiState) -> Boolean,
+    ): MovementDetailUiState {
+        val deadline = System.currentTimeMillis() + 5_000
+        while (System.currentTimeMillis() < deadline) {
+            viewModel.uiState.value
+                ?.takeIf(expect)
+                ?.let { return it }
+            Thread.sleep(10)
+        }
+        error("the page never matched")
+    }
+
     private fun viewModel(
         movementId: Long,
         settings: UnitSettings,
@@ -351,6 +395,7 @@ class MovementDetailViewModelTest {
         MovementDetailViewModel(
             movementId = movementId,
             repository = repository,
+            pendingRestores = pendingRestores,
             unitSettings = settings,
             clock = Clock.fixed(START, ZoneOffset.UTC),
         )

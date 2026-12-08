@@ -278,7 +278,14 @@ private fun AppDestinations(
         }
         tab<HistoryRoute>(navController) { entry ->
             HistoryScreen(
-                viewModel = viewModel { HistoryViewModel(container.workoutRepository, container.clock) },
+                viewModel =
+                    viewModel {
+                        HistoryViewModel(
+                            container.workoutRepository,
+                            container.pendingRestores,
+                            container.clock,
+                        )
+                    },
                 onOpenImport = { entry.ifResumed { navController.navigate(StrengthLogRoute) } },
                 onOpenWorkout = { workoutId ->
                     entry.ifResumed { navController.navigate(WorkoutDetailRoute(workoutId)) }
@@ -302,6 +309,7 @@ private fun AppDestinations(
                             container.workoutRepository,
                             container.unitSettings,
                             container.restTimer,
+                            container.pendingRestores,
                             container.clock,
                         )
                     },
@@ -362,6 +370,7 @@ private fun AppDestinations(
                         WorkoutDetailViewModel(
                             route.workoutId,
                             container.workoutRepository,
+                            container.pendingRestores,
                             container.unitSettings,
                             container.clock,
                         )
@@ -377,6 +386,7 @@ private fun AppDestinations(
                         MovementDetailViewModel(
                             route.movementId,
                             container.workoutRepository,
+                            container.pendingRestores,
                             container.unitSettings,
                             container.clock,
                         )

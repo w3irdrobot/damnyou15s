@@ -2,6 +2,7 @@ package io.github.w3irdrobot.damnyou15s.ui.history
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.w3irdrobot.damnyou15s.data.PendingRestores
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
 import io.github.w3irdrobot.damnyou15s.data.WorkoutWithMovements
 import io.github.w3irdrobot.damnyou15s.format.formatDay
@@ -49,6 +50,7 @@ private const val STOP_TIMEOUT_MILLIS = 5_000L
 
 class HistoryViewModel(
     private val repository: WorkoutRepository,
+    private val pendingRestores: PendingRestores,
     private val clock: Clock,
 ) : ViewModel() {
     val uiState: StateFlow<HistoryUiState> =
@@ -68,12 +70,20 @@ class HistoryViewModel(
     /** Deletes a workout with its movements and sets; the snackbar offers Undo. */
     fun deleteWorkout(workoutId: Long) {
         viewModelScope.launch {
-            repository.removeWorkout(workoutId)?.let { deleted ->
-                undo.track("Workout deleted") {
-                    repository.restoreWorkout(deleted)
-                }
+            val registration = pendingRestores.cover(repository.movementIdsWithSetsIn(workoutId))
+            val deleted = repository.removeWorkout(workoutId)
+            if (deleted == null) {
+                registration.release()
+                return@launch
+            }
+            undo.track("Workout deleted", onGone = registration::release) {
+                repository.restoreWorkout(deleted)
             }
         }
+    }
+
+    override fun onCleared() {
+        undo.clear()
     }
 
     private fun groupByMonth(

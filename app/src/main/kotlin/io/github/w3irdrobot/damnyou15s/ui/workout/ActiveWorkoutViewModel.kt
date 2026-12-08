@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.w3irdrobot.damnyou15s.data.DistanceScale
 import io.github.w3irdrobot.damnyou15s.data.LastSession
 import io.github.w3irdrobot.damnyou15s.data.MovementKind
+import io.github.w3irdrobot.damnyou15s.data.PendingRestores
 import io.github.w3irdrobot.damnyou15s.data.RestPhase
 import io.github.w3irdrobot.damnyou15s.data.RestTimerMath
 import io.github.w3irdrobot.damnyou15s.data.RestTimerState
@@ -129,6 +130,7 @@ class ActiveWorkoutViewModel(
     private val repository: WorkoutRepository,
     private val unitSettings: UnitSettings,
     private val restTimer: RestTimerController,
+    private val pendingRestores: PendingRestores,
     private val clock: Clock,
 ) : ViewModel() {
     private val restMath = RestTimerMath(clock)
@@ -328,10 +330,15 @@ class ActiveWorkoutViewModel(
     /** Deletes a set; the snackbar offers Undo. */
     fun deleteSet(set: SetEntry) {
         viewModelScope.launch {
-            repository.deleteSet(set.id)?.let { deleted ->
-                undo.track("Set ${deleted.set.position} deleted") {
-                    repository.restoreSet(deleted)
-                }
+            val movementId = repository.movementIdOfEntry(set.workoutMovementId) ?: return@launch
+            val registration = pendingRestores.cover(listOf(movementId))
+            val deleted = repository.deleteSet(set.id)
+            if (deleted == null) {
+                registration.release()
+                return@launch
+            }
+            undo.track("Set ${deleted.set.position} deleted", onGone = registration::release) {
+                repository.restoreSet(deleted)
             }
         }
     }
@@ -340,28 +347,37 @@ class ActiveWorkoutViewModel(
     fun removeMovement(movement: MovementUi) {
         val wasOpen = openMovementFields.draftMovementId == movement.workoutMovementId
         viewModelScope.launch {
-            repository.removeMovement(movement.workoutMovementId)?.let { removed ->
-                undo.track("${movement.name} removed") {
-                    repository.restoreMovement(removed)
-                }
-                if (wasOpen) {
-                    // The fields still hold the removed movement's text; fill them
-                    // from the survivor's last set instead of leaking it across.
-                    val survivor =
-                        workout
-                            .first { state ->
-                                state == null ||
-                                    state.movements.none { it.workoutMovement.id == removed.workoutMovement.id }
-                            }?.movements
-                            ?.lastOrNull()
-                    if (survivor != null) {
-                        openMovementFields.fill(survivor)
-                    } else {
-                        openMovementFields.clearFields()
-                    }
+            val movementId = repository.movementIdOfEntry(movement.workoutMovementId) ?: return@launch
+            val registration = pendingRestores.cover(listOf(movementId))
+            val removed = repository.removeMovement(movement.workoutMovementId)
+            if (removed == null) {
+                registration.release()
+                return@launch
+            }
+            undo.track("${movement.name} removed", onGone = registration::release) {
+                repository.restoreMovement(removed)
+            }
+            if (wasOpen) {
+                // The fields still hold the removed movement's text; fill them
+                // from the survivor's last set instead of leaking it across.
+                val survivor =
+                    workout
+                        .first { state ->
+                            state == null ||
+                                state.movements.none { it.workoutMovement.id == removed.workoutMovement.id }
+                        }?.movements
+                        ?.lastOrNull()
+                if (survivor != null) {
+                    openMovementFields.fill(survivor)
+                } else {
+                    openMovementFields.clearFields()
                 }
             }
         }
+    }
+
+    override fun onCleared() {
+        undo.clear()
     }
 
     /** Sets the workout's note; a blank note clears it. */

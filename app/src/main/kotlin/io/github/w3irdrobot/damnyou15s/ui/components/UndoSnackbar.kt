@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,6 +23,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * How long every undo offer lasts, by the clock, wherever it was made: the
@@ -32,13 +34,26 @@ internal val UNDO_WINDOW: Duration = Duration.ofSeconds(4)
 
 /**
  * One deletion the user can still take back, until [offeredUntil] by the
- * clock. The snackbar shows [message]; tapping Undo runs [restore].
+ * clock. The snackbar shows [message]; tapping Undo runs [restore]. [onGone]
+ * runs when the offer ends — after a restore finishes, or on any end without
+ * one — so whatever the offer held goes with it; [end] runs it exactly once.
  */
 class PendingUndo(
     val message: String,
     val offeredUntil: Instant,
     private val restore: suspend () -> Unit,
+    private val onGone: (() -> Unit)? = null,
 ) {
+    private val ended = AtomicBoolean(false)
+
+    /** Ends the offer's hold on what it deleted; safe to call more than once. */
+    fun end() {
+        if (ended.getAndSet(true)) {
+            return
+        }
+        onGone?.invoke()
+    }
+
     suspend fun undo() = restore()
 }
 
@@ -51,7 +66,10 @@ class PendingUndo(
  *
  * The offer is clock-counted: [track] stamps it [UNDO_WINDOW] ahead, and
  * [timeLeft] shows whatever remains, so the window runs while its screen is
- * away and never restarts on return.
+ * away and never restarts on return. Every end — undone, cleared, replaced, or
+ * the window passing — runs the offer's [PendingUndo.end], and the window ends
+ * by the clock even when no screen is up to dismiss the snackbar, so an offer
+ * that outlived its screen still lets go of what it deleted.
  */
 class UndoTracker(
     private val scope: CoroutineScope,
@@ -63,9 +81,19 @@ class UndoTracker(
     /** Offers [message] with Undo for [UNDO_WINDOW] by the clock. */
     fun track(
         message: String,
+        onGone: (() -> Unit)? = null,
         restore: suspend () -> Unit,
     ) {
-        _pending.value = PendingUndo(message, clock.instant().plus(UNDO_WINDOW), restore)
+        val offer = PendingUndo(message, clock.instant().plus(UNDO_WINDOW), restore, onGone)
+        _pending.value?.end()
+        _pending.value = offer
+        scope.launch {
+            delay(UNDO_WINDOW.toMillis())
+            if (_pending.value === offer) {
+                offer.end()
+                _pending.value = null
+            }
+        }
     }
 
     /** Whatever is left of [pending]'s offer by the clock. */
@@ -73,19 +101,31 @@ class UndoTracker(
         Duration.between(clock.instant(), pending.offeredUntil).coerceAtLeast(Duration.ZERO)
 
     fun clear() {
+        _pending.value?.end()
         _pending.value = null
     }
 
     /**
      * Runs the pending restore on [scope] and clears it; a no-op when nothing is
      * pending or the offer already ran out, so an undo tapped as the window ends
-     * cannot resurrect the deleted row.
+     * cannot resurrect the deleted row. The offer's hold ends after the restore
+     * commits, never before it, so the restored rows and the hold change
+     * together.
      */
     fun undo() {
         val pending = _pending.value ?: return
         _pending.value = null
-        if (timeLeft(pending).isZero) return
-        scope.launch { pending.undo() }
+        if (timeLeft(pending).isZero) {
+            pending.end()
+            return
+        }
+        scope.launch {
+            try {
+                pending.undo()
+            } finally {
+                pending.end()
+            }
+        }
     }
 }
 

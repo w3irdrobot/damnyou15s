@@ -36,6 +36,7 @@ private const val GRAMS_135_LB = 61_235
 class MovementKindChangeTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private lateinit var database: AppDatabase
+    private lateinit var pendingRestores: PendingRestores
     private lateinit var repository: WorkoutRepository
     private lateinit var settingsFile: File
 
@@ -47,8 +48,9 @@ class MovementKindChangeTest {
                 .databaseBuilder(context, AppDatabase::class.java, DATABASE_FILE)
                 .allowMainThreadQueries()
                 .build()
+        pendingRestores = PendingRestores()
         repository =
-            WorkoutRepository(database, Clock.fixed(NOW, ZoneOffset.UTC)) {
+            WorkoutRepository(database, Clock.fixed(NOW, ZoneOffset.UTC), pendingRestores) {
                 readBundledMovements(context.assets)
             }
         settingsFile = File.createTempFile("settings", ".preferences_pb")
@@ -104,6 +106,20 @@ class MovementKindChangeTest {
 
             assertFalse(changed)
             assertEquals(MovementKind.WEIGHT_REPS, repository.movement(rollerId).first()?.kind)
+        }
+
+    @Test
+    fun kindStaysWhileAnUndoCouldBringTheMovementsSetsBack() =
+        runTest {
+            val rollerId = seededId(AB_ROLLER)
+
+            // A pending Undo covers the movement, so it counts as having sets.
+            val registration = pendingRestores.cover(listOf(rollerId))
+            assertFalse(repository.setMovementKind(rollerId, MovementKind.TIME))
+
+            // The offer ended; the escape hatch is open again.
+            registration.release()
+            assertTrue(repository.setMovementKind(rollerId, MovementKind.TIME))
         }
 
     @Test

@@ -2,9 +2,15 @@ package io.github.w3irdrobot.damnyou15s.ui.history
 
 import android.app.Application
 import android.content.Context
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import io.github.w3irdrobot.damnyou15s.data.AppDatabase
+import io.github.w3irdrobot.damnyou15s.data.DistanceScale
+import io.github.w3irdrobot.damnyou15s.data.MovementKind
+import io.github.w3irdrobot.damnyou15s.data.PendingRestores
 import io.github.w3irdrobot.damnyou15s.data.SetEntry
 import io.github.w3irdrobot.damnyou15s.data.SetValues
 import io.github.w3irdrobot.damnyou15s.data.UnitSettings
@@ -28,6 +34,8 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -42,6 +50,8 @@ import java.time.ZoneOffset
 
 private const val BENCH_PRESS = "Barbell Bench Press - Medium Grip"
 private const val PLANK = "Plank"
+private const val BICYCLING = "Bicycling"
+private const val MM_2_MI = 3_218_688
 private const val GRAMS_100_LB = 45_359
 private const val GRAMS_110_LB = 49_895
 private const val GRAMS_135_LB = 61_235
@@ -62,6 +72,7 @@ class HistoryViewModelTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private lateinit var database: AppDatabase
     private lateinit var repository: WorkoutRepository
+    private lateinit var pendingRestores: PendingRestores
 
     @Before
     fun setUp() {
@@ -72,8 +83,9 @@ class HistoryViewModelTest {
                 .databaseBuilder(context, AppDatabase::class.java, DATABASE)
                 .allowMainThreadQueries()
                 .build()
+        pendingRestores = PendingRestores()
         repository =
-            WorkoutRepository(database, Clock.fixed(START, ZoneOffset.UTC)) {
+            WorkoutRepository(database, Clock.fixed(START, ZoneOffset.UTC), pendingRestores) {
                 readBundledMovements(context.assets)
             }
     }
@@ -186,7 +198,7 @@ class HistoryViewModelTest {
             val beater = benchWorkout(daysAgo = 4, SetValues.WeightReps(GRAMS_225_LB, reps = 6))
             val later = benchWorkout(daysAgo = 1, SetValues.WeightReps(GRAMS_225_LB, reps = 5))
             val scope = CoroutineScope(Dispatchers.Default)
-            val viewModel = HistoryViewModel(repository, Clock.fixed(START, ZoneOffset.UTC))
+            val viewModel = HistoryViewModel(repository, pendingRestores, Clock.fixed(START, ZoneOffset.UTC))
             val collector = scope.launch { viewModel.uiState.collect {} }
             try {
                 awaitBadges(viewModel, mapOf(baseline to 0, beater to 1, later to 0))
@@ -205,19 +217,215 @@ class HistoryViewModelTest {
             }
         }
 
+    @Test
+    fun aPendingWorkoutUndoLocksItsMovementsKindsUntilUndone() =
+        runBlocking {
+            // An earlier bench session, so the workout's 225 x 6 is its record (D-020).
+            val baseline = benchWorkout(daysAgo = 7, SetValues.WeightReps(GRAMS_135_LB, reps = 10))
+            // The workout holds the bench's only later set, so the delete would leave it empty.
+            val workoutId = benchWorkout(daysAgo = 1, SetValues.WeightReps(GRAMS_225_LB, reps = 6))
+            val bench = seededId(BENCH_PRESS)
+            val scope = CoroutineScope(Dispatchers.Default)
+            val viewModel = HistoryViewModel(repository, pendingRestores, Clock.fixed(START, ZoneOffset.UTC))
+            val collector = scope.launch { viewModel.uiState.collect {} }
+            try {
+                viewModel.deleteWorkout(workoutId)
+                awaitUndo(viewModel.undo)
+                assertTrue(pendingRestores.covers(bench))
+                // Empty or not, its kind stays locked while the Undo could bring the set back.
+                assertFalse(repository.setMovementKind(bench, MovementKind.TIME))
+
+                viewModel.undo.undo()
+                awaitRestored(workoutId)
+                awaitBadges(viewModel, mapOf(baseline to 0, workoutId to 1))
+
+                // The set and the workout came back exactly, and the kind never moved.
+                awaitReleased(bench)
+                assertEquals(MovementKind.WEIGHT_REPS, repository.movement(bench).first()?.kind)
+                // The baseline's set and the restored one.
+                assertEquals(2, repository.movementHistory(bench).first().size)
+            } finally {
+                collector.cancel()
+                scope.cancel()
+            }
+        }
+
+    @Test
+    fun aDismissedWorkoutUndoReleasesItsCoverage() =
+        runBlocking {
+            val workoutId = benchWorkout(daysAgo = 1, SetValues.WeightReps(GRAMS_225_LB, reps = 6))
+            val bench = seededId(BENCH_PRESS)
+            val scope = CoroutineScope(Dispatchers.Default)
+            val viewModel = HistoryViewModel(repository, pendingRestores, Clock.fixed(START, ZoneOffset.UTC))
+            val collector = scope.launch { viewModel.uiState.collect {} }
+            try {
+                viewModel.deleteWorkout(workoutId)
+                awaitUndo(viewModel.undo)
+                assertFalse(repository.setMovementKind(bench, MovementKind.TIME))
+
+                // The snackbar expired or was dismissed; the delete is final now.
+                viewModel.undo.clear()
+
+                assertFalse(pendingRestores.covers(bench))
+                assertTrue(repository.setMovementKind(bench, MovementKind.TIME))
+            } finally {
+                collector.cancel()
+                scope.cancel()
+            }
+        }
+
+    @Test
+    fun clearingTheViewModelEndsItsOffer() =
+        runBlocking {
+            val workoutId = benchWorkout(daysAgo = 1, SetValues.WeightReps(GRAMS_225_LB, reps = 6))
+            val bench = seededId(BENCH_PRESS)
+            val scope = CoroutineScope(Dispatchers.Default)
+            val store = ViewModelStore()
+            val viewModel =
+                ViewModelProvider(
+                    store,
+                    object : ViewModelProvider.Factory {
+                        @Suppress("UNCHECKED_CAST")
+                        override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                            HistoryViewModel(repository, pendingRestores, Clock.fixed(START, ZoneOffset.UTC)) as T
+                    },
+                )[HistoryViewModel::class.java]
+            val collector = scope.launch { viewModel.uiState.collect {} }
+            try {
+                viewModel.deleteWorkout(workoutId)
+                awaitUndo(viewModel.undo)
+                assertTrue(pendingRestores.covers(bench))
+
+                // Leaving History for good ends the offer, so the lock goes with it.
+                store.clear()
+                assertFalse(pendingRestores.covers(bench))
+            } finally {
+                collector.cancel()
+                scope.cancel()
+            }
+        }
+
+    @Test
+    fun aNewerDeleteReleasesTheOlderOffersCoverage() =
+        runBlocking {
+            val benchWorkoutId = benchWorkout(daysAgo = 2, SetValues.WeightReps(GRAMS_225_LB, reps = 6))
+            val plankWorkoutId = finishedWorkout(daysAgo = 1, PLANK, SetValues.Time(durationSeconds = 105))
+            val bench = seededId(BENCH_PRESS)
+            val plank = seededId(PLANK)
+            val scope = CoroutineScope(Dispatchers.Default)
+            val viewModel = HistoryViewModel(repository, pendingRestores, Clock.fixed(START, ZoneOffset.UTC))
+            val collector = scope.launch { viewModel.uiState.collect {} }
+            try {
+                viewModel.deleteWorkout(benchWorkoutId)
+                val benchOffer = awaitUndo(viewModel.undo)
+                assertTrue(pendingRestores.covers(bench))
+
+                viewModel.deleteWorkout(plankWorkoutId)
+                awaitReplaced(viewModel.undo, benchOffer)
+                // The newer delete replaced the older offer, so only the plank stays covered.
+                assertFalse(pendingRestores.covers(bench))
+                assertTrue(pendingRestores.covers(plank))
+
+                viewModel.undo.undo()
+                // The plank workout comes back; the replaced bench delete stays final.
+                awaitRestored(plankWorkoutId)
+                assertNull(repository.workout(benchWorkoutId).first())
+                awaitReleased(plank)
+            } finally {
+                collector.cancel()
+                scope.cancel()
+            }
+        }
+
+    @Test
+    fun aDistanceScaleChangeWhileAWorkoutUndoIsPendingDoesNotBlockIt() =
+        runBlocking {
+            val workoutId = finishedWorkout(daysAgo = 1, BICYCLING, SetValues.Distance(MM_2_MI, durationSeconds = 900))
+            val bicycling = seededId(BICYCLING)
+            val scope = CoroutineScope(Dispatchers.Default)
+            val viewModel = HistoryViewModel(repository, pendingRestores, Clock.fixed(START, ZoneOffset.UTC))
+            val collector = scope.launch { viewModel.uiState.collect {} }
+            try {
+                viewModel.deleteWorkout(workoutId)
+                awaitUndo(viewModel.undo)
+                assertTrue(pendingRestores.covers(bicycling))
+
+                // The scale is display-only (D-023): switching it never blocks the Undo.
+                repository.setDistanceScale(bicycling, DistanceScale.SHORT)
+                assertEquals(DistanceScale.SHORT, repository.movement(bicycling).first()?.distanceScale)
+
+                viewModel.undo.undo()
+                awaitRestored(workoutId)
+
+                assertEquals(MovementKind.DISTANCE, repository.movement(bicycling).first()?.kind)
+                assertEquals(DistanceScale.SHORT, repository.movement(bicycling).first()?.distanceScale)
+                assertEquals(1, repository.movementHistory(bicycling).first().size)
+                awaitReleased(bicycling)
+            } finally {
+                collector.cancel()
+                scope.cancel()
+            }
+        }
+
     /** A finished workout [daysAgo] days back with one bench set of [values]; returns its id. */
     private suspend fun benchWorkout(
         daysAgo: Long,
         values: SetValues.WeightReps,
+    ): Long = finishedWorkout(daysAgo, BENCH_PRESS, values)
+
+    /** A finished workout [daysAgo] days back with one set of [values] on the named movement; returns its id. */
+    private suspend fun finishedWorkout(
+        daysAgo: Long,
+        name: String,
+        values: SetValues,
     ): Long {
         val then =
             WorkoutRepository(database, Clock.fixed(START.minus(Duration.ofDays(daysAgo)), ZoneOffset.UTC)) {
                 readBundledMovements(context.assets)
             }
         val workoutId = then.startWorkout()
-        then.logSet(then.addMovement(workoutId, seededId(BENCH_PRESS)), values)
+        then.logSet(then.addMovement(workoutId, seededId(name)), values)
         then.finishWorkout(workoutId)
         return workoutId
+    }
+
+    /** Waits until the Undo's coverage of [movementId] lifts, which lands just after the restore. */
+    private fun awaitReleased(movementId: Long) {
+        val deadline = System.currentTimeMillis() + 5_000
+        while (System.currentTimeMillis() < deadline) {
+            if (!pendingRestores.covers(movementId)) {
+                return
+            }
+            Thread.sleep(10)
+        }
+        error("the coverage never lifted")
+    }
+
+    /** Waits until a newer delete has replaced [previous] as the pending offer. */
+    private fun awaitReplaced(
+        undo: UndoTracker,
+        previous: PendingUndo,
+    ) {
+        val deadline = System.currentTimeMillis() + 5_000
+        while (System.currentTimeMillis() < deadline) {
+            if (undo.pending.value !== previous) {
+                return
+            }
+            Thread.sleep(10)
+        }
+        error("the newer delete never replaced the offer")
+    }
+
+    /** Waits until the workout is back in the database, as an Undo puts it. */
+    private suspend fun awaitRestored(workoutId: Long) {
+        val deadline = System.currentTimeMillis() + 5_000
+        while (System.currentTimeMillis() < deadline) {
+            if (repository.workout(workoutId).first() != null) {
+                return
+            }
+            Thread.sleep(10)
+        }
+        error("the workout never came back")
     }
 
     /** Waits until History lists exactly [expected]'s workouts, each with its PR count. */
@@ -285,6 +493,7 @@ class HistoryViewModelTest {
             WorkoutDetailViewModel(
                 workoutId = workoutId,
                 repository = repository,
+                pendingRestores = pendingRestores,
                 unitSettings = UnitSettings.open(settingsFile, scope),
                 clock = Clock.fixed(START, ZoneOffset.UTC),
             )
@@ -331,7 +540,7 @@ class HistoryViewModelTest {
     /** Waits for the history to load, which is Loading until the list is read. */
     private suspend fun awaitHistory(): HistoryUiState.Workouts {
         val scope = CoroutineScope(Dispatchers.Default)
-        val viewModel = HistoryViewModel(repository, Clock.fixed(START, ZoneOffset.UTC))
+        val viewModel = HistoryViewModel(repository, pendingRestores, Clock.fixed(START, ZoneOffset.UTC))
         val collector = scope.launch { viewModel.uiState.collect {} }
         try {
             val deadline = System.currentTimeMillis() + 5_000

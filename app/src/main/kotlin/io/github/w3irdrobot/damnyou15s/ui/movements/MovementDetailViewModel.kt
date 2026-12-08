@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.w3irdrobot.damnyou15s.data.Movement
 import io.github.w3irdrobot.damnyou15s.data.MovementHistorySet
 import io.github.w3irdrobot.damnyou15s.data.MovementKind
+import io.github.w3irdrobot.damnyou15s.data.PendingRestores
 import io.github.w3irdrobot.damnyou15s.data.UnitSettings
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
 import io.github.w3irdrobot.damnyou15s.format.DisplayUnits
@@ -83,6 +84,7 @@ internal fun recordLabel(kind: MovementKind): String =
 class MovementDetailViewModel(
     private val movementId: Long,
     private val repository: WorkoutRepository,
+    private val pendingRestores: PendingRestores,
     unitSettings: UnitSettings,
     private val clock: Clock,
 ) : ViewModel() {
@@ -92,8 +94,11 @@ class MovementDetailViewModel(
             repository.movement(movementId),
             repository.movementHistory(movementId),
             unitSettings.units,
-        ) { movement, history, units ->
-            movement?.let { toDetail(it, history, units, clock.instant(), clock.zone) }
+            pendingRestores.covered,
+        ) { movement, history, units, covered ->
+            movement?.let {
+                toDetail(it, history, units, clock.instant(), clock.zone, movementId in covered)
+            }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), null)
 
     /**
@@ -109,7 +114,9 @@ class MovementDetailViewModel(
 /**
  * The movement's page from its whole history: the chart of each finished
  * session's top set, the single record over every set, active workout
- * included, and the past sessions (D-022).
+ * included, and the past sessions (D-022). [kindLocked] is true while a
+ * pending Undo could bring the movement's sets back: the movement counts
+ * as having sets then, so its kind stays locked.
  */
 internal fun toDetail(
     movement: Movement,
@@ -117,6 +124,7 @@ internal fun toDetail(
     units: DisplayUnits,
     now: Instant,
     zone: ZoneId,
+    kindLocked: Boolean,
 ): MovementDetailUiState {
     val kind = movement.kind
     val movementUnits = units.forScale(movement.distanceScale)
@@ -143,7 +151,7 @@ internal fun toDetail(
                     count = setCount(session.sets.size),
                 )
             },
-        canChangeKind = history.isEmpty(),
+        canChangeKind = history.isEmpty() && !kindLocked,
     )
 }
 

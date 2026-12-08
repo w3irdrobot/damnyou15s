@@ -101,6 +101,16 @@ abstract class WorkoutDao {
     )
     abstract suspend fun setsOfMovement(movementId: Long): List<SetEntry>
 
+    /** The distinct movements with sets in [workoutId], for the Undo a workout delete offers. */
+    @Query(
+        """
+        SELECT DISTINCT WorkoutMovement.movementId FROM SetEntry
+        JOIN WorkoutMovement ON WorkoutMovement.id = SetEntry.workoutMovementId
+        WHERE WorkoutMovement.workoutId = :workoutId
+        """,
+    )
+    abstract suspend fun movementIdsWithSetsIn(workoutId: Long): List<Long>
+
     @Query("SELECT EXISTS(SELECT 1 FROM Workout WHERE startedAt = :start AND endedAt = :end)")
     abstract suspend fun hasWorkoutAt(
         start: Instant,

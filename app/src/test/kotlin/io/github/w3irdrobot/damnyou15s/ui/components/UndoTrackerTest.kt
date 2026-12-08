@@ -1,9 +1,13 @@
 package io.github.w3irdrobot.damnyou15s.ui.components
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.advanceUntilIdle
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -98,5 +102,52 @@ class UndoTrackerTest {
         undo.undo()
 
         assertEquals(0, restored)
+    }
+
+    @Test
+    fun aReleaseNeverRunsAheadOfTheRestore() {
+        val scope = TestScope(UnconfinedTestDispatcher())
+        val gated = UndoTracker(scope, clock)
+        val gate = CompletableDeferred<Unit>()
+        val order = mutableListOf<String>()
+        gated.track("Set 1 deleted", onGone = { order.add("gone") }) {
+            gate.await()
+            order.add("restored")
+        }
+
+        gated.undo()
+        // The restore is still mid-flight, so the offer still holds what it deleted.
+        assertEquals(emptyList<String>(), order)
+
+        gate.complete(Unit)
+        scope.advanceUntilIdle()
+        assertEquals(listOf("restored", "gone"), order)
+    }
+
+    @Test
+    fun theWindowEndingReleasesWhatTheOfferHeld() {
+        val scope = TestScope(UnconfinedTestDispatcher())
+        val expiring = UndoTracker(scope, clock)
+        var gone = 0
+        expiring.track("Workout deleted", onGone = { gone++ }) {}
+
+        // The window passes with no screen up to dismiss the snackbar.
+        scope.advanceTimeBy(UNDO_WINDOW.toMillis() + 1)
+
+        assertNull(expiring.pending.value)
+        assertEquals(1, gone)
+    }
+
+    @Test
+    fun anUndoTappedPastTheWindowReleasesWithoutRestoring() {
+        var gone = 0
+        var restored = 0
+        undo.track("Workout deleted", onGone = { gone++ }) { restored++ }
+        clock.now = NOW.plus(UNDO_WINDOW).plusMillis(1)
+
+        undo.undo()
+
+        assertEquals(0, restored)
+        assertEquals(1, gone)
     }
 }

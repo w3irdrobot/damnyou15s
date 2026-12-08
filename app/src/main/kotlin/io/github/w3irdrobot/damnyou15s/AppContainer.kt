@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.preferences.preferencesDataStoreFile
 import io.github.w3irdrobot.damnyou15s.data.AppDatabase
 import io.github.w3irdrobot.damnyou15s.data.BodyWeightRepository
+import io.github.w3irdrobot.damnyou15s.data.PendingRestores
 import io.github.w3irdrobot.damnyou15s.data.RestTimerStore
 import io.github.w3irdrobot.damnyou15s.data.UnitSettings
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
@@ -33,7 +34,11 @@ class AppContainer(
 
     private val database = AppDatabase.open(appContext)
 
-    val workoutRepository = WorkoutRepository(database, clock) { readBundledMovements(appContext.assets) }
+    /** The movements pending Undo offers cover; app-wide, since an offer outlives the screen it started on. */
+    val pendingRestores = PendingRestores()
+
+    val workoutRepository =
+        WorkoutRepository(database, clock, pendingRestores) { readBundledMovements(appContext.assets) }
 
     val notificationPermission = NotificationPermission(appContext)
 
