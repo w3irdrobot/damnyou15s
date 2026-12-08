@@ -2,6 +2,7 @@ package io.github.w3irdrobot.damnyou15s.format
 
 import io.github.w3irdrobot.damnyou15s.data.DistanceScale
 import java.math.BigDecimal
+import java.math.MathContext
 import java.math.RoundingMode
 
 // Distances are stored in millimeters (D-023). A long distance shows up to two
@@ -31,4 +32,23 @@ fun mmToDistanceText(
     val needsDecimal = isLong && amount.scale() < LONG_MIN_DECIMALS
     val shown = if (needsDecimal) amount.setScale(LONG_MIN_DECIMALS) else amount
     return shown.toPlainString()
+}
+
+/** Millimeters as an amount in [unit], for chart geometry. */
+fun mmToDistance(
+    mm: Int,
+    unit: DistanceUnit,
+): Double = BigDecimal(mm).divide(unit.mmPerUnit, MathContext.DECIMAL64).toDouble()
+
+/**
+ * A distance axis label in [unit], read the way [mmToDistanceText] writes a
+ * stored distance: the gridline amount rounded to whole millimeters first,
+ * so a label names exactly where its line is.
+ */
+fun distanceAxisText(
+    amount: Double,
+    unit: DistanceUnit,
+): String {
+    val mm = BigDecimal.valueOf(amount).multiply(unit.mmPerUnit).setScale(0, RoundingMode.HALF_UP)
+    return mmToDistanceText(mm.intValueExact(), unit)
 }

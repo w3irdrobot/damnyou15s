@@ -99,7 +99,7 @@ object Records {
     }
 
     /** The number a set of [kind] competes on, or null when it was logged without one. */
-    private fun comparedNumber(
+    internal fun comparedNumber(
         set: SetEntry,
         kind: MovementKind,
     ): Int? =

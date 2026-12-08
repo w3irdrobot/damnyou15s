@@ -56,6 +56,8 @@ import io.github.w3irdrobot.damnyou15s.ui.history.WorkoutDetailScreen
 import io.github.w3irdrobot.damnyou15s.ui.history.WorkoutDetailViewModel
 import io.github.w3irdrobot.damnyou15s.ui.home.HomeScreen
 import io.github.w3irdrobot.damnyou15s.ui.home.HomeViewModel
+import io.github.w3irdrobot.damnyou15s.ui.movements.MovementDetailScreen
+import io.github.w3irdrobot.damnyou15s.ui.movements.MovementDetailViewModel
 import io.github.w3irdrobot.damnyou15s.ui.settings.SettingsScreen
 import io.github.w3irdrobot.damnyou15s.ui.settings.SettingsViewModel
 import io.github.w3irdrobot.damnyou15s.ui.strengthlog.StrengthLogScreen
@@ -101,6 +103,11 @@ data class StopSummaryRoute(
 @Serializable
 data class WorkoutDetailRoute(
     val workoutId: Long,
+)
+
+@Serializable
+data class MovementDetailRoute(
+    val movementId: Long,
 )
 
 /** The movement the picker added or reopened, handed back to the active workout. */
@@ -344,6 +351,25 @@ private fun AppDestinations(
                         )
                     },
                 onBack = { entry.ifResumed { navController.popBackStack() } },
+            )
+        }
+        composable<MovementDetailRoute> { entry ->
+            val route = entry.toRoute<MovementDetailRoute>()
+            MovementDetailScreen(
+                viewModel =
+                    viewModel {
+                        MovementDetailViewModel(
+                            route.movementId,
+                            container.workoutRepository,
+                            container.unitSettings,
+                            container.clock,
+                        )
+                    },
+                zone = container.clock.zone,
+                onBack = { entry.ifResumed { navController.popBackStack() } },
+                onOpenWorkout = { workoutId ->
+                    entry.ifResumed { navController.navigate(WorkoutDetailRoute(workoutId)) }
+                },
             )
         }
     }
