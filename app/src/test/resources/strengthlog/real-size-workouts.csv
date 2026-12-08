@@ -1,0 +1,1340 @@
+workout,start,end,exercise,specialset,weight,bodyweight,extraWeight,distanceFT,distanceMI,reps,calories,time,warmup,max,fail,checked,setComment,workoutComment,form,sleep,calories,stress
+"Synthetic session, 0",1769792400000,1769796000000,Air Squat,superset,,151.5,,,,5,,,true,false,false,1769792401000,,,6,7,5,4
+"Synthetic session, 0",1769792400000,1769796000000,Barbell Row,,60,,,,,7,,,false,false,false,1769792402000,,,6,7,5,4
+"Synthetic session, 0",1769792400000,1769796000000,Bench Press,,95,,,,,9,,,false,false,false,1769792403000,,,6,7,5,4
+"Synthetic session, 0",1769792400000,1769796000000,Bulgarian Split Squat (Bodyweight),superset,,151.5,10,,,11,,,false,false,false,1769792404000,,,6,7,5,4
+"Synthetic session, 0",1769792400000,1769796000000,Deadlift,,65,,,,,13,,,false,false,false,1769792405000,,,6,7,5,4
+"Synthetic session, 0",1769792400000,1769796000000,Dumbbell Curl,superset,100,,,,,6,,,false,false,false,1769792406000,,,6,7,5,4
+"Synthetic session, 0",1769792400000,1769796000000,Dumbbell Lateral Raise,round,35,,,,,8,,,false,false,false,1769792407000,,,6,7,5,4
+"Synthetic session, 0",1769792400000,1769796000000,Dumbbell Lateral Raise,round,70,,,,,10,,,false,false,false,1769792408000,,,6,7,5,4
+"Synthetic session, 0",1769792400000,1769796000000,Dumbbell Shoulder Press,superset,105,,,,,12,,,false,false,false,1769792409000,,,6,7,5,4
+"Synthetic session, 0",1769792400000,1769796000000,Face Pull,round,40,,,,,5,,,false,false,false,1769792410000,,,6,7,5,4
+"Synthetic session, 0",1769792400000,1769796000000,Hammer Curl,superset,75,,,,,7,,,false,false,false,1769792411000,,,6,7,5,4
+"Synthetic session, 0",1769792400000,1769796000000,Incline Dumbbell Curl,,110,,,,,9,,,false,false,false,1769792412000,,,6,7,5,4
+"Synthetic session, 0",1769792400000,1769796000000,Incline Machine Chest Press,round,45,,,,,11,,,false,false,false,1769792413000,,,6,7,5,4
+"Synthetic session, 0",1769792400000,1769796000000,Lat Pulldown,superset,80,,,,,13,,,false,false,false,1769792414000,,,6,7,5,4
+"Synthetic session, 0",1769792400000,1769796000000,Lat Pulldown With Supinated Grip,,115,,,,,6,,,false,false,false,1769792415000,,,6,7,5,4
+"Synthetic session, 0",1769792400000,1769796000000,Leg Extension,superset,50,,,,,8,,,false,false,false,1769792416000,,,6,7,5,4
+"Synthetic session, 0",1769792400000,1769796000000,Lying Leg Curl,superset,85,,,,,10,,,false,false,false,1769792417000,,,6,7,5,4
+"Synthetic session, 0",1769792400000,1769796000000,Machine Shoulder Press,round,120,,,,,12,,,false,false,false,1769792418000,,,6,7,5,4
+"Synthetic session, 0",1769792400000,1769796000000,Overhead Press,,55,,,,,5,,,false,false,false,1769792419000,,,6,7,5,4
+"Synthetic session, 0",1769792400000,1769796000000,Push-Up,round,,151.5,10,,,7,,,false,false,false,1769792420000,,,6,7,5,4
+"Synthetic session, 0",1769792400000,1769796000000,Reverse Hyperextension,superset,25,,,,,9,,,false,false,false,1769792421000,,,6,7,5,4
+"Synthetic session, 0",1769792400000,1769796000000,Romanian Deadlift,,60,,,,,11,,,false,false,false,1769792422000,,,6,7,5,4
+"Synthetic session, 0",1769792400000,1769796000000,Seated Dumbbell Shoulder Press,,95,,,,,13,,,false,false,false,1769792423000,,,6,7,5,4
+"Synthetic session, 0",1769792400000,1769796000000,Seated Smith Machine Shoulder Press,,30,,,,,6,,,false,false,false,1769792424000,,,6,7,5,4
+"Synthetic session, 0",1769792400000,1769796000000,Smith Machine Bench Press,,65,,,,,8,,,false,false,false,1769792425000,,,6,7,5,4
+"Synthetic session, 0",1769792400000,1769796000000,Smith Machine Shrug,round,100,,,,,10,,,false,false,false,1769792426000,,,6,7,5,4
+"Synthetic session, 0",1769792400000,1769796000000,Squat,,35,,,,,12,,,false,false,false,1769792427000,,,6,7,5,4
+"Synthetic session, 0",1769792400000,1769796000000,Standing Cable Chest Fly (Upper Position),round,70,,,,,5,,,false,false,false,1769792428000,,,6,7,5,4
+"Synthetic session, 0",1769792400000,1769796000000,Triceps Pushdown With Rope,,105,,,,,7,,,false,false,false,1769792429000,,,6,7,5,4
+"Synthetic session, 1",1769706000000,1769709600000,Air Squat,superset,,151.5,,,,6,,,true,false,false,1769706001000,,,6,7,5,4
+"Synthetic session, 1",1769706000000,1769709600000,Barbell Row,,65,,,,,8,,,false,false,false,1769706002000,,,6,7,5,4
+"Synthetic session, 1",1769706000000,1769709600000,Bench Press,,100,,,,,10,,,false,false,false,1769706003000,,,6,7,5,4
+"Synthetic session, 1",1769706000000,1769709600000,Bulgarian Split Squat (Bodyweight),superset,,151.5,10,,,12,,,false,false,false,1769706004000,,,6,7,5,4
+"Synthetic session, 1",1769706000000,1769709600000,Deadlift,,70,,,,,5,,,false,false,false,1769706005000,,,6,7,5,4
+"Synthetic session, 1",1769706000000,1769709600000,Dumbbell Curl,superset,105,,,,,7,,,false,false,false,1769706006000,,,6,7,5,4
+"Synthetic session, 1",1769706000000,1769709600000,Dumbbell Lateral Raise,round,40,,,,,9,,,false,false,false,1769706007000,,,6,7,5,4
+"Synthetic session, 1",1769706000000,1769709600000,Dumbbell Lateral Raise,round,75,,,,,11,,,false,false,false,1769706008000,,,6,7,5,4
+"Synthetic session, 1",1769706000000,1769709600000,Dumbbell Shoulder Press,superset,110,,,,,13,,,false,false,false,1769706009000,,,6,7,5,4
+"Synthetic session, 1",1769706000000,1769709600000,Face Pull,round,45,,,,,6,,,false,false,false,1769706010000,,,6,7,5,4
+"Synthetic session, 1",1769706000000,1769709600000,Hammer Curl,superset,80,,,,,8,,,false,false,false,1769706011000,,,6,7,5,4
+"Synthetic session, 1",1769706000000,1769709600000,Incline Dumbbell Curl,,115,,,,,10,,,false,false,false,1769706012000,,,6,7,5,4
+"Synthetic session, 1",1769706000000,1769709600000,Incline Machine Chest Press,round,50,,,,,12,,,false,false,false,1769706013000,,,6,7,5,4
+"Synthetic session, 1",1769706000000,1769709600000,Lat Pulldown,round,85,,,,,5,,,false,false,false,1769706014000,,,6,7,5,4
+"Synthetic session, 1",1769706000000,1769709600000,Lat Pulldown With Supinated Grip,,120,,,,,7,,,false,false,false,1769706015000,,,6,7,5,4
+"Synthetic session, 1",1769706000000,1769709600000,Leg Extension,superset,55,,,,,9,,,false,false,false,1769706016000,,,6,7,5,4
+"Synthetic session, 1",1769706000000,1769709600000,Lying Leg Curl,superset,90,,,,,11,,,false,false,false,1769706017000,,,6,7,5,4
+"Synthetic session, 1",1769706000000,1769709600000,Machine Shoulder Press,round,25,,,,,13,,,false,false,false,1769706018000,,,6,7,5,4
+"Synthetic session, 1",1769706000000,1769709600000,Overhead Press,,60,,,,,6,,,false,false,false,1769706019000,,,6,7,5,4
+"Synthetic session, 1",1769706000000,1769709600000,Push-Up,superset,,151.5,10,,,8,,,false,false,false,1769706020000,,,6,7,5,4
+"Synthetic session, 1",1769706000000,1769709600000,Reverse Hyperextension,superset,30,,,,,10,,,false,false,false,1769706021000,,,6,7,5,4
+"Synthetic session, 1",1769706000000,1769709600000,Romanian Deadlift,,65,,,,,12,,,false,false,false,1769706022000,,,6,7,5,4
+"Synthetic session, 1",1769706000000,1769709600000,Seated Dumbbell Shoulder Press,,100,,,,,5,,,false,false,false,1769706023000,,,6,7,5,4
+"Synthetic session, 1",1769706000000,1769709600000,Seated Smith Machine Shoulder Press,,35,,,,,7,,,false,false,false,1769706024000,,,6,7,5,4
+"Synthetic session, 1",1769706000000,1769709600000,Smith Machine Bench Press,,70,,,,,9,,,false,false,false,1769706025000,,,6,7,5,4
+"Synthetic session, 1",1769706000000,1769709600000,Smith Machine Shrug,superset,105,,,,,11,,,false,false,false,1769706026000,,,6,7,5,4
+"Synthetic session, 1",1769706000000,1769709600000,Squat,,40,,,,,13,,,false,false,false,1769706027000,,,6,7,5,4
+"Synthetic session, 1",1769706000000,1769709600000,Standing Cable Chest Fly (Upper Position),superset,75,,,,,6,,,false,false,false,1769706028000,,,6,7,5,4
+"Synthetic session, 1",1769706000000,1769709600000,Triceps Pushdown With Rope,,110,,,,,8,,,false,false,false,1769706029000,,,6,7,5,4
+"Synthetic session, 2",1769619600000,1769623200000,Air Squat,superset,,151.5,,,,7,,,true,false,false,1769619601000,,,6,7,5,4
+"Synthetic session, 2",1769619600000,1769623200000,Barbell Row,,70,,,,,9,,,false,false,false,1769619602000,,,6,7,5,4
+"Synthetic session, 2",1769619600000,1769623200000,Bench Press,,105,,,,,11,,,false,false,false,1769619603000,,,6,7,5,4
+"Synthetic session, 2",1769619600000,1769623200000,Cable Chest Press,,40,,,,,13,,,false,false,false,1769619604000,,,6,7,5,4
+"Synthetic session, 2",1769619600000,1769623200000,Deadlift,,75,,,,,6,,,false,false,false,1769619605000,,,6,7,5,4
+"Synthetic session, 2",1769619600000,1769623200000,Dumbbell Curl,superset,110,,,,,8,,,false,false,false,1769619606000,,,6,7,5,4
+"Synthetic session, 2",1769619600000,1769623200000,Dumbbell Lateral Raise,round,45,,,,,10,,,false,false,false,1769619607000,,,6,7,5,4
+"Synthetic session, 2",1769619600000,1769623200000,Dumbbell Lateral Raise,round,80,,,,,12,,,false,false,false,1769619608000,,,6,7,5,4
+"Synthetic session, 2",1769619600000,1769623200000,Dumbbell Shoulder Press,superset,115,,,,,5,,,false,false,false,1769619609000,,,6,7,5,4
+"Synthetic session, 2",1769619600000,1769623200000,Flutter Kicks,,,0,0,,,,,00:00:00,false,false,false,1769619610000,,,6,7,5,4
+"Synthetic session, 2",1769619600000,1769623200000,Hammer Curl,superset,85,,,,,9,,,false,false,false,1769619611000,,,6,7,5,4
+"Synthetic session, 2",1769619600000,1769623200000,Incline Dumbbell Press,,120,,,,,11,,,false,false,false,1769619612000,,,6,7,5,4
+"Synthetic session, 2",1769619600000,1769623200000,Incline Machine Chest Press,round,55,,,,,13,,,false,false,false,1769619613000,,,6,7,5,4
+"Synthetic session, 2",1769619600000,1769623200000,Lat Pulldown,superset,90,,,,,6,,,false,false,false,1769619614000,,,6,7,5,4
+"Synthetic session, 2",1769619600000,1769623200000,Lat Pulldown With Supinated Grip,,25,,,,,8,,,false,false,false,1769619615000,,,6,7,5,4
+"Synthetic session, 2",1769619600000,1769623200000,Leg Extension,superset,60,,,,,10,,,false,false,false,1769619616000,,,6,7,5,4
+"Synthetic session, 2",1769619600000,1769623200000,Lying Leg Curl,superset,95,,,,,12,,,false,false,false,1769619617000,,,6,7,5,4
+"Synthetic session, 2",1769619600000,1769623200000,Machine Shoulder Press,round,30,,,,,5,,,false,false,false,1769619618000,,,6,7,5,4
+"Synthetic session, 2",1769619600000,1769623200000,Overhead Press,,65,,,,,7,,,false,false,false,1769619619000,,,6,7,5,4
+"Synthetic session, 2",1769619600000,1769623200000,Push-Up,emom,,151.5,10,,,9,,,false,false,false,1769619620000,,,6,7,5,4
+"Synthetic session, 2",1769619600000,1769623200000,Reverse Hyperextension,superset,35,,,,,11,,,false,false,false,1769619621000,,,6,7,5,4
+"Synthetic session, 2",1769619600000,1769623200000,Romanian Deadlift,,70,,,,,13,,,false,false,false,1769619622000,,,6,7,5,4
+"Synthetic session, 2",1769619600000,1769623200000,Seated Dumbbell Shoulder Press,,105,,,,,6,,,false,false,false,1769619623000,,,6,7,5,4
+"Synthetic session, 2",1769619600000,1769623200000,Seated Smith Machine Shoulder Press,,40,,,,,8,,,false,false,false,1769619624000,,,6,7,5,4
+"Synthetic session, 2",1769619600000,1769623200000,Smith Machine Bench Press,,75,,,,,10,,,false,false,false,1769619625000,,,6,7,5,4
+"Synthetic session, 2",1769619600000,1769623200000,Smith Machine Shrug,round,110,,,,,12,,,false,false,false,1769619626000,,,6,7,5,4
+"Synthetic session, 2",1769619600000,1769623200000,Squat,,45,,,,,5,,,false,false,false,1769619627000,,,6,7,5,4
+"Synthetic session, 2",1769619600000,1769623200000,Standing Cable Chest Fly (Upper Position),round,80,,,,,7,,,false,false,false,1769619628000,,,6,7,5,4
+"Synthetic session, 2",1769619600000,1769623200000,Triceps Pushdown With Rope,,115,,,,,9,,,false,false,false,1769619629000,,,6,7,5,4
+"Synthetic session, 3",1769533200000,1769536800000,Air Squat,superset,,151.5,,,,8,,,true,false,false,1769533201000,,,6,7,5,4
+"Synthetic session, 3",1769533200000,1769536800000,Barbell Row,,75,,,,,10,,,false,false,false,1769533202000,,,6,7,5,4
+"Synthetic session, 3",1769533200000,1769536800000,Bench Press,,110,,,,,12,,,false,false,false,1769533203000,,,6,7,5,4
+"Synthetic session, 3",1769533200000,1769536800000,Cable Chest Press,,45,,,,,5,,,false,false,false,1769533204000,,,6,7,5,4
+"Synthetic session, 3",1769533200000,1769536800000,Deadlift,,80,,,,,7,,,false,false,false,1769533205000,,,6,7,5,4
+"Synthetic session, 3",1769533200000,1769536800000,Dumbbell Curl,superset,115,,,,,9,,,false,false,false,1769533206000,,,6,7,5,4
+"Synthetic session, 3",1769533200000,1769536800000,Dumbbell Lateral Raise,round,50,,,,,11,,,false,false,false,1769533207000,,,6,7,5,4
+"Synthetic session, 3",1769533200000,1769536800000,Dumbbell Lateral Raise,round,85,,,,,13,,,false,false,false,1769533208000,,,6,7,5,4
+"Synthetic session, 3",1769533200000,1769536800000,Dumbbell Shoulder Press,superset,120,,,,,6,,,false,false,false,1769533209000,,,6,7,5,4
+"Synthetic session, 3",1769533200000,1769536800000,Flutter Kicks,,,0,0,,,,,00:00:00,false,false,false,1769533210000,,,6,7,5,4
+"Synthetic session, 3",1769533200000,1769536800000,Hammer Curl,superset,90,,,,,10,,,false,false,false,1769533211000,,,6,7,5,4
+"Synthetic session, 3",1769533200000,1769536800000,Incline Dumbbell Press,,25,,,,,12,,,false,false,false,1769533212000,,,6,7,5,4
+"Synthetic session, 3",1769533200000,1769536800000,Incline Machine Chest Press,round,60,,,,,5,,,false,false,false,1769533213000,,,6,7,5,4
+"Synthetic session, 3",1769533200000,1769536800000,Lat Pulldown,round,95,,,,,7,,,false,false,false,1769533214000,,,6,7,5,4
+"Synthetic session, 3",1769533200000,1769536800000,Lat Pulldown With Supinated Grip,,30,,,,,9,,,false,false,false,1769533215000,,,6,7,5,4
+"Synthetic session, 3",1769533200000,1769536800000,Leg Extension,superset,65,,,,,11,,,false,false,false,1769533216000,,,6,7,5,4
+"Synthetic session, 3",1769533200000,1769536800000,Lying Leg Curl,superset,100,,,,,13,,,false,false,false,1769533217000,,,6,7,5,4
+"Synthetic session, 3",1769533200000,1769536800000,Machine Shoulder Press,round,35,,,,,6,,,false,false,false,1769533218000,,,6,7,5,4
+"Synthetic session, 3",1769533200000,1769536800000,Overhead Press,,70,,,,,8,,,false,false,false,1769533219000,,,6,7,5,4
+"Synthetic session, 3",1769533200000,1769536800000,Push-Up,round,,151.5,10,,,10,,,false,false,false,1769533220000,,,6,7,5,4
+"Synthetic session, 3",1769533200000,1769536800000,Reverse Hyperextension,superset,40,,,,,12,,,false,false,false,1769533221000,,,6,7,5,4
+"Synthetic session, 3",1769533200000,1769536800000,Romanian Deadlift,,75,,,,,5,,,false,false,false,1769533222000,,,6,7,5,4
+"Synthetic session, 3",1769533200000,1769536800000,Seated Dumbbell Shoulder Press,,110,,,,,7,,,false,false,false,1769533223000,,,6,7,5,4
+"Synthetic session, 3",1769533200000,1769536800000,Seated Smith Machine Shoulder Press,,45,,,,,9,,,false,false,false,1769533224000,,,6,7,5,4
+"Synthetic session, 3",1769533200000,1769536800000,Smith Machine Bench Press,,80,,,,,11,,,false,false,false,1769533225000,,,6,7,5,4
+"Synthetic session, 3",1769533200000,1769536800000,Smith Machine Shrug,superset,115,,,,,13,,,false,false,false,1769533226000,,,6,7,5,4
+"Synthetic session, 3",1769533200000,1769536800000,Squat,,50,,,,,6,,,false,false,false,1769533227000,,,6,7,5,4
+"Synthetic session, 3",1769533200000,1769536800000,Standing Cable Chest Fly (Upper Position),superset,85,,,,,8,,,false,false,false,1769533228000,,,6,7,5,4
+"Synthetic session, 3",1769533200000,1769536800000,Triceps Pushdown With Rope,,120,,,,,10,,,false,false,false,1769533229000,,,6,7,5,4
+"Synthetic session, 4",1769446800000,1769450400000,Air Squat,superset,,151.5,,,,9,,,true,false,false,1769446801000,,,6,7,5,4
+"Synthetic session, 4",1769446800000,1769450400000,Barbell Row,,80,,,,,11,,,false,false,false,1769446802000,,,6,7,5,4
+"Synthetic session, 4",1769446800000,1769450400000,Bench Press,,115,,,,,13,,,false,false,false,1769446803000,,,6,7,5,4
+"Synthetic session, 4",1769446800000,1769450400000,Cable Chest Press,,50,,,,,6,,,false,false,false,1769446804000,,,6,7,5,4
+"Synthetic session, 4",1769446800000,1769450400000,Deadlift,,85,,,,,8,,,false,false,false,1769446805000,,,6,7,5,4
+"Synthetic session, 4",1769446800000,1769450400000,Dumbbell Curl,superset,120,,,,,10,,,false,false,false,1769446806000,,,6,7,5,4
+"Synthetic session, 4",1769446800000,1769450400000,Dumbbell Lateral Raise,round,55,,,,,12,,,false,false,false,1769446807000,,,6,7,5,4
+"Synthetic session, 4",1769446800000,1769450400000,Dumbbell Lateral Raise,round,90,,,,,5,,,false,false,false,1769446808000,,,6,7,5,4
+"Synthetic session, 4",1769446800000,1769450400000,Dumbbell Shoulder Press,superset,25,,,,,7,,,false,false,false,1769446809000,,,6,7,5,4
+"Synthetic session, 4",1769446800000,1769450400000,Flutter Kicks,,,0,0,,,,,00:00:00,false,false,false,1769446810000,,,6,7,5,4
+"Synthetic session, 4",1769446800000,1769450400000,Hammer Curl,superset,95,,,,,11,,,false,false,false,1769446811000,,,6,7,5,4
+"Synthetic session, 4",1769446800000,1769450400000,Incline Dumbbell Press,,30,,,,,13,,,false,false,false,1769446812000,,,6,7,5,4
+"Synthetic session, 4",1769446800000,1769450400000,Incline Machine Chest Press,round,65,,,,,6,,,false,false,false,1769446813000,,,6,7,5,4
+"Synthetic session, 4",1769446800000,1769450400000,Lat Pulldown,superset,100,,,,,8,,,false,false,false,1769446814000,,,6,7,5,4
+"Synthetic session, 4",1769446800000,1769450400000,Lat Pulldown With Supinated Grip,,35,,,,,10,,,false,false,false,1769446815000,,,6,7,5,4
+"Synthetic session, 4",1769446800000,1769450400000,Leg Extension,superset,70,,,,,12,,,false,false,false,1769446816000,,,6,7,5,4
+"Synthetic session, 4",1769446800000,1769450400000,Lying Leg Curl,superset,105,,,,,5,,,false,false,false,1769446817000,,,6,7,5,4
+"Synthetic session, 4",1769446800000,1769450400000,Machine Shoulder Press,round,40,,,,,7,,,false,false,false,1769446818000,,,6,7,5,4
+"Synthetic session, 4",1769446800000,1769450400000,Overhead Press,,75,,,,,9,,,false,false,false,1769446819000,,,6,7,5,4
+"Synthetic session, 4",1769446800000,1769450400000,Push-Up,superset,,151.5,10,,,11,,,false,false,false,1769446820000,,,6,7,5,4
+"Synthetic session, 4",1769446800000,1769450400000,Reverse Hyperextension,superset,45,,,,,13,,,false,false,false,1769446821000,,,6,7,5,4
+"Synthetic session, 4",1769446800000,1769450400000,Romanian Deadlift,,80,,,,,6,,,false,false,false,1769446822000,,,6,7,5,4
+"Synthetic session, 4",1769446800000,1769450400000,Seated Dumbbell Shoulder Press,,115,,,,,8,,,false,false,false,1769446823000,,,6,7,5,4
+"Synthetic session, 4",1769446800000,1769450400000,Seated Smith Machine Shoulder Press,,50,,,,,10,,,false,false,false,1769446824000,,,6,7,5,4
+"Synthetic session, 4",1769446800000,1769450400000,Smith Machine Bench Press,,85,,,,,12,,,false,false,false,1769446825000,,,6,7,5,4
+"Synthetic session, 4",1769446800000,1769450400000,Smith Machine Shrug,round,120,,,,,5,,,false,false,false,1769446826000,,,6,7,5,4
+"Synthetic session, 4",1769446800000,1769450400000,Squat,,55,,,,,7,,,false,false,false,1769446827000,,,6,7,5,4
+"Synthetic session, 4",1769446800000,1769450400000,Standing Cable Chest Fly (Upper Position),round,90,,,,,9,,,false,false,false,1769446828000,,,6,7,5,4
+"Synthetic session, 4",1769446800000,1769450400000,Triceps Pushdown With Rope,,25,,,,,11,,,false,false,false,1769446829000,,,6,7,5,4
+"Synthetic session, 5",1769360400000,1769364000000,Air Squat,superset,,151.5,,,,10,,,true,false,false,1769360401000,,,6,7,5,4
+"Synthetic session, 5",1769360400000,1769364000000,Barbell Row,,85,,,,,12,,,false,false,false,1769360402000,,,6,7,5,4
+"Synthetic session, 5",1769360400000,1769364000000,Bench Press,,120,,,,,5,,,false,false,false,1769360403000,,,6,7,5,4
+"Synthetic session, 5",1769360400000,1769364000000,Cable Chest Press,,55,,,,,7,,,false,false,false,1769360404000,,,6,7,5,4
+"Synthetic session, 5",1769360400000,1769364000000,Deadlift,,90,,,,,9,,,false,false,false,1769360405000,,,6,7,5,4
+"Synthetic session, 5",1769360400000,1769364000000,Dumbbell Curl,superset,25,,,,,11,,,false,false,false,1769360406000,,,6,7,5,4
+"Synthetic session, 5",1769360400000,1769364000000,Dumbbell Lateral Raise,round,60,,,,,13,,,false,false,false,1769360407000,,,6,7,5,4
+"Synthetic session, 5",1769360400000,1769364000000,Dumbbell Lateral Raise,round,95,,,,,6,,,false,false,false,1769360408000,,,6,7,5,4
+"Synthetic session, 5",1769360400000,1769364000000,Dumbbell Shoulder Press,superset,30,,,,,8,,,false,false,false,1769360409000,,,6,7,5,4
+"Synthetic session, 5",1769360400000,1769364000000,Flutter Kicks,,,0,0,,,,,00:00:00,false,false,false,1769360410000,,,6,7,5,4
+"Synthetic session, 5",1769360400000,1769364000000,Hammer Curl,superset,100,,,,,12,,,false,false,false,1769360411000,,,6,7,5,4
+"Synthetic session, 5",1769360400000,1769364000000,Incline Dumbbell Press,,35,,,,,5,,,false,false,false,1769360412000,,,6,7,5,4
+"Synthetic session, 5",1769360400000,1769364000000,Incline Machine Chest Press,round,70,,,,,7,,,false,false,false,1769360413000,,,6,7,5,4
+"Synthetic session, 5",1769360400000,1769364000000,Lat Pulldown,round,105,,,,,9,,,false,false,false,1769360414000,,,6,7,5,4
+"Synthetic session, 5",1769360400000,1769364000000,Lat Pulldown With Supinated Grip,,40,,,,,11,,,false,false,false,1769360415000,,,6,7,5,4
+"Synthetic session, 5",1769360400000,1769364000000,Leg Extension,superset,75,,,,,13,,,false,false,false,1769360416000,,,6,7,5,4
+"Synthetic session, 5",1769360400000,1769364000000,Lying Leg Curl,superset,110,,,,,6,,,false,false,false,1769360417000,,,6,7,5,4
+"Synthetic session, 5",1769360400000,1769364000000,Machine Shoulder Press,round,45,,,,,8,,,false,false,false,1769360418000,,,6,7,5,4
+"Synthetic session, 5",1769360400000,1769364000000,Overhead Press,,80,,,,,10,,,false,false,false,1769360419000,,,6,7,5,4
+"Synthetic session, 5",1769360400000,1769364000000,Push-Up,emom,,151.5,10,,,12,,,false,false,false,1769360420000,,,6,7,5,4
+"Synthetic session, 5",1769360400000,1769364000000,Reverse Hyperextension,superset,50,,,,,5,,,false,false,false,1769360421000,,,6,7,5,4
+"Synthetic session, 5",1769360400000,1769364000000,Romanian Deadlift,,85,,,,,7,,,false,false,false,1769360422000,,,6,7,5,4
+"Synthetic session, 5",1769360400000,1769364000000,Seated Dumbbell Shoulder Press,,120,,,,,9,,,false,false,false,1769360423000,,,6,7,5,4
+"Synthetic session, 5",1769360400000,1769364000000,Seated Smith Machine Shoulder Press,,55,,,,,11,,,false,false,false,1769360424000,,,6,7,5,4
+"Synthetic session, 5",1769360400000,1769364000000,Smith Machine Bench Press,,90,,,,,13,,,false,false,false,1769360425000,,,6,7,5,4
+"Synthetic session, 5",1769360400000,1769364000000,Smith Machine Shrug,superset,25,,,,,6,,,false,false,false,1769360426000,,,6,7,5,4
+"Synthetic session, 5",1769360400000,1769364000000,Squat,,60,,,,,8,,,false,false,false,1769360427000,,,6,7,5,4
+"Synthetic session, 5",1769360400000,1769364000000,Standing Cable Chest Fly (Upper Position),superset,95,,,,,10,,,false,false,false,1769360428000,,,6,7,5,4
+"Synthetic session, 5",1769360400000,1769364000000,Triceps Pushdown With Rope,,30,,,,,12,,,false,false,false,1769360429000,,,6,7,5,4
+"Synthetic session, 6",1769274000000,1769277600000,Air Squat,superset,,151.5,,,,11,,,true,false,false,1769274001000,,,6,7,5,4
+"Synthetic session, 6",1769274000000,1769277600000,Barbell Row,,90,,,,,13,,,false,false,false,1769274002000,,,6,7,5,4
+"Synthetic session, 6",1769274000000,1769277600000,Bench Press,,25,,,,,6,,,false,false,false,1769274003000,,,6,7,5,4
+"Synthetic session, 6",1769274000000,1769277600000,Cable Chest Press,,60,,,,,8,,,false,false,false,1769274004000,,,6,7,5,4
+"Synthetic session, 6",1769274000000,1769277600000,Deadlift,,95,,,,,10,,,false,false,false,1769274005000,,,6,7,5,4
+"Synthetic session, 6",1769274000000,1769277600000,Dumbbell Curl,superset,30,,,,,12,,,false,false,false,1769274006000,,,6,7,5,4
+"Synthetic session, 6",1769274000000,1769277600000,Dumbbell Lateral Raise,round,65,,,,,5,,,false,false,false,1769274007000,,,6,7,5,4
+"Synthetic session, 6",1769274000000,1769277600000,Dumbbell Lunge,,100,,,,,7,,,false,false,false,1769274008000,,,6,7,5,4
+"Synthetic session, 6",1769274000000,1769277600000,Dumbbell Shoulder Press,superset,35,,,,,9,,,false,false,false,1769274009000,,,6,7,5,4
+"Synthetic session, 6",1769274000000,1769277600000,Flywheel Bent Over Row,,70,,,,,11,,,false,false,false,1769274010000,,,6,7,5,4
+"Synthetic session, 6",1769274000000,1769277600000,Hammer Curl,superset,105,,,,,13,,,false,false,false,1769274011000,,,6,7,5,4
+"Synthetic session, 6",1769274000000,1769277600000,Incline Dumbbell Press,,40,,,,,6,,,false,false,false,1769274012000,,,6,7,5,4
+"Synthetic session, 6",1769274000000,1769277600000,Incline Machine Chest Press,round,75,,,,,8,,,false,false,false,1769274013000,,,6,7,5,4
+"Synthetic session, 6",1769274000000,1769277600000,Lat Pulldown,superset,110,,,,,10,,,false,false,false,1769274014000,,,6,7,5,4
+"Synthetic session, 6",1769274000000,1769277600000,Lat Pulldown With Supinated Grip,,45,,,,,12,,,false,false,false,1769274015000,,,6,7,5,4
+"Synthetic session, 6",1769274000000,1769277600000,Leg Extension,superset,80,,,,,5,,,false,false,false,1769274016000,,,6,7,5,4
+"Synthetic session, 6",1769274000000,1769277600000,Lying Leg Curl,superset,115,,,,,7,,,false,false,false,1769274017000,,,6,7,5,4
+"Synthetic session, 6",1769274000000,1769277600000,Machine Shoulder Press,round,50,,,,,9,,,false,false,false,1769274018000,,,6,7,5,4
+"Synthetic session, 6",1769274000000,1769277600000,Overhead Press,,85,,,,,11,,,false,false,false,1769274019000,,,6,7,5,4
+"Synthetic session, 6",1769274000000,1769277600000,Push-Up,round,,151.5,10,,,13,,,false,false,false,1769274020000,,,6,7,5,4
+"Synthetic session, 6",1769274000000,1769277600000,Reverse Hyperextension,superset,55,,,,,6,,,false,false,false,1769274021000,,,6,7,5,4
+"Synthetic session, 6",1769274000000,1769277600000,Romanian Deadlift,,90,,,,,8,,,false,false,false,1769274022000,,,6,7,5,4
+"Synthetic session, 6",1769274000000,1769277600000,Seated Dumbbell Shoulder Press,,25,,,,,10,,,false,false,false,1769274023000,,,6,7,5,4
+"Synthetic session, 6",1769274000000,1769277600000,Seated Smith Machine Shoulder Press,,60,,,,,12,,,false,false,false,1769274024000,,,6,7,5,4
+"Synthetic session, 6",1769274000000,1769277600000,Smith Machine Bench Press,,95,,,,,5,,,false,false,false,1769274025000,,,6,7,5,4
+"Synthetic session, 6",1769274000000,1769277600000,Smith Machine Shrug,round,30,,,,,7,,,false,false,false,1769274026000,,,6,7,5,4
+"Synthetic session, 6",1769274000000,1769277600000,Squat,,65,,,,,9,,,false,false,false,1769274027000,,,6,7,5,4
+"Synthetic session, 6",1769274000000,1769277600000,Standing Cable Chest Fly (Upper Position),round,100,,,,,11,,,false,false,false,1769274028000,,,6,7,5,4
+"Synthetic session, 6",1769274000000,1769277600000,Triceps Pushdown With Rope,,35,,,,,13,,,false,false,false,1769274029000,,,6,7,5,4
+"Synthetic session, 0",1769187600000,1769191200000,Air Squat,superset,,151.5,,,,12,,,true,false,false,1769187601000,,,6,7,5,4
+"Synthetic session, 0",1769187600000,1769191200000,Barbell Row,,95,,,,,5,,,false,false,false,1769187602000,,,6,7,5,4
+"Synthetic session, 0",1769187600000,1769191200000,Bench Press,,30,,,,,7,,,false,false,false,1769187603000,,,6,7,5,4
+"Synthetic session, 0",1769187600000,1769191200000,Cable Close-Grip Seated Row,,65,,,,,9,,,false,false,false,1769187604000,,,6,7,5,4
+"Synthetic session, 0",1769187600000,1769191200000,Deadlift,,100,,,,,11,,,false,false,false,1769187605000,,,6,7,5,4
+"Synthetic session, 0",1769187600000,1769191200000,Dumbbell Curl,superset,35,,,,,13,,,false,false,false,1769187606000,,,6,7,5,4
+"Synthetic session, 0",1769187600000,1769191200000,Dumbbell Lateral Raise,round,70,,,,,6,,,false,false,false,1769187607000,,,6,7,5,4
+"Synthetic session, 0",1769187600000,1769191200000,Dumbbell Lunge,,105,,,,,8,,,false,false,false,1769187608000,,,6,7,5,4
+"Synthetic session, 0",1769187600000,1769191200000,Dumbbell Shoulder Press,superset,40,,,,,10,,,false,false,false,1769187609000,,,6,7,5,4
+"Synthetic session, 0",1769187600000,1769191200000,Flywheel Bent Over Row,,75,,,,,12,,,false,false,false,1769187610000,,,6,7,5,4
+"Synthetic session, 0",1769187600000,1769191200000,Hammer Curl,superset,110,,,,,5,,,false,false,false,1769187611000,,,6,7,5,4
+"Synthetic session, 0",1769187600000,1769191200000,Incline Dumbbell Press,,45,,,,,7,,,false,false,false,1769187612000,,,6,7,5,4
+"Synthetic session, 0",1769187600000,1769191200000,Incline Machine Chest Press,round,80,,,,,9,,,false,false,false,1769187613000,,,6,7,5,4
+"Synthetic session, 0",1769187600000,1769191200000,Lat Pulldown,round,115,,,,,11,,,false,false,false,1769187614000,,,6,7,5,4
+"Synthetic session, 0",1769187600000,1769191200000,Lat Pulldown With Supinated Grip,,50,,,,,13,,,false,false,false,1769187615000,,,6,7,5,4
+"Synthetic session, 0",1769187600000,1769191200000,Leg Extension,superset,85,,,,,6,,,false,false,false,1769187616000,,,6,7,5,4
+"Synthetic session, 0",1769187600000,1769191200000,Lying Leg Curl,superset,120,,,,,8,,,false,false,false,1769187617000,,,6,7,5,4
+"Synthetic session, 0",1769187600000,1769191200000,Machine Shoulder Press,round,55,,,,,10,,,false,false,false,1769187618000,,,6,7,5,4
+"Synthetic session, 0",1769187600000,1769191200000,Overhead Press,,90,,,,,12,,,false,false,false,1769187619000,,,6,7,5,4
+"Synthetic session, 0",1769187600000,1769191200000,Push-Up,superset,,151.5,10,,,5,,,false,false,false,1769187620000,,,6,7,5,4
+"Synthetic session, 0",1769187600000,1769191200000,Reverse Hyperextension,superset,60,,,,,7,,,false,false,false,1769187621000,,,6,7,5,4
+"Synthetic session, 0",1769187600000,1769191200000,Romanian Deadlift,,95,,,,,9,,,false,false,false,1769187622000,,,6,7,5,4
+"Synthetic session, 0",1769187600000,1769191200000,Seated Dumbbell Shoulder Press,,30,,,,,11,,,false,false,false,1769187623000,,,6,7,5,4
+"Synthetic session, 0",1769187600000,1769191200000,Smith Machine Bench Press,,65,,,,,13,,,false,false,false,1769187624000,,,6,7,5,4
+"Synthetic session, 0",1769187600000,1769191200000,Smith Machine Bench Press,,100,,,,,6,,,false,false,false,1769187625000,,,6,7,5,4
+"Synthetic session, 0",1769187600000,1769191200000,Smith Machine Shrug,superset,35,,,,,8,,,false,false,false,1769187626000,,,6,7,5,4
+"Synthetic session, 0",1769187600000,1769191200000,Squat,,70,,,,,10,,,false,false,false,1769187627000,,,6,7,5,4
+"Synthetic session, 0",1769187600000,1769191200000,Straight Arm Lat Pulldown,,105,,,,,12,,,false,false,false,1769187628000,,,6,7,5,4
+"Synthetic session, 0",1769187600000,1769191200000,Triceps Pushdown With Rope,,40,,,,,5,,,false,false,false,1769187629000,,,6,7,5,4
+"Synthetic session, 1",1769101200000,1769104800000,Arnold Press,,65,,,,,13,,,true,false,false,1769101201000,,,6,7,5,4
+"Synthetic session, 1",1769101200000,1769104800000,Barbell Row,,100,,,,,6,,,false,false,false,1769101202000,,,6,7,5,4
+"Synthetic session, 1",1769101200000,1769104800000,Bench Press,,35,,,,,8,,,false,false,false,1769101203000,,,6,7,5,4
+"Synthetic session, 1",1769101200000,1769104800000,Cable Close-Grip Seated Row,,70,,,,,10,,,false,false,false,1769101204000,,,6,7,5,4
+"Synthetic session, 1",1769101200000,1769104800000,Dumbbell Chest Press,,105,,,,,12,,,false,false,false,1769101205000,,,6,7,5,4
+"Synthetic session, 1",1769101200000,1769104800000,Dumbbell Curl,superset,40,,,,,5,,,false,false,false,1769101206000,,,6,7,5,4
+"Synthetic session, 1",1769101200000,1769104800000,Dumbbell Lateral Raise,round,75,,,,,7,,,false,false,false,1769101207000,,,6,7,5,4
+"Synthetic session, 1",1769101200000,1769104800000,Dumbbell Lunge,,110,,,,,9,,,false,false,false,1769101208000,,,6,7,5,4
+"Synthetic session, 1",1769101200000,1769104800000,Dumbbell Shoulder Press,superset,45,,,,,11,,,false,false,false,1769101209000,,,6,7,5,4
+"Synthetic session, 1",1769101200000,1769104800000,Flywheel Bent Over Row,,80,,,,,13,,,false,false,false,1769101210000,,,6,7,5,4
+"Synthetic session, 1",1769101200000,1769104800000,Hammer Curl,superset,115,,,,,6,,,false,false,false,1769101211000,,,6,7,5,4
+"Synthetic session, 1",1769101200000,1769104800000,Incline Dumbbell Press,,50,,,,,8,,,false,false,false,1769101212000,,,6,7,5,4
+"Synthetic session, 1",1769101200000,1769104800000,Incline Machine Chest Press,round,85,,,,,10,,,false,false,false,1769101213000,,,6,7,5,4
+"Synthetic session, 1",1769101200000,1769104800000,Lat Pulldown,superset,120,,,,,12,,,false,false,false,1769101214000,,,6,7,5,4
+"Synthetic session, 1",1769101200000,1769104800000,Lat Pulldown With Supinated Grip,,55,,,,,5,,,false,false,false,1769101215000,,,6,7,5,4
+"Synthetic session, 1",1769101200000,1769104800000,Leg Extension,superset,90,,,,,7,,,false,false,false,1769101216000,,,6,7,5,4
+"Synthetic session, 1",1769101200000,1769104800000,Lying Leg Curl,superset,25,,,,,9,,,false,false,false,1769101217000,,,6,7,5,4
+"Synthetic session, 1",1769101200000,1769104800000,Machine Shoulder Press,round,60,,,,,11,,,false,false,false,1769101218000,,,6,7,5,4
+"Synthetic session, 1",1769101200000,1769104800000,Overhead Press,,95,,,,,13,,,false,false,false,1769101219000,,,6,7,5,4
+"Synthetic session, 1",1769101200000,1769104800000,Push-Up,emom,,151.5,10,,,6,,,false,false,false,1769101220000,,,6,7,5,4
+"Synthetic session, 1",1769101200000,1769104800000,Reverse Hyperextension,superset,65,,,,,8,,,false,false,false,1769101221000,,,6,7,5,4
+"Synthetic session, 1",1769101200000,1769104800000,Romanian Deadlift,,100,,,,,10,,,false,false,false,1769101222000,,,6,7,5,4
+"Synthetic session, 1",1769101200000,1769104800000,Seated Dumbbell Shoulder Press,,35,,,,,12,,,false,false,false,1769101223000,,,6,7,5,4
+"Synthetic session, 1",1769101200000,1769104800000,Smith Machine Bench Press,,70,,,,,5,,,false,false,false,1769101224000,,,6,7,5,4
+"Synthetic session, 1",1769101200000,1769104800000,Smith Machine Bench Press,,105,,,,,7,,,false,false,false,1769101225000,,,6,7,5,4
+"Synthetic session, 1",1769101200000,1769104800000,Smith Machine Shrug,round,40,,,,,9,,,false,false,false,1769101226000,,,6,7,5,4
+"Synthetic session, 1",1769101200000,1769104800000,Squat,,75,,,,,11,,,false,false,false,1769101227000,,,6,7,5,4
+"Synthetic session, 1",1769101200000,1769104800000,Straight Arm Lat Pulldown,,110,,,,,13,,,false,false,false,1769101228000,,,6,7,5,4
+"Synthetic session, 1",1769101200000,1769104800000,Walking,,,,,,0,,0,00:20:00,false,false,false,,,,6,7,5,4
+"Synthetic session, 2",1769014800000,1769018400000,Arnold Press,,70,,,,,5,,,true,false,false,1769014801000,,,6,7,5,4
+"Synthetic session, 2",1769014800000,1769018400000,Barbell Row,,105,,,,,7,,,false,false,false,1769014802000,,,6,7,5,4
+"Synthetic session, 2",1769014800000,1769018400000,Bench Press,,40,,,,,9,,,false,false,false,1769014803000,,,6,7,5,4
+"Synthetic session, 2",1769014800000,1769018400000,Cable Close-Grip Seated Row,,75,,,,,11,,,false,false,false,1769014804000,,,6,7,5,4
+"Synthetic session, 2",1769014800000,1769018400000,Dumbbell Chest Press,,110,,,,,13,,,false,false,false,1769014805000,,,6,7,5,4
+"Synthetic session, 2",1769014800000,1769018400000,Dumbbell Curl,superset,45,,,,,6,,,false,false,false,1769014806000,,,6,7,5,4
+"Synthetic session, 2",1769014800000,1769018400000,Dumbbell Lateral Raise,round,80,,,,,8,,,false,false,false,1769014807000,,,6,7,5,4
+"Synthetic session, 2",1769014800000,1769018400000,Dumbbell Lunge,,115,,,,,10,,,false,false,false,1769014808000,,,6,7,5,4
+"Synthetic session, 2",1769014800000,1769018400000,Dumbbell Shoulder Press,superset,50,,,,,12,,,false,false,false,1769014809000,,,6,7,5,4
+"Synthetic session, 2",1769014800000,1769018400000,Flywheel Bent Over Row,,85,,,,,5,,,false,false,false,1769014810000,,,6,7,5,4
+"Synthetic session, 2",1769014800000,1769018400000,Hammer Curl,superset,120,,,,,7,,,false,false,false,1769014811000,,,6,7,5,4
+"Synthetic session, 2",1769014800000,1769018400000,Incline Dumbbell Press,,55,,,,,9,,,false,false,false,1769014812000,,,6,7,5,4
+"Synthetic session, 2",1769014800000,1769018400000,Incline Machine Chest Press,round,90,,,,,11,,,false,false,false,1769014813000,,,6,7,5,4
+"Synthetic session, 2",1769014800000,1769018400000,Lat Pulldown,round,25,,,,,13,,,false,false,false,1769014814000,,,6,7,5,4
+"Synthetic session, 2",1769014800000,1769018400000,Lat Pulldown With Supinated Grip,,60,,,,,6,,,false,false,false,1769014815000,,,6,7,5,4
+"Synthetic session, 2",1769014800000,1769018400000,Leg Extension,superset,95,,,,,8,,,false,false,false,1769014816000,,,6,7,5,4
+"Synthetic session, 2",1769014800000,1769018400000,Lying Leg Curl,superset,30,,,,,10,,,false,false,false,1769014817000,,,6,7,5,4
+"Synthetic session, 2",1769014800000,1769018400000,Machine Shoulder Press,round,65,,,,,12,,,false,false,false,1769014818000,,,6,7,5,4
+"Synthetic session, 2",1769014800000,1769018400000,Overhead Press,,100,,,,,5,,,false,false,false,1769014819000,,,6,7,5,4
+"Synthetic session, 2",1769014800000,1769018400000,Push-Up,round,,151.5,10,,,7,,,false,false,false,1769014820000,,,6,7,5,4
+"Synthetic session, 2",1769014800000,1769018400000,Reverse Hyperextension,superset,70,,,,,9,,,false,false,false,1769014821000,,,6,7,5,4
+"Synthetic session, 2",1769014800000,1769018400000,Romanian Deadlift,,105,,,,,11,,,false,false,false,1769014822000,,,6,7,5,4
+"Synthetic session, 2",1769014800000,1769018400000,Seated Dumbbell Shoulder Press,,40,,,,,13,,,false,false,false,1769014823000,,,6,7,5,4
+"Synthetic session, 2",1769014800000,1769018400000,Smith Machine Bench Press,,75,,,,,6,,,false,false,false,1769014824000,,,6,7,5,4
+"Synthetic session, 2",1769014800000,1769018400000,Smith Machine Bench Press,,110,,,,,8,,,false,false,false,1769014825000,,,6,7,5,4
+"Synthetic session, 2",1769014800000,1769018400000,Smith Machine Shrug,superset,45,,,,,10,,,false,false,false,1769014826000,,,6,7,5,4
+"Synthetic session, 2",1769014800000,1769018400000,Squat,,80,,,,,12,,,false,false,false,1769014827000,,,6,7,5,4
+"Synthetic session, 2",1769014800000,1769018400000,Straight Arm Lat Pulldown,,115,,,,,5,,,false,false,false,1769014828000,,,6,7,5,4
+"Synthetic session, 2",1769014800000,1769018400000,Walking,,,,,,0,,0,00:20:00,false,false,false,,,,6,7,5,4
+"Synthetic session, 3",1768928400000,1768932000000,Arnold Press,,75,,,,,6,,,true,false,false,1768928401000,,,6,7,5,4
+"Synthetic session, 3",1768928400000,1768932000000,Barbell Row,,110,,,,,8,,,false,false,false,1768928402000,,,6,7,5,4
+"Synthetic session, 3",1768928400000,1768932000000,Bench Press,,45,,,,,10,,,false,false,false,1768928403000,,,6,7,5,4
+"Synthetic session, 3",1768928400000,1768932000000,Cable Close-Grip Seated Row,,80,,,,,12,,,false,false,false,1768928404000,,,6,7,5,4
+"Synthetic session, 3",1768928400000,1768932000000,Dumbbell Chest Press,,115,,,,,5,,,false,false,false,1768928405000,,,6,7,5,4
+"Synthetic session, 3",1768928400000,1768932000000,Dumbbell Curl,superset,50,,,,,7,,,false,false,false,1768928406000,,,6,7,5,4
+"Synthetic session, 3",1768928400000,1768932000000,Dumbbell Lateral Raise,round,85,,,,,9,,,false,false,false,1768928407000,,,6,7,5,4
+"Synthetic session, 3",1768928400000,1768932000000,Dumbbell Lunge,,120,,,,,11,,,false,false,false,1768928408000,,,6,7,5,4
+"Synthetic session, 3",1768928400000,1768932000000,Dumbbell Shoulder Press,superset,55,,,,,13,,,false,false,false,1768928409000,,,6,7,5,4
+"Synthetic session, 3",1768928400000,1768932000000,Glute Ham Slider Curl,,,151.5,10,,,6,,,false,false,false,,,,6,7,5,4
+"Synthetic session, 3",1768928400000,1768932000000,Hammer Curl,superset,25,,,,,8,,,false,false,false,1768928411000,,,6,7,5,4
+"Synthetic session, 3",1768928400000,1768932000000,Incline Dumbbell Press,,60,,,,,10,,,false,false,false,1768928412000,,,6,7,5,4
+"Synthetic session, 3",1768928400000,1768932000000,Kettlebell Row,,95,,,,,12,,,false,false,false,1768928413000,,,6,7,5,4
+"Synthetic session, 3",1768928400000,1768932000000,Lat Pulldown,superset,30,,,,,5,,,false,false,false,1768928414000,,,6,7,5,4
+"Synthetic session, 3",1768928400000,1768932000000,Lat Pulldown With Supinated Grip,,65,,,,,7,,,false,false,false,1768928415000,,,6,7,5,4
+"Synthetic session, 3",1768928400000,1768932000000,Leg Extension,superset,100,,,,,9,,,false,false,false,1768928416000,,,6,7,5,4
+"Synthetic session, 3",1768928400000,1768932000000,Lying Leg Curl,superset,35,,,,,11,,,false,false,false,1768928417000,,,6,7,5,4
+"Synthetic session, 3",1768928400000,1768932000000,Machine Shoulder Press,round,70,,,,,13,,,false,false,false,1768928418000,,,6,7,5,4
+"Synthetic session, 3",1768928400000,1768932000000,Overhead Press,,105,,,,,6,,,false,false,false,1768928419000,,,6,7,5,4
+"Synthetic session, 3",1768928400000,1768932000000,Push-Up,superset,,151.5,10,,,8,,,false,false,false,1768928420000,,,6,7,5,4
+"Synthetic session, 3",1768928400000,1768932000000,Reverse Hyperextension,superset,75,,,,,10,,,false,false,false,1768928421000,,,6,7,5,4
+"Synthetic session, 3",1768928400000,1768932000000,Romanian Deadlift,,110,,,,,12,,,false,false,false,1768928422000,,,6,7,5,4
+"Synthetic session, 3",1768928400000,1768932000000,Seated Dumbbell Shoulder Press,,45,,,,,5,,,false,false,false,1768928423000,,,6,7,5,4
+"Synthetic session, 3",1768928400000,1768932000000,Smith Machine Bench Press,,80,,,,,7,,,false,false,false,1768928424000,,,6,7,5,4
+"Synthetic session, 3",1768928400000,1768932000000,Smith Machine Bench Press,,115,,,,,9,,,false,false,false,1768928425000,,,6,7,5,4
+"Synthetic session, 3",1768928400000,1768932000000,Smith Machine Shrug,round,50,,,,,11,,,false,false,false,1768928426000,,,6,7,5,4
+"Synthetic session, 3",1768928400000,1768932000000,Squat,,85,,,,,13,,,false,false,false,1768928427000,,,6,7,5,4
+"Synthetic session, 3",1768928400000,1768932000000,Straight Arm Lat Pulldown,,120,,,,,6,,,false,false,false,1768928428000,,,6,7,5,4
+"Synthetic session, 3",1768928400000,1768932000000,Walking,,,,,,0,,0,00:20:00,false,false,false,1768928429000,,,6,7,5,4
+"Synthetic session, 4",1768842000000,1768845600000,Arnold Press,,80,,,,,7,,,true,false,false,1768842001000,,,6,7,5,4
+"Synthetic session, 4",1768842000000,1768845600000,Barbell Row,,115,,,,,9,,,false,false,false,1768842002000,,,6,7,5,4
+"Synthetic session, 4",1768842000000,1768845600000,Bench Press,,50,,,,,11,,,false,false,false,1768842003000,,,6,7,5,4
+"Synthetic session, 4",1768842000000,1768845600000,Cable Curl With Rope,superset,85,,,,,13,,,false,false,false,1768842004000,,,6,7,5,4
+"Synthetic session, 4",1768842000000,1768845600000,Dumbbell Chest Press,,120,,,,,6,,,false,false,false,1768842005000,,,6,7,5,4
+"Synthetic session, 4",1768842000000,1768845600000,Dumbbell Curl,superset,55,,,,,8,,,false,false,false,1768842006000,,,6,7,5,4
+"Synthetic session, 4",1768842000000,1768845600000,Dumbbell Lateral Raise,round,90,,,,,10,,,false,false,false,1768842007000,,,6,7,5,4
+"Synthetic session, 4",1768842000000,1768845600000,Dumbbell Lunge,,25,,,,,12,,,false,false,false,1768842008000,,,6,7,5,4
+"Synthetic session, 4",1768842000000,1768845600000,Dumbbell Shoulder Press,superset,60,,,,,5,,,false,false,false,1768842009000,,,6,7,5,4
+"Synthetic session, 4",1768842000000,1768845600000,Glute Ham Slider Curl,,,151.5,10,,,7,,,false,false,false,1768842010000,,,6,7,5,4
+"Synthetic session, 4",1768842000000,1768845600000,Hammer Curl,superset,30,,,,,9,,,false,false,false,1768842011000,,,6,7,5,4
+"Synthetic session, 4",1768842000000,1768845600000,Incline Dumbbell Press,,65,,,,,11,,,false,false,false,1768842012000,,,6,7,5,4
+"Synthetic session, 4",1768842000000,1768845600000,Kettlebell Row,,100,,,,,13,,,false,false,false,1768842013000,,,6,7,5,4
+"Synthetic session, 4",1768842000000,1768845600000,Lat Pulldown,round,35,,,,,6,,,false,false,false,1768842014000,,,6,7,5,4
+"Synthetic session, 4",1768842000000,1768845600000,Lat Pulldown With Supinated Grip,,70,,,,,8,,,false,false,false,1768842015000,,,6,7,5,4
+"Synthetic session, 4",1768842000000,1768845600000,Leg Extension,superset,105,,,,,10,,,false,false,false,1768842016000,,,6,7,5,4
+"Synthetic session, 4",1768842000000,1768845600000,Lying Leg Curl,superset,40,,,,,12,,,false,false,false,1768842017000,,,6,7,5,4
+"Synthetic session, 4",1768842000000,1768845600000,Machine Shoulder Press,round,75,,,,,5,,,false,false,false,1768842018000,,,6,7,5,4
+"Synthetic session, 4",1768842000000,1768845600000,Overhead Press,,110,,,,,7,,,false,false,false,1768842019000,,,6,7,5,4
+"Synthetic session, 4",1768842000000,1768845600000,Push-Up,emom,,151.5,10,,,9,,,false,false,false,1768842020000,,,6,7,5,4
+"Synthetic session, 4",1768842000000,1768845600000,Reverse Hyperextension,superset,80,,,,,11,,,false,false,false,1768842021000,,,6,7,5,4
+"Synthetic session, 4",1768842000000,1768845600000,Romanian Deadlift,,115,,,,,13,,,false,false,false,1768842022000,,,6,7,5,4
+"Synthetic session, 4",1768842000000,1768845600000,Seated Dumbbell Shoulder Press,,50,,,,,6,,,false,false,false,1768842023000,,,6,7,5,4
+"Synthetic session, 4",1768842000000,1768845600000,Smith Machine Bench Press,,85,,,,,8,,,false,false,false,1768842024000,,,6,7,5,4
+"Synthetic session, 4",1768842000000,1768845600000,Smith Machine Bench Press,,120,,,,,10,,,false,false,false,1768842025000,,,6,7,5,4
+"Synthetic session, 4",1768842000000,1768845600000,Smith Machine Shrug,superset,55,,,,,12,,,false,false,false,1768842026000,,,6,7,5,4
+"Synthetic session, 4",1768842000000,1768845600000,Squat,,90,,,,,5,,,false,false,false,1768842027000,,,6,7,5,4
+"Synthetic session, 4",1768842000000,1768845600000,T-Bar Row,,25,,,,,7,,,false,false,false,1768842028000,,,6,7,5,4
+"Synthetic session, 4",1768842000000,1768845600000,"Walking Lunges (distance, not reps)",superset,,151.5,,0,,,,,false,false,false,1768842029000,,,6,7,5,4
+"Synthetic session, 5",1768755600000,1768759200000,Bar Dip,superset,,151.5,0,,,8,,,true,false,false,1768755601000,,,6,7,5,4
+"Synthetic session, 5",1768755600000,1768759200000,Barbell Row,,120,,,,,10,,,false,false,false,1768755602000,,,6,7,5,4
+"Synthetic session, 5",1768755600000,1768759200000,Bicycle Crunch,,,151.5,0,,,12,,,false,false,false,1768755603000,,,6,7,5,4
+"Synthetic session, 5",1768755600000,1768759200000,Cable Curl With Rope,superset,90,,,,,5,,,false,false,false,1768755604000,,,6,7,5,4
+"Synthetic session, 5",1768755600000,1768759200000,Dumbbell Chest Press,,25,,,,,7,,,false,false,false,1768755605000,,,6,7,5,4
+"Synthetic session, 5",1768755600000,1768759200000,Dumbbell Curl,superset,60,,,,,9,,,false,false,false,1768755606000,,,6,7,5,4
+"Synthetic session, 5",1768755600000,1768759200000,Dumbbell Lateral Raise,round,95,,,,,11,,,false,false,false,1768755607000,,,6,7,5,4
+"Synthetic session, 5",1768755600000,1768759200000,Dumbbell Lunge,,30,,,,,13,,,false,false,false,1768755608000,,,6,7,5,4
+"Synthetic session, 5",1768755600000,1768759200000,Dumbbell Shrug,superset,65,,,,,6,,,false,false,false,1768755609000,,,6,7,5,4
+"Synthetic session, 5",1768755600000,1768759200000,Glute Ham Slider Curl,,,151.5,0,,,8,,,false,false,false,1768755610000,,,6,7,5,4
+"Synthetic session, 5",1768755600000,1768759200000,Hammer Curl,superset,35,,,,,10,,,false,false,false,1768755611000,,,6,7,5,4
+"Synthetic session, 5",1768755600000,1768759200000,Incline Machine Chest Press,round,70,,,,,12,,,false,false,false,1768755612000,,,6,7,5,4
+"Synthetic session, 5",1768755600000,1768759200000,Kettlebell Row,,105,,,,,5,,,false,false,false,1768755613000,,,6,7,5,4
+"Synthetic session, 5",1768755600000,1768759200000,Lat Pulldown,superset,40,,,,,7,,,false,false,false,1768755614000,,,6,7,5,4
+"Synthetic session, 5",1768755600000,1768759200000,Lat Pulldown With Supinated Grip,,75,,,,,9,,,false,false,false,1768755615000,,,6,7,5,4
+"Synthetic session, 5",1768755600000,1768759200000,Leg Extension,superset,110,,,,,11,,,false,false,false,1768755616000,,,6,7,5,4
+"Synthetic session, 5",1768755600000,1768759200000,Lying Leg Curl,superset,45,,,,,13,,,false,false,false,1768755617000,,,6,7,5,4
+"Synthetic session, 5",1768755600000,1768759200000,Machine Shoulder Press,round,80,,,,,6,,,false,false,false,1768755618000,,,6,7,5,4
+"Synthetic session, 5",1768755600000,1768759200000,Overhead Press,,115,,,,,8,,,false,false,false,1768755619000,,,6,7,5,4
+"Synthetic session, 5",1768755600000,1768759200000,Push-Up,round,,151.5,0,,,10,,,false,false,false,1768755620000,,,6,7,5,4
+"Synthetic session, 5",1768755600000,1768759200000,Reverse Hyperextension,superset,85,,,,,12,,,false,false,false,1768755621000,,,6,7,5,4
+"Synthetic session, 5",1768755600000,1768759200000,Romanian Deadlift,,120,,,,,5,,,false,false,false,1768755622000,,,6,7,5,4
+"Synthetic session, 5",1768755600000,1768759200000,Seated Dumbbell Shoulder Press,,55,,,,,7,,,false,false,false,1768755623000,,,6,7,5,4
+"Synthetic session, 5",1768755600000,1768759200000,Smith Machine Bench Press,,90,,,,,9,,,false,false,false,1768755624000,,,6,7,5,4
+"Synthetic session, 5",1768755600000,1768759200000,Smith Machine Bench Press,,25,,,,,11,,,false,false,false,1768755625000,,,6,7,5,4
+"Synthetic session, 5",1768755600000,1768759200000,Smith Machine Shrug,round,60,,,,,13,,,false,false,false,1768755626000,,,6,7,5,4
+"Synthetic session, 5",1768755600000,1768759200000,Squat,,95,,,,,6,,,false,false,false,1768755627000,,,6,7,5,4
+"Synthetic session, 5",1768755600000,1768759200000,T-Bar Row,,30,,,,,8,,,false,false,false,1768755628000,,,6,7,5,4
+"Synthetic session, 5",1768755600000,1768759200000,"Walking Lunges (distance, not reps)",superset,,151.5,,0,,,,,false,false,false,1768755629000,,,6,7,5,4
+"Synthetic session, 6",1768669200000,1768672800000,Bar Dip,superset,,151.5,0,,,9,,,true,false,false,1768669201000,,,6,7,5,4
+"Synthetic session, 6",1768669200000,1768672800000,Barbell Row,,25,,,,,11,,,false,false,false,1768669202000,,,6,7,5,4
+"Synthetic session, 6",1768669200000,1768672800000,Bicycle Crunch,,,151.5,0,,,13,,,false,false,false,1768669203000,,,6,7,5,4
+"Synthetic session, 6",1768669200000,1768672800000,Cable Curl With Rope,superset,95,,,,,6,,,false,false,false,1768669204000,,,6,7,5,4
+"Synthetic session, 6",1768669200000,1768672800000,Dumbbell Chest Press,,30,,,,,8,,,false,false,false,1768669205000,,,6,7,5,4
+"Synthetic session, 6",1768669200000,1768672800000,Dumbbell Curl,superset,65,,,,,10,,,false,false,false,1768669206000,,,6,7,5,4
+"Synthetic session, 6",1768669200000,1768672800000,Dumbbell Lateral Raise,round,100,,,,,12,,,false,false,false,1768669207000,,,6,7,5,4
+"Synthetic session, 6",1768669200000,1768672800000,Dumbbell Lunge,,35,,,,,5,,,false,false,false,1768669208000,,,6,7,5,4
+"Synthetic session, 6",1768669200000,1768672800000,Dumbbell Shrug,superset,70,,,,,7,,,false,false,false,1768669209000,,,6,7,5,4
+"Synthetic session, 6",1768669200000,1768672800000,Glute Ham Slider Curl,,,151.5,0,,,9,,,false,false,false,1768669210000,,,6,7,5,4
+"Synthetic session, 6",1768669200000,1768672800000,Hammer Curl,superset,40,,,,,11,,,false,false,false,1768669211000,,,6,7,5,4
+"Synthetic session, 6",1768669200000,1768672800000,Incline Machine Chest Press,round,75,,,,,13,,,false,false,false,1768669212000,,,6,7,5,4
+"Synthetic session, 6",1768669200000,1768672800000,Kettlebell Row,,110,,,,,6,,,false,false,false,1768669213000,,,6,7,5,4
+"Synthetic session, 6",1768669200000,1768672800000,Lat Pulldown,round,45,,,,,8,,,false,false,false,1768669214000,,,6,7,5,4
+"Synthetic session, 6",1768669200000,1768672800000,Lat Pulldown With Supinated Grip,,80,,,,,10,,,false,false,false,1768669215000,,,6,7,5,4
+"Synthetic session, 6",1768669200000,1768672800000,Leg Extension,superset,115,,,,,12,,,false,false,false,1768669216000,,,6,7,5,4
+"Synthetic session, 6",1768669200000,1768672800000,Lying Leg Curl,superset,50,,,,,5,,,false,false,false,1768669217000,,,6,7,5,4
+"Synthetic session, 6",1768669200000,1768672800000,Machine Shoulder Press,round,85,,,,,7,,,false,false,false,1768669218000,,,6,7,5,4
+"Synthetic session, 6",1768669200000,1768672800000,Overhead Press,,120,,,,,9,,,false,false,false,1768669219000,,,6,7,5,4
+"Synthetic session, 6",1768669200000,1768672800000,Push-Up,superset,,151.5,0,,,11,,,false,false,false,1768669220000,,,6,7,5,4
+"Synthetic session, 6",1768669200000,1768672800000,Reverse Hyperextension,superset,90,,,,,13,,,false,false,false,1768669221000,,,6,7,5,4
+"Synthetic session, 6",1768669200000,1768672800000,Romanian Deadlift,,25,,,,,6,,,false,false,false,1768669222000,,,6,7,5,4
+"Synthetic session, 6",1768669200000,1768672800000,Seated Machine Row,round,60,,,,,8,,,false,false,false,1768669223000,,,6,7,5,4
+"Synthetic session, 6",1768669200000,1768672800000,Smith Machine Bench Press,,95,,,,,10,,,false,false,false,1768669224000,,,6,7,5,4
+"Synthetic session, 6",1768669200000,1768672800000,Smith Machine Bench Press,,30,,,,,12,,,false,false,false,1768669225000,,,6,7,5,4
+"Synthetic session, 6",1768669200000,1768672800000,Smith Machine Shrug,superset,65,,,,,5,,,false,false,false,1768669226000,,,6,7,5,4
+"Synthetic session, 6",1768669200000,1768672800000,Squat,,100,,,,,7,,,false,false,false,1768669227000,,,6,7,5,4
+"Synthetic session, 6",1768669200000,1768672800000,T-Bar Row,,35,,,,,9,,,false,false,false,1768669228000,,,6,7,5,4
+"Synthetic session, 6",1768669200000,1768672800000,"Walking Lunges (distance, not reps)",superset,,151.5,,0,,,,,false,false,false,1768669229000,,,6,7,5,4
+"Synthetic session, 0",1768582800000,1768586400000,Bar Dip,superset,,151.5,0,,,10,,,true,false,false,1768582801000,,,6,7,5,4
+"Synthetic session, 0",1768582800000,1768586400000,Barbell Row,,30,,,,,12,,,false,false,false,1768582802000,,,6,7,5,4
+"Synthetic session, 0",1768582800000,1768586400000,Bicycle Crunch,,,151.5,0,,,5,,,false,false,false,1768582803000,,,6,7,5,4
+"Synthetic session, 0",1768582800000,1768586400000,Cable Curl With Rope,superset,100,,,,,7,,,false,false,false,1768582804000,,,6,7,5,4
+"Synthetic session, 0",1768582800000,1768586400000,Dumbbell Chest Press,,35,,,,,9,,,false,false,false,1768582805000,,,6,7,5,4
+"Synthetic session, 0",1768582800000,1768586400000,Dumbbell Curl,superset,70,,,,,11,,,false,false,false,1768582806000,,,6,7,5,4
+"Synthetic session, 0",1768582800000,1768586400000,Dumbbell Lateral Raise,round,105,,,,,13,,,false,false,false,1768582807000,,,6,7,5,4
+"Synthetic session, 0",1768582800000,1768586400000,Dumbbell Rear Delt Row,,40,,,,,6,,,false,false,false,1768582808000,,,6,7,5,4
+"Synthetic session, 0",1768582800000,1768586400000,Dumbbell Shrug,superset,75,,,,,8,,,false,false,false,1768582809000,,,6,7,5,4
+"Synthetic session, 0",1768582800000,1768586400000,Glute Ham Slider Curl,,,151.5,0,,,10,,,false,false,false,1768582810000,,,6,7,5,4
+"Synthetic session, 0",1768582800000,1768586400000,Hanging Knee Raise,superset,,0,0,,,12,,,false,false,false,1768582811000,,,6,7,5,4
+"Synthetic session, 0",1768582800000,1768586400000,Incline Machine Chest Press,round,80,,,,,5,,,false,false,false,1768582812000,,,6,7,5,4
+"Synthetic session, 0",1768582800000,1768586400000,Kettlebell Row,,115,,,,,7,,,false,false,false,1768582813000,,,6,7,5,4
+"Synthetic session, 0",1768582800000,1768586400000,Lat Pulldown,superset,50,,,,,9,,,false,false,false,1768582814000,,,6,7,5,4
+"Synthetic session, 0",1768582800000,1768586400000,Lat Pulldown With Supinated Grip,,85,,,,,11,,,false,false,false,1768582815000,,,6,7,5,4
+"Synthetic session, 0",1768582800000,1768586400000,Leg Extension,superset,120,,,,,13,,,false,false,false,1768582816000,,,6,7,5,4
+"Synthetic session, 0",1768582800000,1768586400000,Lying Leg Curl,superset,55,,,,,6,,,false,false,false,1768582817000,,,6,7,5,4
+"Synthetic session, 0",1768582800000,1768586400000,Machine Shoulder Press,round,90,,,,,8,,,false,false,false,1768582818000,,,6,7,5,4
+"Synthetic session, 0",1768582800000,1768586400000,Overhead Press,,25,,,,,10,,,false,false,false,1768582819000,,,6,7,5,4
+"Synthetic session, 0",1768582800000,1768586400000,Push-Up,emom,,151.5,0,,,12,,,false,false,false,1768582820000,,,6,7,5,4
+"Synthetic session, 0",1768582800000,1768586400000,Reverse Hyperextension,superset,95,,,,,5,,,false,false,false,1768582821000,,,6,7,5,4
+"Synthetic session, 0",1768582800000,1768586400000,Romanian Deadlift,,30,,,,,7,,,false,false,false,1768582822000,,,6,7,5,4
+"Synthetic session, 0",1768582800000,1768586400000,Seated Machine Row,round,65,,,,,9,,,false,false,false,1768582823000,,,6,7,5,4
+"Synthetic session, 0",1768582800000,1768586400000,Smith Machine Bench Press,,100,,,,,11,,,false,false,false,1768582824000,,,6,7,5,4
+"Synthetic session, 0",1768582800000,1768586400000,Smith Machine Bench Press,,35,,,,,13,,,false,false,false,1768582825000,,,6,7,5,4
+"Synthetic session, 0",1768582800000,1768586400000,Smith Machine Shrug,round,70,,,,,6,,,false,false,false,1768582826000,,,6,7,5,4
+"Synthetic session, 0",1768582800000,1768586400000,Squat,,105,,,,,8,,,false,false,false,1768582827000,,,6,7,5,4
+"Synthetic session, 0",1768582800000,1768586400000,T-Bar Row,,40,,,,,10,,,false,false,false,1768582828000,,,6,7,5,4
+"Synthetic session, 0",1768582800000,1768586400000,"Walking Lunges (distance, not reps)",superset,,151.5,,0,,,,,false,false,false,1768582829000,,,6,7,5,4
+"Synthetic session, 1",1768496400000,1768500000000,Bar Dip,superset,,151.5,0,,,11,,,true,false,false,1768496401000,,,6,7,5,4
+"Synthetic session, 1",1768496400000,1768500000000,Barbell Row,,35,,,,,13,,,false,false,false,1768496402000,,,6,7,5,4
+"Synthetic session, 1",1768496400000,1768500000000,Bicycle Crunch,,,151.5,0,,,6,,,false,false,false,1768496403000,,,6,7,5,4
+"Synthetic session, 1",1768496400000,1768500000000,Cable Front Raise,superset,105,,,,,8,,,false,false,false,1768496404000,,,6,7,5,4
+"Synthetic session, 1",1768496400000,1768500000000,Dumbbell Chest Press,,40,,,,,10,,,false,false,false,1768496405000,,,6,7,5,4
+"Synthetic session, 1",1768496400000,1768500000000,Dumbbell Curl,superset,75,,,,,12,,,false,false,false,1768496406000,,,6,7,5,4
+"Synthetic session, 1",1768496400000,1768500000000,Dumbbell Lateral Raise,round,110,,,,,5,,,false,false,false,1768496407000,,,6,7,5,4
+"Synthetic session, 1",1768496400000,1768500000000,Dumbbell Rear Delt Row,,45,,,,,7,,,false,false,false,1768496408000,,,6,7,5,4
+"Synthetic session, 1",1768496400000,1768500000000,Dumbbell Shrug,superset,80,,,,,9,,,false,false,false,1768496409000,,,6,7,5,4
+"Synthetic session, 1",1768496400000,1768500000000,Glute Ham Slider Curl,,,151.5,0,,,11,,,false,false,false,1768496410000,,,6,7,5,4
+"Synthetic session, 1",1768496400000,1768500000000,Hanging Knee Raise,superset,,0,0,,,13,,,false,false,false,1768496411000,,,6,7,5,4
+"Synthetic session, 1",1768496400000,1768500000000,Incline Machine Chest Press,round,85,,,,,6,,,false,false,false,1768496412000,,,6,7,5,4
+"Synthetic session, 1",1768496400000,1768500000000,Kettlebell Row,,120,,,,,8,,,false,false,false,1768496413000,,,6,7,5,4
+"Synthetic session, 1",1768496400000,1768500000000,Lat Pulldown,round,55,,,,,10,,,false,false,false,1768496414000,,,6,7,5,4
+"Synthetic session, 1",1768496400000,1768500000000,Lat Pulldown With Supinated Grip,,90,,,,,12,,,false,false,false,1768496415000,,,6,7,5,4
+"Synthetic session, 1",1768496400000,1768500000000,Leg Extension,superset,25,,,,,5,,,false,false,false,1768496416000,,,6,7,5,4
+"Synthetic session, 1",1768496400000,1768500000000,Lying Leg Curl,superset,60,,,,,7,,,false,false,false,1768496417000,,,6,7,5,4
+"Synthetic session, 1",1768496400000,1768500000000,Machine Shoulder Press,round,95,,,,,9,,,false,false,false,1768496418000,,,6,7,5,4
+"Synthetic session, 1",1768496400000,1768500000000,Overhead Press,,30,,,,,11,,,false,false,false,1768496419000,,,6,7,5,4
+"Synthetic session, 1",1768496400000,1768500000000,Push-Up,round,,151.5,0,,,13,,,false,false,false,1768496420000,,,6,7,5,4
+"Synthetic session, 1",1768496400000,1768500000000,Reverse Hyperextension,superset,100,,,,,6,,,false,false,false,1768496421000,,,6,7,5,4
+"Synthetic session, 1",1768496400000,1768500000000,Rope Lat Pulldown,,35,,,,,8,,,false,false,false,1768496422000,,,6,7,5,4
+"Synthetic session, 1",1768496400000,1768500000000,Seated Machine Row,round,70,,,,,10,,,false,false,false,1768496423000,,,6,7,5,4
+"Synthetic session, 1",1768496400000,1768500000000,Smith Machine Bench Press,,105,,,,,12,,,false,false,false,1768496424000,,,6,7,5,4
+"Synthetic session, 1",1768496400000,1768500000000,Smith Machine Bench Press,,40,,,,,5,,,false,false,false,1768496425000,,,6,7,5,4
+"Synthetic session, 1",1768496400000,1768500000000,Smith Machine Shrug,superset,75,,,,,7,,,false,false,false,1768496426000,,,6,7,5,4
+"Synthetic session, 1",1768496400000,1768500000000,Squat,,110,,,,,9,,,false,false,false,1768496427000,,,6,7,5,4
+"Synthetic session, 1",1768496400000,1768500000000,T-Bar Row,,45,,,,,11,,,false,false,false,1768496428000,,,6,7,5,4
+"Synthetic session, 1",1768496400000,1768500000000,"Walking Lunges (distance, not reps)",superset,,151.5,,0,,,,,false,false,false,1768496429000,,,6,7,5,4
+"Synthetic session, 2",1768410000000,1768413600000,Bar Dip,superset,,151.5,0,,,12,,,true,false,false,1768410001000,,,6,7,5,4
+"Synthetic session, 2",1768410000000,1768413600000,Barbell Row,,40,,,,,5,,,false,false,false,1768410002000,,,6,7,5,4
+"Synthetic session, 2",1768410000000,1768413600000,Bulgarian Split Squat,,75,,,,,7,,,false,false,false,1768410003000,,,6,7,5,4
+"Synthetic session, 2",1768410000000,1768413600000,Cable Front Raise,superset,110,,,,,9,,,false,false,false,1768410004000,,,6,7,5,4
+"Synthetic session, 2",1768410000000,1768413600000,Dumbbell Chest Press,,45,,,,,11,,,false,false,false,1768410005000,,,6,7,5,4
+"Synthetic session, 2",1768410000000,1768413600000,Dumbbell Curl,superset,80,,,,,13,,,false,false,false,1768410006000,,,6,7,5,4
+"Synthetic session, 2",1768410000000,1768413600000,Dumbbell Lateral Raise,round,115,,,,,6,,,false,false,false,1768410007000,,,6,7,5,4
+"Synthetic session, 2",1768410000000,1768413600000,Dumbbell Rear Delt Row,,50,,,,,8,,,false,false,false,1768410008000,,,6,7,5,4
+"Synthetic session, 2",1768410000000,1768413600000,Dumbbell Shrug,superset,85,,,,,10,,,false,false,false,1768410009000,,,6,7,5,4
+"Synthetic session, 2",1768410000000,1768413600000,Glute Ham Slider Curl,,,151.5,0,,,12,,,false,false,false,1768410010000,,,6,7,5,4
+"Synthetic session, 2",1768410000000,1768413600000,Hanging Knee Raise,superset,,0,0,,,5,,,false,false,false,1768410011000,,,6,7,5,4
+"Synthetic session, 2",1768410000000,1768413600000,Incline Machine Chest Press,round,90,,,,,7,,,false,false,false,1768410012000,,,6,7,5,4
+"Synthetic session, 2",1768410000000,1768413600000,Kettlebell Row,,25,,,,,9,,,false,false,false,1768410013000,,,6,7,5,4
+"Synthetic session, 2",1768410000000,1768413600000,Lat Pulldown,superset,60,,,,,11,,,false,false,false,1768410014000,,,6,7,5,4
+"Synthetic session, 2",1768410000000,1768413600000,Lat Pulldown With Supinated Grip,,95,,,,,13,,,false,false,false,1768410015000,,,6,7,5,4
+"Synthetic session, 2",1768410000000,1768413600000,Leg Press,,30,,,,,6,,,false,false,false,1768410016000,,,6,7,5,4
+"Synthetic session, 2",1768410000000,1768413600000,Lying Leg Curl,superset,65,,,,,8,,,false,false,false,1768410017000,,,6,7,5,4
+"Synthetic session, 2",1768410000000,1768413600000,Machine Shoulder Press,round,100,,,,,10,,,false,false,false,1768410018000,,,6,7,5,4
+"Synthetic session, 2",1768410000000,1768413600000,Overhead Press,,35,,,,,12,,,false,false,false,1768410019000,,,6,7,5,4
+"Synthetic session, 2",1768410000000,1768413600000,Push-Up,superset,,151.5,0,,,5,,,false,false,false,1768410020000,,,6,7,5,4
+"Synthetic session, 2",1768410000000,1768413600000,Reverse Hyperextension,superset,105,,,,,7,,,false,false,false,1768410021000,,,6,7,5,4
+"Synthetic session, 2",1768410000000,1768413600000,Rope Lat Pulldown,,40,,,,,9,,,false,false,false,1768410022000,,,6,7,5,4
+"Synthetic session, 2",1768410000000,1768413600000,Seated Machine Row,round,75,,,,,11,,,false,false,false,1768410023000,,,6,7,5,4
+"Synthetic session, 2",1768410000000,1768413600000,Smith Machine Bench Press,,110,,,,,13,,,false,false,false,1768410024000,,,6,7,5,4
+"Synthetic session, 2",1768410000000,1768413600000,Smith Machine Bent Over Row,superset,45,,,,,6,,,false,false,false,1768410025000,,,6,7,5,4
+"Synthetic session, 2",1768410000000,1768413600000,Smith Machine Shrug,round,80,,,,,8,,,false,false,false,1768410026000,,,6,7,5,4
+"Synthetic session, 2",1768410000000,1768413600000,Squat,,115,,,,,10,,,false,false,false,1768410027000,,,6,7,5,4
+"Synthetic session, 2",1768410000000,1768413600000,T-Bar Row,,50,,,,,12,,,false,false,false,1768410028000,,,6,7,5,4
+"Synthetic session, 2",1768410000000,1768413600000,"Walking Lunges (distance, not reps)",superset,,151.5,,0,,,,,false,false,false,1768410029000,,,6,7,5,4
+"Synthetic session, 3",1768323600000,1768327200000,Bar Dip,superset,,151.5,0,,,13,,,false,false,false,1768323601000,,,6,7,5,4
+"Synthetic session, 3",1768323600000,1768327200000,Barbell Walking Lunges,,45,,,,,6,,,false,false,false,1768323602000,,,6,7,5,4
+"Synthetic session, 3",1768323600000,1768327200000,Bulgarian Split Squat,,80,,,,,8,,,false,false,false,1768323603000,,,6,7,5,4
+"Synthetic session, 3",1768323600000,1768327200000,Cable Front Raise,superset,115,,,,,10,,,false,false,false,1768323604000,,,6,7,5,4
+"Synthetic session, 3",1768323600000,1768327200000,Dumbbell Chest Press,,50,,,,,12,,,false,false,false,1768323605000,,,6,7,5,4
+"Synthetic session, 3",1768323600000,1768327200000,Dumbbell Front Raise,superset,85,,,,,5,,,false,false,false,1768323606000,,,6,7,5,4
+"Synthetic session, 3",1768323600000,1768327200000,Dumbbell Lateral Raise,round,120,,,,,7,,,false,false,false,1768323607000,,,6,7,5,4
+"Synthetic session, 3",1768323600000,1768327200000,Dumbbell Rear Delt Row,,55,,,,,9,,,false,false,false,1768323608000,,,6,7,5,4
+"Synthetic session, 3",1768323600000,1768327200000,Dumbbell Shrug,superset,90,,,,,11,,,false,false,false,1768323609000,,,6,7,5,4
+"Synthetic session, 3",1768323600000,1768327200000,Glute Ham Slider Curl,,,151.5,0,,,13,,,false,false,false,1768323610000,,,6,7,5,4
+"Synthetic session, 3",1768323600000,1768327200000,Hanging Knee Raise,superset,,0,0,,,6,,,false,false,false,1768323611000,,,6,7,5,4
+"Synthetic session, 3",1768323600000,1768327200000,Incline Machine Chest Press,round,95,,,,,8,,,false,false,false,1768323612000,,,6,7,5,4
+"Synthetic session, 3",1768323600000,1768327200000,Kettlebell Row,,30,,,,,10,,,false,false,false,1768323613000,,,6,7,5,4
+"Synthetic session, 3",1768323600000,1768327200000,Lat Pulldown,round,65,,,,,12,,,false,false,false,1768323614000,,,6,7,5,4
+"Synthetic session, 3",1768323600000,1768327200000,Leg Extension,superset,100,,,,,5,,,false,false,false,1768323615000,,,6,7,5,4
+"Synthetic session, 3",1768323600000,1768327200000,Leg Press,,35,,,,,7,,,false,false,false,1768323616000,,,6,7,5,4
+"Synthetic session, 3",1768323600000,1768327200000,Lying Leg Curl,superset,70,,,,,9,,,false,false,false,1768323617000,,,6,7,5,4
+"Synthetic session, 3",1768323600000,1768327200000,Machine Shoulder Press,round,105,,,,,11,,,false,false,false,1768323618000,,,6,7,5,4
+"Synthetic session, 3",1768323600000,1768327200000,Overhead Press,,40,,,,,13,,,false,false,false,1768323619000,,,6,7,5,4
+"Synthetic session, 3",1768323600000,1768327200000,Push-Up,emom,,151.5,0,,,6,,,false,false,false,1768323620000,,,6,7,5,4
+"Synthetic session, 3",1768323600000,1768327200000,Reverse Hyperextension,superset,110,,,,,8,,,false,false,false,1768323621000,,,6,7,5,4
+"Synthetic session, 3",1768323600000,1768327200000,Rope Lat Pulldown,,45,,,,,10,,,false,false,false,1768323622000,,,6,7,5,4
+"Synthetic session, 3",1768323600000,1768327200000,Seated Machine Row,round,80,,,,,12,,,false,false,false,1768323623000,,,6,7,5,4
+"Synthetic session, 3",1768323600000,1768327200000,Smith Machine Bench Press,,115,,,,,5,,,false,false,false,1768323624000,,,6,7,5,4
+"Synthetic session, 3",1768323600000,1768327200000,Smith Machine Bent Over Row,superset,50,,,,,7,,,false,false,false,1768323625000,,,6,7,5,4
+"Synthetic session, 3",1768323600000,1768327200000,Smith Machine Shrug,superset,85,,,,,9,,,false,false,false,1768323626000,,,6,7,5,4
+"Synthetic session, 3",1768323600000,1768327200000,Standing Cable Chest Fly (Middle Position),superset,120,,,,,11,,,false,false,false,1768323627000,,,6,7,5,4
+"Synthetic session, 3",1768323600000,1768327200000,T-Bar Row,,55,,,,,13,,,false,false,false,1768323628000,,,6,7,5,4
+"Synthetic session, 3",1768323600000,1768327200000,"Walking Lunges (distance, not reps)",superset,,151.5,,0,,,,,false,false,false,1768323629000,,,6,7,5,4
+"Synthetic session, 4",1768237200000,1768240800000,Bar Dip,superset,,151.5,0,,,5,,,false,false,false,1768237201000,,,6,7,5,4
+"Synthetic session, 4",1768237200000,1768240800000,Barbell Walking Lunges,,50,,,,,7,,,false,false,false,1768237202000,,,6,7,5,4
+"Synthetic session, 4",1768237200000,1768240800000,Bulgarian Split Squat,,85,,,,,9,,,false,false,false,1768237203000,,,6,7,5,4
+"Synthetic session, 4",1768237200000,1768240800000,Cable Front Raise,superset,120,,,,,11,,,false,false,false,1768237204000,,,6,7,5,4
+"Synthetic session, 4",1768237200000,1768240800000,Dumbbell Chest Press,,55,,,,,13,,,false,false,false,1768237205000,,,6,7,5,4
+"Synthetic session, 4",1768237200000,1768240800000,Dumbbell Front Raise,superset,90,,,,,6,,,false,false,false,1768237206000,,,6,7,5,4
+"Synthetic session, 4",1768237200000,1768240800000,Dumbbell Lateral Raise,round,25,,,,,8,,,false,false,false,1768237207000,,,6,7,5,4
+"Synthetic session, 4",1768237200000,1768240800000,Dumbbell Rear Delt Row,,60,,,,,10,,,false,false,false,1768237208000,,,6,7,5,4
+"Synthetic session, 4",1768237200000,1768240800000,Dumbbell Shrug,superset,95,,,,,12,,,false,false,false,1768237209000,,,6,7,5,4
+"Synthetic session, 4",1768237200000,1768240800000,Glute Ham Slider Curl,,,151.5,0,,,5,,,false,false,false,1768237210000,,,6,7,5,4
+"Synthetic session, 4",1768237200000,1768240800000,Hanging Leg Raise,superset,,0,0,,,7,,,false,false,false,1768237211000,,,6,7,5,4
+"Synthetic session, 4",1768237200000,1768240800000,Incline Machine Chest Press,round,100,,,,,9,,,false,false,false,1768237212000,,,6,7,5,4
+"Synthetic session, 4",1768237200000,1768240800000,Kettlebell Row,,35,,,,,11,,,false,false,false,1768237213000,,,6,7,5,4
+"Synthetic session, 4",1768237200000,1768240800000,Lat Pulldown,superset,70,,,,,13,,,false,false,false,1768237214000,,,6,7,5,4
+"Synthetic session, 4",1768237200000,1768240800000,Leg Extension,superset,105,,,,,6,,,false,false,false,1768237215000,,,6,7,5,4
+"Synthetic session, 4",1768237200000,1768240800000,Leg Press,,40,,,,,8,,,false,false,false,1768237216000,,,6,7,5,4
+"Synthetic session, 4",1768237200000,1768240800000,Lying Leg Curl,superset,75,,,,,10,,,false,false,false,1768237217000,,,6,7,5,4
+"Synthetic session, 4",1768237200000,1768240800000,Machine Shoulder Press,round,110,,,,,12,,,false,false,false,1768237218000,,,6,7,5,4
+"Synthetic session, 4",1768237200000,1768240800000,Overhead Press,,45,,,,,5,,,false,false,false,1768237219000,,,6,7,5,4
+"Synthetic session, 4",1768237200000,1768240800000,Push-Up,round,,151.5,0,,,7,,,false,false,false,1768237220000,,,6,7,5,4
+"Synthetic session, 4",1768237200000,1768240800000,Reverse Hyperextension,superset,115,,,,,9,,,false,false,false,1768237221000,,,6,7,5,4
+"Synthetic session, 4",1768237200000,1768240800000,Rope Lat Pulldown,,50,,,,,11,,,false,false,false,1768237222000,,,6,7,5,4
+"Synthetic session, 4",1768237200000,1768240800000,Seated Machine Row,round,85,,,,,13,,,false,false,false,1768237223000,,,6,7,5,4
+"Synthetic session, 4",1768237200000,1768240800000,Smith Machine Bench Press,,120,,,,,6,,,false,false,false,1768237224000,,,6,7,5,4
+"Synthetic session, 4",1768237200000,1768240800000,Smith Machine Bent Over Row,superset,55,,,,,8,,,false,false,false,1768237225000,,,6,7,5,4
+"Synthetic session, 4",1768237200000,1768240800000,Smith Machine Shrug,round,90,,,,,10,,,false,false,false,1768237226000,,,6,7,5,4
+"Synthetic session, 4",1768237200000,1768240800000,Standing Cable Chest Fly (Middle Position),superset,25,,,,,12,,,false,false,false,1768237227000,,,6,7,5,4
+"Synthetic session, 4",1768237200000,1768240800000,T-Bar Row,,60,,,,,5,,,false,false,false,1768237228000,,,6,7,5,4
+"Synthetic session, 4",1768237200000,1768240800000,"Walking Lunges (distance, not reps)",superset,,151.5,,0,,,,,false,false,false,1768237229000,,,6,7,5,4
+"Synthetic session, 5",1768150800000,1768154400000,Bar Dip,superset,,151.5,0,,,6,,,false,false,false,1768150801000,,,6,7,5,4
+"Synthetic session, 5",1768150800000,1768154400000,Barbell Walking Lunges,,55,,,,,8,,,false,false,false,1768150802000,,,6,7,5,4
+"Synthetic session, 5",1768150800000,1768154400000,Bulgarian Split Squat,,90,,,,,10,,,false,false,false,1768150803000,,,6,7,5,4
+"Synthetic session, 5",1768150800000,1768154400000,Cable Lateral Raise,superset,25,,,,,12,,,false,false,false,1768150804000,,,6,7,5,4
+"Synthetic session, 5",1768150800000,1768154400000,Dumbbell Chest Press,,60,,,,,5,,,false,false,false,1768150805000,,,6,7,5,4
+"Synthetic session, 5",1768150800000,1768154400000,Dumbbell Front Raise,superset,95,,,,,7,,,false,false,false,1768150806000,,,6,7,5,4
+"Synthetic session, 5",1768150800000,1768154400000,Dumbbell Lateral Raise,round,30,,,,,9,,,false,false,false,1768150807000,,,6,7,5,4
+"Synthetic session, 5",1768150800000,1768154400000,Dumbbell Rear Delt Row,,65,,,,,11,,,false,false,false,1768150808000,,,6,7,5,4
+"Synthetic session, 5",1768150800000,1768154400000,Dumbbell Shrug,superset,100,,,,,13,,,false,false,false,1768150809000,,,6,7,5,4
+"Synthetic session, 5",1768150800000,1768154400000,Glute Ham Slider Curl,,,151.5,0,,,6,,,false,false,false,1768150810000,,,6,7,5,4
+"Synthetic session, 5",1768150800000,1768154400000,Hanging Leg Raise,superset,,0,0,,,8,,,false,false,false,1768150811000,,,6,7,5,4
+"Synthetic session, 5",1768150800000,1768154400000,Incline Machine Chest Press,round,105,,,,,10,,,false,false,false,1768150812000,,,6,7,5,4
+"Synthetic session, 5",1768150800000,1768154400000,Kettlebell Row,,40,,,,,12,,,false,false,false,1768150813000,,,6,7,5,4
+"Synthetic session, 5",1768150800000,1768154400000,Lat Pulldown,round,75,,,,,5,,,false,false,false,1768150814000,,,6,7,5,4
+"Synthetic session, 5",1768150800000,1768154400000,Leg Extension,superset,110,,,,,7,,,false,false,false,1768150815000,,,6,7,5,4
+"Synthetic session, 5",1768150800000,1768154400000,Leg Press,,45,,,,,9,,,false,false,false,1768150816000,,,6,7,5,4
+"Synthetic session, 5",1768150800000,1768154400000,Lying Leg Curl,superset,80,,,,,11,,,false,false,false,1768150817000,,,6,7,5,4
+"Synthetic session, 5",1768150800000,1768154400000,Machine Shoulder Press,round,115,,,,,13,,,false,false,false,1768150818000,,,6,7,5,4
+"Synthetic session, 5",1768150800000,1768154400000,Overhead Press,,50,,,,,6,,,false,false,false,1768150819000,,,6,7,5,4
+"Synthetic session, 5",1768150800000,1768154400000,Push-Up,superset,,151.5,0,,,8,,,false,false,false,1768150820000,,,6,7,5,4
+"Synthetic session, 5",1768150800000,1768154400000,Reverse Hyperextension,superset,120,,,,,10,,,false,false,false,1768150821000,,,6,7,5,4
+"Synthetic session, 5",1768150800000,1768154400000,Rope Lat Pulldown,,55,,,,,12,,,false,false,false,1768150822000,,,6,7,5,4
+"Synthetic session, 5",1768150800000,1768154400000,Seated Machine Row,round,90,,,,,5,,,false,false,false,1768150823000,,,6,7,5,4
+"Synthetic session, 5",1768150800000,1768154400000,Smith Machine Bench Press,,25,,,,,7,,,false,false,false,1768150824000,,,6,7,5,4
+"Synthetic session, 5",1768150800000,1768154400000,Smith Machine Bent Over Row,superset,60,,,,,9,,,false,false,false,1768150825000,,,6,7,5,4
+"Synthetic session, 5",1768150800000,1768154400000,Smith Machine Shrug,superset,95,,,,,11,,,false,false,false,1768150826000,,,6,7,5,4
+"Synthetic session, 5",1768150800000,1768154400000,Standing Cable Chest Fly (Middle Position),superset,30,,,,,13,,,false,false,false,1768150827000,,,6,7,5,4
+"Synthetic session, 5",1768150800000,1768154400000,T-Bar Row,,65,,,,,6,,,false,false,false,1768150828000,,,6,7,5,4
+"Synthetic session, 5",1768150800000,1768154400000,"Walking Lunges (distance, not reps)",superset,,151.5,,0,,,,,false,false,false,1768150829000,,,6,7,5,4
+"Synthetic session, 6",1768064400000,1768068000000,Bar Dip,superset,,151.5,0,,,7,,,false,false,false,1768064401000,,,6,7,5,4
+"Synthetic session, 6",1768064400000,1768068000000,Barbell Walking Lunges,,60,,,,,9,,,false,false,false,1768064402000,,,6,7,5,4
+"Synthetic session, 6",1768064400000,1768068000000,Bulgarian Split Squat,,95,,,,,11,,,false,false,false,1768064403000,,,6,7,5,4
+"Synthetic session, 6",1768064400000,1768068000000,Cable Lateral Raise,superset,30,,,,,13,,,false,false,false,1768064404000,,,6,7,5,4
+"Synthetic session, 6",1768064400000,1768068000000,Dumbbell Chest Press,,65,,,,,6,,,false,false,false,1768064405000,,,6,7,5,4
+"Synthetic session, 6",1768064400000,1768068000000,Dumbbell Front Raise,superset,100,,,,,8,,,false,false,false,1768064406000,,,6,7,5,4
+"Synthetic session, 6",1768064400000,1768068000000,Dumbbell Lateral Raise,round,35,,,,,10,,,false,false,false,1768064407000,,,6,7,5,4
+"Synthetic session, 6",1768064400000,1768068000000,Dumbbell Romanian Deadlift,superset,70,,,,,12,,,false,false,false,1768064408000,,,6,7,5,4
+"Synthetic session, 6",1768064400000,1768068000000,Dumbbell Shrug,superset,105,,,,,5,,,false,false,false,1768064409000,,,6,7,5,4
+"Synthetic session, 6",1768064400000,1768068000000,Goblet Squat,,40,,,,,7,,,false,false,false,1768064410000,,,6,7,5,4
+"Synthetic session, 6",1768064400000,1768068000000,Hanging Leg Raise,superset,,0,0,,,9,,,false,false,false,1768064411000,,,6,7,5,4
+"Synthetic session, 6",1768064400000,1768068000000,Incline Machine Chest Press,round,110,,,,,11,,,false,false,false,1768064412000,,,6,7,5,4
+"Synthetic session, 6",1768064400000,1768068000000,Kettlebell Row,,45,,,,,13,,,false,false,false,1768064413000,,,6,7,5,4
+"Synthetic session, 6",1768064400000,1768068000000,Lat Pulldown,superset,80,,,,,6,,,false,false,false,1768064414000,,,6,7,5,4
+"Synthetic session, 6",1768064400000,1768068000000,Leg Extension,superset,115,,,,,8,,,false,false,false,1768064415000,,,6,7,5,4
+"Synthetic session, 6",1768064400000,1768068000000,Leg Press,,50,,,,,10,,,false,false,false,1768064416000,,,6,7,5,4
+"Synthetic session, 6",1768064400000,1768068000000,Lying Leg Curl,superset,85,,,,,12,,,false,false,false,1768064417000,,,6,7,5,4
+"Synthetic session, 6",1768064400000,1768068000000,Machine Shoulder Press,round,120,,,,,5,,,false,false,false,1768064418000,,,6,7,5,4
+"Synthetic session, 6",1768064400000,1768068000000,Overhead Press,,55,,,,,7,,,false,false,false,1768064419000,,,6,7,5,4
+"Synthetic session, 6",1768064400000,1768068000000,Push-Up,emom,,151.5,0,,,9,,,false,false,false,1768064420000,,,6,7,5,4
+"Synthetic session, 6",1768064400000,1768068000000,Romanian Deadlift,,25,,,,,11,,,false,false,false,1768064421000,,,6,7,5,4
+"Synthetic session, 6",1768064400000,1768068000000,Rope Lat Pulldown,,60,,,,,13,,,false,false,false,1768064422000,,,6,7,5,4
+"Synthetic session, 6",1768064400000,1768068000000,Seated Machine Row,round,95,,,,,6,,,false,false,false,1768064423000,,,6,7,5,4
+"Synthetic session, 6",1768064400000,1768068000000,Smith Machine Bench Press,,30,,,,,8,,,false,false,false,1768064424000,,,6,7,5,4
+"Synthetic session, 6",1768064400000,1768068000000,Smith Machine Bent Over Row,superset,65,,,,,10,,,false,false,false,1768064425000,,,6,7,5,4
+"Synthetic session, 6",1768064400000,1768068000000,Smith Machine Shrug,round,100,,,,,12,,,false,false,false,1768064426000,,,6,7,5,4
+"Synthetic session, 6",1768064400000,1768068000000,Standing Cable Chest Fly (Middle Position),superset,35,,,,,5,,,false,false,false,1768064427000,,,6,7,5,4
+"Synthetic session, 6",1768064400000,1768068000000,T-Bar Row,,70,,,,,7,,,false,false,false,1768064428000,,,6,7,5,4
+"Synthetic session, 6",1768064400000,1768068000000,"Walking Lunges (distance, not reps)",superset,,151.5,,0,,,,,false,false,false,1768064429000,,,6,7,5,4
+"Synthetic session, 0",1767978000000,1767981600000,Bar Dip,superset,,151.5,0,,,8,,,false,false,false,1767978001000,,,6,7,5,4
+"Synthetic session, 0",1767978000000,1767981600000,Belt Squat,,65,,,,,10,,,false,false,false,1767978002000,,,6,7,5,4
+"Synthetic session, 0",1767978000000,1767981600000,Bulgarian Split Squat,,100,,,,,12,,,false,false,false,1767978003000,,,6,7,5,4
+"Synthetic session, 0",1767978000000,1767981600000,Cable Lateral Raise,superset,35,,,,,5,,,false,false,false,1767978004000,,,6,7,5,4
+"Synthetic session, 0",1767978000000,1767981600000,Dumbbell Chest Press,,70,,,,,7,,,false,false,false,1767978005000,,,6,7,5,4
+"Synthetic session, 0",1767978000000,1767981600000,Dumbbell Front Raise,superset,105,,,,,9,,,false,false,false,1767978006000,,,6,7,5,4
+"Synthetic session, 0",1767978000000,1767981600000,Dumbbell Lateral Raise,round,40,,,,,11,,,false,false,false,1767978007000,,,6,7,5,4
+"Synthetic session, 0",1767978000000,1767981600000,Dumbbell Romanian Deadlift,superset,75,,,,,13,,,false,false,false,1767978008000,,,6,7,5,4
+"Synthetic session, 0",1767978000000,1767981600000,Dumbbell Shrug,superset,110,,,,,6,,,false,false,false,1767978009000,,,6,7,5,4
+"Synthetic session, 0",1767978000000,1767981600000,Goblet Squat,,45,,,,,8,,,false,false,false,1767978010000,,,6,7,5,4
+"Synthetic session, 0",1767978000000,1767981600000,Hanging Leg Raise,superset,,0,0,,,10,,,false,false,false,1767978011000,,,6,7,5,4
+"Synthetic session, 0",1767978000000,1767981600000,Incline Machine Chest Press,round,115,,,,,12,,,false,false,false,1767978012000,,,6,7,5,4
+"Synthetic session, 0",1767978000000,1767981600000,Kettlebell Row,,50,,,,,5,,,false,false,false,1767978013000,,,6,7,5,4
+"Synthetic session, 0",1767978000000,1767981600000,Lat Pulldown,round,85,,,,,7,,,false,false,false,1767978014000,,,6,7,5,4
+"Synthetic session, 0",1767978000000,1767981600000,Leg Extension,superset,120,,,,,9,,,false,false,false,1767978015000,,,6,7,5,4
+"Synthetic session, 0",1767978000000,1767981600000,Leg Press,,55,,,,,11,,,false,false,false,1767978016000,,,6,7,5,4
+"Synthetic session, 0",1767978000000,1767981600000,Lying Leg Curl,superset,90,,,,,13,,,false,false,false,1767978017000,,,6,7,5,4
+"Synthetic session, 0",1767978000000,1767981600000,Machine Shoulder Press,round,25,,,,,6,,,false,false,false,1767978018000,,,6,7,5,4
+"Synthetic session, 0",1767978000000,1767981600000,Overhead Press,,60,,,,,8,,,false,false,false,1767978019000,,,6,7,5,4
+"Synthetic session, 0",1767978000000,1767981600000,Push-Up,round,,151.5,0,,,10,,,false,false,false,1767978020000,,,6,7,5,4
+"Synthetic session, 0",1767978000000,1767981600000,Romanian Deadlift,,30,,,,,12,,,false,false,false,1767978021000,,,6,7,5,4
+"Synthetic session, 0",1767978000000,1767981600000,Rope Lat Pulldown,,65,,,,,5,,,false,false,false,1767978022000,,,6,7,5,4
+"Synthetic session, 0",1767978000000,1767981600000,Seated Machine Row,round,100,,,,,7,,,false,false,false,1767978023000,,,6,7,5,4
+"Synthetic session, 0",1767978000000,1767981600000,Smith Machine Bench Press,,35,,,,,9,,,false,false,false,1767978024000,,,6,7,5,4
+"Synthetic session, 0",1767978000000,1767981600000,Smith Machine Bent Over Row,superset,70,,,,,11,,,false,false,false,1767978025000,,,6,7,5,4
+"Synthetic session, 0",1767978000000,1767981600000,Smith Machine Shrug,superset,105,,,,,13,,,false,false,false,1767978026000,,,6,7,5,4
+"Synthetic session, 0",1767978000000,1767981600000,Standing Cable Chest Fly (Middle Position),superset,40,,,,,6,,,false,false,false,1767978027000,,,6,7,5,4
+"Synthetic session, 0",1767978000000,1767981600000,T-Bar Row,,75,,,,,8,,,false,false,false,1767978028000,,,6,7,5,4
+"Synthetic session, 0",1767978000000,1767981600000,"Walking Lunges (distance, not reps)",superset,,151.5,,0,,,,,false,false,false,1767978029000,,,6,7,5,4
+"Synthetic session, 1",1767891600000,1767895200000,Bar Dip,superset,,151.5,0,,,9,,,false,false,false,1767891601000,,,6,7,5,4
+"Synthetic session, 1",1767891600000,1767895200000,Belt Squat,,70,,,,,11,,,false,false,false,1767891602000,,,6,7,5,4
+"Synthetic session, 1",1767891600000,1767895200000,Bulgarian Split Squat,,105,,,,,13,,,false,false,false,1767891603000,,,6,7,5,4
+"Synthetic session, 1",1767891600000,1767895200000,Cable Lateral Raise,superset,40,,,,,6,,,false,false,false,1767891604000,,,6,7,5,4
+"Synthetic session, 1",1767891600000,1767895200000,Dumbbell Chest Press,,75,,,,,8,,,false,false,false,1767891605000,,,6,7,5,4
+"Synthetic session, 1",1767891600000,1767895200000,Dumbbell Front Raise,superset,110,,,,,10,,,false,false,false,1767891606000,,,6,7,5,4
+"Synthetic session, 1",1767891600000,1767895200000,Dumbbell Lateral Raise,round,45,,,,,12,,,false,false,false,1767891607000,,,6,7,5,4
+"Synthetic session, 1",1767891600000,1767895200000,Dumbbell Romanian Deadlift,superset,80,,,,,5,,,false,false,false,1767891608000,,,6,7,5,4
+"Synthetic session, 1",1767891600000,1767895200000,Dumbbell Shrug,superset,115,,,,,7,,,false,false,false,1767891609000,,,6,7,5,4
+"Synthetic session, 1",1767891600000,1767895200000,Goblet Squat,,50,,,,,9,,,false,false,false,1767891610000,,,6,7,5,4
+"Synthetic session, 1",1767891600000,1767895200000,Hanging Leg Raise,superset,,0,0,,,11,,,false,false,false,1767891611000,,,6,7,5,4
+"Synthetic session, 1",1767891600000,1767895200000,Incline Machine Chest Press,round,120,,,,,13,,,false,false,false,1767891612000,,,6,7,5,4
+"Synthetic session, 1",1767891600000,1767895200000,Kneeling Ab Wheel,,,151.5,0,,,6,,,false,false,false,1767891613000,,,6,7,5,4
+"Synthetic session, 1",1767891600000,1767895200000,Lat Pulldown,superset,90,,,,,8,,,false,false,false,1767891614000,,,6,7,5,4
+"Synthetic session, 1",1767891600000,1767895200000,Leg Extension,superset,25,,,,,10,,,false,false,false,1767891615000,,,6,7,5,4
+"Synthetic session, 1",1767891600000,1767895200000,Leg Press,,60,,,,,12,,,false,false,false,1767891616000,,,6,7,5,4
+"Synthetic session, 1",1767891600000,1767895200000,Lying Leg Curl,superset,95,,,,,5,,,false,false,false,1767891617000,,,6,7,5,4
+"Synthetic session, 1",1767891600000,1767895200000,Machine Shoulder Press,round,30,,,,,7,,,false,false,false,1767891618000,,,6,7,5,4
+"Synthetic session, 1",1767891600000,1767895200000,Overhead Press,,65,,,,,9,,,false,false,false,1767891619000,,,6,7,5,4
+"Synthetic session, 1",1767891600000,1767895200000,Push-Up,superset,,151.5,0,,,11,,,false,false,false,1767891620000,,,6,7,5,4
+"Synthetic session, 1",1767891600000,1767895200000,Romanian Deadlift,,35,,,,,13,,,false,false,false,1767891621000,,,6,7,5,4
+"Synthetic session, 1",1767891600000,1767895200000,Rope Lat Pulldown,,70,,,,,6,,,false,false,false,1767891622000,,,6,7,5,4
+"Synthetic session, 1",1767891600000,1767895200000,Seated Machine Row,round,105,,,,,8,,,false,false,false,1767891623000,,,6,7,5,4
+"Synthetic session, 1",1767891600000,1767895200000,Smith Machine Bench Press,,40,,,,,10,,,false,false,false,1767891624000,,,6,7,5,4
+"Synthetic session, 1",1767891600000,1767895200000,Smith Machine Bent Over Row,superset,75,,,,,12,,,false,false,false,1767891625000,,,6,7,5,4
+"Synthetic session, 1",1767891600000,1767895200000,Smith Machine Shrug,round,110,,,,,5,,,false,false,false,1767891626000,,,6,7,5,4
+"Synthetic session, 1",1767891600000,1767895200000,Standing Cable Chest Fly (Middle Position),superset,45,,,,,7,,,false,false,false,1767891627000,,,6,7,5,4
+"Synthetic session, 1",1767891600000,1767895200000,T-Bar Row,,80,,,,,9,,,false,false,false,1767891628000,,,6,7,5,4
+"Synthetic session, 1",1767891600000,1767895200000,"Walking Lunges (distance, not reps)",superset,,151.5,,0,,,,,false,false,false,1767891629000,,,6,7,5,4
+"Synthetic session, 2",1767805200000,1767808800000,Bar Dip,superset,,151.5,0,,,10,,,false,false,false,1767805201000,,,6,7,5,4
+"Synthetic session, 2",1767805200000,1767808800000,Belt Squat,,75,,,,,12,,,false,false,false,1767805202000,,,6,7,5,4
+"Synthetic session, 2",1767805200000,1767808800000,Bulgarian Split Squat,,110,,,,,5,,,false,false,false,1767805203000,,,6,7,5,4
+"Synthetic session, 2",1767805200000,1767808800000,Cable Lateral Raise,superset,45,,,,,7,,,false,false,false,1767805204000,,,6,7,5,4
+"Synthetic session, 2",1767805200000,1767808800000,Dumbbell Chest Press,,80,,,,,9,,,false,false,false,1767805205000,,,6,7,5,4
+"Synthetic session, 2",1767805200000,1767808800000,Dumbbell Front Raise,superset,115,,,,,11,,,false,false,false,1767805206000,,,6,7,5,4
+"Synthetic session, 2",1767805200000,1767808800000,Dumbbell Lateral Raise,round,50,,,,,13,,,false,false,false,1767805207000,,,6,7,5,4
+"Synthetic session, 2",1767805200000,1767808800000,Dumbbell Romanian Deadlift,superset,85,,,,,6,,,false,false,false,1767805208000,,,6,7,5,4
+"Synthetic session, 2",1767805200000,1767808800000,Dumbbell Shrug,superset,120,,,,,8,,,false,false,false,1767805209000,,,6,7,5,4
+"Synthetic session, 2",1767805200000,1767808800000,Goblet Squat,,55,,,,,10,,,false,false,false,1767805210000,,,6,7,5,4
+"Synthetic session, 2",1767805200000,1767808800000,Hanging Leg Raise,superset,,0,0,,,12,,,false,false,false,1767805211000,,,6,7,5,4
+"Synthetic session, 2",1767805200000,1767808800000,Incline Machine Chest Press,round,25,,,,,5,,,false,false,false,1767805212000,,,6,7,5,4
+"Synthetic session, 2",1767805200000,1767808800000,Kneeling Ab Wheel,,,151.5,0,,,7,,,false,false,false,1767805213000,,,6,7,5,4
+"Synthetic session, 2",1767805200000,1767808800000,Lat Pulldown,round,95,,,,,9,,,false,false,false,1767805214000,,,6,7,5,4
+"Synthetic session, 2",1767805200000,1767808800000,Leg Extension,superset,30,,,,,11,,,false,false,false,1767805215000,,,6,7,5,4
+"Synthetic session, 2",1767805200000,1767808800000,Leg Press,,65,,,,,13,,,false,false,false,1767805216000,,,6,7,5,4
+"Synthetic session, 2",1767805200000,1767808800000,Lying Leg Curl,superset,100,,,,,6,,,false,false,false,1767805217000,,,6,7,5,4
+"Synthetic session, 2",1767805200000,1767808800000,Machine Shoulder Press,round,35,,,,,8,,,false,false,false,1767805218000,,,6,7,5,4
+"Synthetic session, 2",1767805200000,1767808800000,Overhead Press,,70,,,,,10,,,false,false,false,1767805219000,,,6,7,5,4
+"Synthetic session, 2",1767805200000,1767808800000,Push-Up,emom,,151.5,0,,,12,,,false,false,false,1767805220000,,,6,7,5,4
+"Synthetic session, 2",1767805200000,1767808800000,Romanian Deadlift,,40,,,,,5,,,false,false,false,1767805221000,,,6,7,5,4
+"Synthetic session, 2",1767805200000,1767808800000,Rope Lat Pulldown,,75,,,,,7,,,false,false,false,1767805222000,,,6,7,5,4
+"Synthetic session, 2",1767805200000,1767808800000,Seated Reverse Dumbbell Flyes,,110,,,,,9,,,false,false,false,1767805223000,,,6,7,5,4
+"Synthetic session, 2",1767805200000,1767808800000,Smith Machine Bench Press,,45,,,,,11,,,false,false,false,1767805224000,,,6,7,5,4
+"Synthetic session, 2",1767805200000,1767808800000,Smith Machine Bent Over Row,superset,80,,,,,13,,,false,false,false,1767805225000,,,6,7,5,4
+"Synthetic session, 2",1767805200000,1767808800000,Smith Machine Shrug,superset,115,,,,,6,,,false,false,false,1767805226000,,,6,7,5,4
+"Synthetic session, 2",1767805200000,1767808800000,Standing Cable Chest Fly (Middle Position),superset,50,,,,,8,,,false,false,false,1767805227000,,,6,7,5,4
+"Synthetic session, 2",1767805200000,1767808800000,T-Bar Row,,85,,,,,10,,,false,false,false,1767805228000,,,6,7,5,4
+"Synthetic session, 3",1767718800000,1767722400000,Bar Dip,superset,,151.5,0,,,11,,,false,false,false,1767718801000,,,6,7,5,4
+"Synthetic session, 3",1767718800000,1767722400000,Belt Squat,,80,,,,,13,,,false,false,false,1767718802000,,,6,7,5,4
+"Synthetic session, 3",1767718800000,1767722400000,Bulgarian Split Squat (Bodyweight),superset,,151.5,0,,,6,,,false,false,false,1767718803000,,,6,7,5,4
+"Synthetic session, 3",1767718800000,1767722400000,Cable Lateral Raise,superset,50,,,,,8,,,false,false,false,1767718804000,,,6,7,5,4
+"Synthetic session, 3",1767718800000,1767722400000,Dumbbell Chest Press,,85,,,,,10,,,false,false,false,1767718805000,,,6,7,5,4
+"Synthetic session, 3",1767718800000,1767722400000,Dumbbell Front Raise,superset,120,,,,,12,,,false,false,false,1767718806000,,,6,7,5,4
+"Synthetic session, 3",1767718800000,1767722400000,Dumbbell Lateral Raise,round,55,,,,,5,,,false,false,false,1767718807000,,,6,7,5,4
+"Synthetic session, 3",1767718800000,1767722400000,Dumbbell Romanian Deadlift,superset,90,,,,,7,,,false,false,false,1767718808000,,,6,7,5,4
+"Synthetic session, 3",1767718800000,1767722400000,Dumbbell Shrug,superset,25,,,,,9,,,false,false,false,1767718809000,,,6,7,5,4
+"Synthetic session, 3",1767718800000,1767722400000,Hack Squat Machine,,60,,,,,11,,,false,false,false,1767718810000,,,6,7,5,4
+"Synthetic session, 3",1767718800000,1767722400000,Hanging Leg Raise,superset,,0,0,,,13,,,false,false,false,1767718811000,,,6,7,5,4
+"Synthetic session, 3",1767718800000,1767722400000,Incline Machine Chest Press,round,30,,,,,6,,,false,false,false,1767718812000,,,6,7,5,4
+"Synthetic session, 3",1767718800000,1767722400000,Kneeling Ab Wheel,,,151.5,0,,,8,,,false,false,false,1767718813000,,,6,7,5,4
+"Synthetic session, 3",1767718800000,1767722400000,Lat Pulldown,superset,100,,,,,10,,,false,false,false,1767718814000,,,6,7,5,4
+"Synthetic session, 3",1767718800000,1767722400000,Leg Extension,superset,35,,,,,12,,,false,false,false,1767718815000,,,6,7,5,4
+"Synthetic session, 3",1767718800000,1767722400000,Leg Press,,70,,,,,5,,,false,false,false,1767718816000,,,6,7,5,4
+"Synthetic session, 3",1767718800000,1767722400000,Lying Leg Curl,superset,105,,,,,7,,,false,false,false,1767718817000,,,6,7,5,4
+"Synthetic session, 3",1767718800000,1767722400000,Machine Shoulder Press,round,40,,,,,9,,,false,false,false,1767718818000,,,6,7,5,4
+"Synthetic session, 3",1767718800000,1767722400000,Plank,,,151.5,0,,,,,00:00:45,false,false,false,1767718819000,,,6,7,5,4
+"Synthetic session, 3",1767718800000,1767722400000,Push-Up,round,,151.5,0,,,13,,,false,false,false,1767718820000,,,6,7,5,4
+"Synthetic session, 3",1767718800000,1767722400000,Romanian Deadlift,,45,,,,,6,,,false,false,false,1767718821000,,,6,7,5,4
+"Synthetic session, 3",1767718800000,1767722400000,Rope Lat Pulldown,,80,,,,,8,,,false,false,false,1767718822000,,,6,7,5,4
+"Synthetic session, 3",1767718800000,1767722400000,Seated Reverse Dumbbell Flyes,,115,,,,,10,,,false,false,false,1767718823000,,,6,7,5,4
+"Synthetic session, 3",1767718800000,1767722400000,Smith Machine Bench Press,,50,,,,,12,,,false,false,false,1767718824000,,,6,7,5,4
+"Synthetic session, 3",1767718800000,1767722400000,Smith Machine Incline Bench Press,,85,,,,,5,,,false,false,false,1767718825000,,,6,7,5,4
+"Synthetic session, 3",1767718800000,1767722400000,Smith Machine Shrug,round,120,,,,,7,,,false,false,false,1767718826000,,,6,7,5,4
+"Synthetic session, 3",1767718800000,1767722400000,Standing Cable Chest Fly (Middle Position),superset,55,,,,,9,,,false,false,false,1767718827000,,,6,7,5,4
+"Synthetic session, 3",1767718800000,1767722400000,T-Bar Row,,90,,,,,11,,,false,false,false,1767718828000,,,6,7,5,4
+"Synthetic session, 4",1767632400000,1767636000000,Bar Dip,superset,,151.5,0,,,12,,,false,false,false,1767632401000,,,6,7,5,4
+"Synthetic session, 4",1767632400000,1767636000000,Belt Squat,,85,,,,,5,,,false,false,false,1767632402000,,,6,7,5,4
+"Synthetic session, 4",1767632400000,1767636000000,Bulgarian Split Squat (Bodyweight),superset,,151.5,0,,,7,,,false,false,false,1767632403000,,,6,7,5,4
+"Synthetic session, 4",1767632400000,1767636000000,Cable Lateral Raise,superset,55,,,,,9,,,false,false,false,1767632404000,,,6,7,5,4
+"Synthetic session, 4",1767632400000,1767636000000,Dumbbell Chest Press,,90,,,,,11,,,false,false,false,1767632405000,,,6,7,5,4
+"Synthetic session, 4",1767632400000,1767636000000,Dumbbell Front Raise,superset,25,,,,,13,,,false,false,false,1767632406000,,,6,7,5,4
+"Synthetic session, 4",1767632400000,1767636000000,Dumbbell Lateral Raise,round,60,,,,,6,,,false,false,false,1767632407000,,,6,7,5,4
+"Synthetic session, 4",1767632400000,1767636000000,Dumbbell Romanian Deadlift,superset,95,,,,,8,,,false,false,false,1767632408000,,,6,7,5,4
+"Synthetic session, 4",1767632400000,1767636000000,Dumbbell Shrug,superset,30,,,,,10,,,false,false,false,1767632409000,,,6,7,5,4
+"Synthetic session, 4",1767632400000,1767636000000,Hack Squat Machine,,65,,,,,12,,,false,false,false,1767632410000,,,6,7,5,4
+"Synthetic session, 4",1767632400000,1767636000000,Hanging Leg Raise,superset,,0,0,,,5,,,false,false,false,1767632411000,,,6,7,5,4
+"Synthetic session, 4",1767632400000,1767636000000,Incline Machine Chest Press,round,35,,,,,7,,,false,false,false,1767632412000,,,6,7,5,4
+"Synthetic session, 4",1767632400000,1767636000000,Kneeling Ab Wheel,,,151.5,0,,,9,,,false,false,false,1767632413000,,,6,7,5,4
+"Synthetic session, 4",1767632400000,1767636000000,Lat Pulldown,round,105,,,,,11,,,false,false,false,1767632414000,,,6,7,5,4
+"Synthetic session, 4",1767632400000,1767636000000,Leg Extension,superset,40,,,,,13,,,false,false,false,1767632415000,,,6,7,5,4
+"Synthetic session, 4",1767632400000,1767636000000,Leg Press,,75,,,,,6,,,false,false,false,1767632416000,,,6,7,5,4
+"Synthetic session, 4",1767632400000,1767636000000,Lying Leg Curl,superset,110,,,,,8,,,false,false,false,1767632417000,,,6,7,5,4
+"Synthetic session, 4",1767632400000,1767636000000,One-Arm Cable Row,,45,,,,,10,,,false,false,false,1767632418000,,,6,7,5,4
+"Synthetic session, 4",1767632400000,1767636000000,Plank,,,151.5,0,,,,,00:00:45,false,false,false,1767632419000,,,6,7,5,4
+"Synthetic session, 4",1767632400000,1767636000000,Push-Up,superset,,151.5,0,,,5,,,false,false,false,1767632420000,,,6,7,5,4
+"Synthetic session, 4",1767632400000,1767636000000,Romanian Deadlift,,50,,,,,7,,,false,false,false,1767632421000,,,6,7,5,4
+"Synthetic session, 4",1767632400000,1767636000000,Rope Lat Pulldown,,85,,,,,9,,,false,false,false,1767632422000,,,6,7,5,4
+"Synthetic session, 4",1767632400000,1767636000000,Seated Reverse Dumbbell Flyes,,120,,,,,11,,,false,false,false,1767632423000,,,6,7,5,4
+"Synthetic session, 4",1767632400000,1767636000000,Smith Machine Bench Press,,55,,,,,13,,,false,false,false,1767632424000,,,6,7,5,4
+"Synthetic session, 4",1767632400000,1767636000000,Smith Machine Incline Bench Press,,90,,,,,6,,,false,false,false,1767632425000,,,6,7,5,4
+"Synthetic session, 4",1767632400000,1767636000000,Smith Machine Shrug,superset,25,,,,,8,,,false,false,false,1767632426000,,,6,7,5,4
+"Synthetic session, 4",1767632400000,1767636000000,Standing Cable Chest Fly (Upper Position),round,60,,,,,10,,,false,false,false,1767632427000,,,6,7,5,4
+"Synthetic session, 4",1767632400000,1767636000000,T-Bar Row,,95,,,,,12,,,false,false,false,1767632428000,,,6,7,5,4
+"Synthetic session, 5",1767546000000,1767549600000,Bar Dip,superset,,151.5,0,,,13,,,false,false,false,1767546001000,,,6,7,5,4
+"Synthetic session, 5",1767546000000,1767549600000,Belt Squat,,90,,,,,6,,,false,false,false,1767546002000,,,6,7,5,4
+"Synthetic session, 5",1767546000000,1767549600000,Bulgarian Split Squat (Bodyweight),superset,,151.5,0,,,8,,,false,false,false,1767546003000,,,6,7,5,4
+"Synthetic session, 5",1767546000000,1767549600000,Cable Lateral Raise,superset,60,,,,,10,,,false,false,false,1767546004000,,,6,7,5,4
+"Synthetic session, 5",1767546000000,1767549600000,Dumbbell Chest Press,,95,,,,,12,,,false,false,false,1767546005000,,,6,7,5,4
+"Synthetic session, 5",1767546000000,1767549600000,Dumbbell Front Raise,superset,30,,,,,5,,,false,false,false,1767546006000,,,6,7,5,4
+"Synthetic session, 5",1767546000000,1767549600000,Dumbbell Lateral Raise,round,65,,,,,7,,,false,false,false,1767546007000,,,6,7,5,4
+"Synthetic session, 5",1767546000000,1767549600000,Dumbbell Romanian Deadlift,superset,100,,,,,9,,,false,false,false,1767546008000,,,6,7,5,4
+"Synthetic session, 5",1767546000000,1767549600000,Dumbbell Shrug,superset,35,,,,,11,,,false,false,false,1767546009000,,,6,7,5,4
+"Synthetic session, 5",1767546000000,1767549600000,Hack Squat Machine,,70,,,,,13,,,false,false,false,1767546010000,,,6,7,5,4
+"Synthetic session, 5",1767546000000,1767549600000,High Pull,round,105,,,,,6,,,false,false,false,1767546011000,,,6,7,5,4
+"Synthetic session, 5",1767546000000,1767549600000,Incline Machine Chest Press,round,40,,,,,8,,,false,false,false,1767546012000,,,6,7,5,4
+"Synthetic session, 5",1767546000000,1767549600000,Kneeling One-Arm Lat Pulldown,,75,,,,,10,,,false,false,false,1767546013000,,,6,7,5,4
+"Synthetic session, 5",1767546000000,1767549600000,Lat Pulldown,superset,110,,,,,12,,,false,false,false,1767546014000,,,6,7,5,4
+"Synthetic session, 5",1767546000000,1767549600000,Leg Extension,superset,45,,,,,5,,,false,false,false,1767546015000,,,6,7,5,4
+"Synthetic session, 5",1767546000000,1767549600000,Leg Press,,80,,,,,7,,,false,false,false,1767546016000,,,6,7,5,4
+"Synthetic session, 5",1767546000000,1767549600000,Lying Leg Curl,superset,115,,,,,9,,,false,false,false,1767546017000,,,6,7,5,4
+"Synthetic session, 5",1767546000000,1767549600000,One-Arm Cable Row,,50,,,,,11,,,false,false,false,1767546018000,,,6,7,5,4
+"Synthetic session, 5",1767546000000,1767549600000,Plank,,,151.5,0,,,,,00:00:45,false,false,false,1767546019000,,,6,7,5,4
+"Synthetic session, 5",1767546000000,1767549600000,Resistance Band Lateral Raise,,120,,,,,6,,,false,false,false,1767546020000,,,6,7,5,4
+"Synthetic session, 5",1767546000000,1767549600000,Romanian Deadlift,,55,,,,,8,,,false,false,false,1767546021000,,,6,7,5,4
+"Synthetic session, 5",1767546000000,1767549600000,Rope Lat Pulldown,,90,,,,,10,,,false,false,false,1767546022000,,,6,7,5,4
+"Synthetic session, 5",1767546000000,1767549600000,Seated Reverse Dumbbell Flyes,,25,,,,,12,,,false,false,false,1767546023000,,,6,7,5,4
+"Synthetic session, 5",1767546000000,1767549600000,Smith Machine Bench Press,,60,,,,,5,,,false,false,false,1767546024000,,,6,7,5,4
+"Synthetic session, 5",1767546000000,1767549600000,Smith Machine Incline Bench Press,,95,,,,,7,,,false,false,false,1767546025000,,,6,7,5,4
+"Synthetic session, 5",1767546000000,1767549600000,Squat,,30,,,,,9,,,false,false,false,1767546026000,,,6,7,5,4
+"Synthetic session, 5",1767546000000,1767549600000,Standing Cable Chest Fly (Upper Position),superset,65,,,,,11,,,false,false,false,1767546027000,,,6,7,5,4
+"Synthetic session, 5",1767546000000,1767549600000,TRX Row,,,151.5,0,,,13,,,false,false,false,1767546028000,,,6,7,5,4
+"Synthetic session, 6",1767459600000,1767463200000,Bar Dip,superset,,151.5,0,,,5,,,false,false,false,1767459601000,,,6,7,5,4
+"Synthetic session, 6",1767459600000,1767463200000,Belt Squat,,95,,,,,7,,,false,false,false,1767459602000,,,6,7,5,4
+"Synthetic session, 6",1767459600000,1767463200000,Bulgarian Split Squat (Bodyweight),superset,,151.5,0,,,9,,,false,false,false,1767459603000,,,6,7,5,4
+"Synthetic session, 6",1767459600000,1767463200000,Cable Lateral Raise,superset,65,,,,,11,,,false,false,false,1767459604000,,,6,7,5,4
+"Synthetic session, 6",1767459600000,1767463200000,Dumbbell Chest Press,,100,,,,,13,,,false,false,false,1767459605000,,,6,7,5,4
+"Synthetic session, 6",1767459600000,1767463200000,Dumbbell Front Raise,superset,35,,,,,6,,,false,false,false,1767459606000,,,6,7,5,4
+"Synthetic session, 6",1767459600000,1767463200000,Dumbbell Lateral Raise,round,70,,,,,8,,,false,false,false,1767459607000,,,6,7,5,4
+"Synthetic session, 6",1767459600000,1767463200000,Dumbbell Romanian Deadlift,superset,105,,,,,10,,,false,false,false,1767459608000,,,6,7,5,4
+"Synthetic session, 6",1767459600000,1767463200000,Dumbbell Shrug,superset,40,,,,,12,,,false,false,false,1767459609000,,,6,7,5,4
+"Synthetic session, 6",1767459600000,1767463200000,Hack Squat Machine,,75,,,,,5,,,false,false,false,1767459610000,,,6,7,5,4
+"Synthetic session, 6",1767459600000,1767463200000,High Pull,superset,110,,,,,7,,,false,false,false,1767459611000,,,6,7,5,4
+"Synthetic session, 6",1767459600000,1767463200000,Incline Machine Chest Press,round,45,,,,,9,,,false,false,false,1767459612000,,,6,7,5,4
+"Synthetic session, 6",1767459600000,1767463200000,Kneeling One-Arm Lat Pulldown,,80,,,,,11,,,false,false,false,1767459613000,,,6,7,5,4
+"Synthetic session, 6",1767459600000,1767463200000,Lat Pulldown,round,115,,,,,13,,,false,false,false,1767459614000,,,6,7,5,4
+"Synthetic session, 6",1767459600000,1767463200000,Leg Extension,superset,50,,,,,6,,,false,false,false,1767459615000,,,6,7,5,4
+"Synthetic session, 6",1767459600000,1767463200000,Leg Press,,85,,,,,8,,,false,false,false,1767459616000,,,6,7,5,4
+"Synthetic session, 6",1767459600000,1767463200000,Lying Leg Curl,superset,120,,,,,10,,,false,false,false,1767459617000,,,6,7,5,4
+"Synthetic session, 6",1767459600000,1767463200000,One-Arm Cable Row,,55,,,,,12,,,false,false,false,1767459618000,,,6,7,5,4
+"Synthetic session, 6",1767459600000,1767463200000,Pull-Up,,,151.5,0,,,5,,,false,false,false,1767459619000,,,6,7,5,4
+"Synthetic session, 6",1767459600000,1767463200000,Resistance Band Lateral Raise,,25,,,,,7,,,false,false,false,1767459620000,,,6,7,5,4
+"Synthetic session, 6",1767459600000,1767463200000,Romanian Deadlift,,60,,,,,9,,,false,false,false,1767459621000,,,6,7,5,4
+"Synthetic session, 6",1767459600000,1767463200000,Safety Bar Squat,,95,,,,,11,,,false,false,false,1767459622000,,,6,7,5,4
+"Synthetic session, 6",1767459600000,1767463200000,Seated Smith Machine Shoulder Press,,30,,,,,13,,,false,false,false,1767459623000,,,6,7,5,4
+"Synthetic session, 6",1767459600000,1767463200000,Smith Machine Bench Press,,65,,,,,6,,,false,false,false,1767459624000,,,6,7,5,4
+"Synthetic session, 6",1767459600000,1767463200000,Smith Machine Incline Bench Press,,100,,,,,8,,,false,false,false,1767459625000,,,6,7,5,4
+"Synthetic session, 6",1767459600000,1767463200000,Squat,,35,,,,,10,,,false,false,false,1767459626000,,,6,7,5,4
+"Synthetic session, 6",1767459600000,1767463200000,Standing Cable Chest Fly (Upper Position),round,70,,,,,12,,,false,false,false,1767459627000,,,6,7,5,4
+"Synthetic session, 6",1767459600000,1767463200000,TRX Row,,,151.5,0,,,5,,,false,false,false,1767459628000,,,6,7,5,4
+"Synthetic session, 0",1767373200000,1767376800000,Bar Dip,superset,,151.5,0,,,6,,,false,false,false,1767373201000,,,6,7,5,4
+"Synthetic session, 0",1767373200000,1767376800000,Belt Squat,,100,,,,,8,,,false,false,false,1767373202000,,,6,7,5,4
+"Synthetic session, 0",1767373200000,1767376800000,Bulgarian Split Squat (Bodyweight),superset,,151.5,0,,,10,,,false,false,false,1767373203000,,,6,7,5,4
+"Synthetic session, 0",1767373200000,1767376800000,Cable Lateral Raise,superset,70,,,,,12,,,false,false,false,1767373204000,,,6,7,5,4
+"Synthetic session, 0",1767373200000,1767376800000,Dumbbell Chest Press,,105,,,,,5,,,false,false,false,1767373205000,,,6,7,5,4
+"Synthetic session, 0",1767373200000,1767376800000,Dumbbell Front Raise,superset,40,,,,,7,,,false,false,false,1767373206000,,,6,7,5,4
+"Synthetic session, 0",1767373200000,1767376800000,Dumbbell Lateral Raise,round,75,,,,,9,,,false,false,false,1767373207000,,,6,7,5,4
+"Synthetic session, 0",1767373200000,1767376800000,Dumbbell Seated Triceps Extension,,110,,,,,11,,,false,false,false,,,,6,7,5,4
+"Synthetic session, 0",1767373200000,1767376800000,Dumbbell Shrug,superset,45,,,,,13,,,false,false,false,1767373209000,,,6,7,5,4
+"Synthetic session, 0",1767373200000,1767376800000,Hammer Curl,superset,80,,,,,6,,,false,false,false,1767373210000,,,6,7,5,4
+"Synthetic session, 0",1767373200000,1767376800000,High Pull,round,115,,,,,8,,,false,false,false,1767373211000,,,6,7,5,4
+"Synthetic session, 0",1767373200000,1767376800000,Incline Machine Chest Press,round,50,,,,,10,,,false,false,false,1767373212000,,,6,7,5,4
+"Synthetic session, 0",1767373200000,1767376800000,Kneeling One-Arm Lat Pulldown,,85,,,,,12,,,false,false,false,1767373213000,,,6,7,5,4
+"Synthetic session, 0",1767373200000,1767376800000,Lat Pulldown,superset,120,,,,,5,,,false,false,false,1767373214000,,,6,7,5,4
+"Synthetic session, 0",1767373200000,1767376800000,Leg Extension,superset,55,,,,,7,,,false,false,false,1767373215000,,,6,7,5,4
+"Synthetic session, 0",1767373200000,1767376800000,Leg Press,,90,,,,,9,,,false,false,false,1767373216000,,,6,7,5,4
+"Synthetic session, 0",1767373200000,1767376800000,Lying Leg Curl,superset,25,,,,,11,,,false,false,false,1767373217000,,,6,7,5,4
+"Synthetic session, 0",1767373200000,1767376800000,One-Arm Cable Row,,60,,,,,13,,,false,false,false,1767373218000,,,6,7,5,4
+"Synthetic session, 0",1767373200000,1767376800000,Pull-Up,,,151.5,0,,,6,,,false,false,false,1767373219000,,,6,7,5,4
+"Synthetic session, 0",1767373200000,1767376800000,Resistance Band Lateral Raise,,30,,,,,8,,,false,false,false,1767373220000,,,6,7,5,4
+"Synthetic session, 0",1767373200000,1767376800000,Romanian Deadlift,,65,,,,,10,,,false,false,false,1767373221000,,,6,7,5,4
+"Synthetic session, 0",1767373200000,1767376800000,Safety Bar Squat,,100,,,,,12,,,false,false,false,1767373222000,,,6,7,5,4
+"Synthetic session, 0",1767373200000,1767376800000,Seated Smith Machine Shoulder Press,,35,,,,,5,,,false,false,false,1767373223000,,,6,7,5,4
+"Synthetic session, 0",1767373200000,1767376800000,Smith Machine Bench Press,,70,,,,,7,,,false,false,false,1767373224000,,,6,7,5,4
+"Synthetic session, 0",1767373200000,1767376800000,Smith Machine Incline Bench Press,,105,,,,,9,,,false,false,false,1767373225000,,,6,7,5,4
+"Synthetic session, 0",1767373200000,1767376800000,Squat,,40,,,,,11,,,false,false,false,1767373226000,,,6,7,5,4
+"Synthetic session, 0",1767373200000,1767376800000,Standing Cable Chest Fly (Upper Position),superset,75,,,,,13,,,false,false,false,1767373227000,,,6,7,5,4
+"Synthetic session, 0",1767373200000,1767376800000,TRX Row,,,151.5,0,,,6,,,false,false,false,1767373228000,,,6,7,5,4
+"Synthetic session, 1",1767286800000,1767290400000,Bar Dip,superset,,151.5,0,,,7,,,false,false,false,1767286801000,,,6,7,5,4
+"Synthetic session, 1",1767286800000,1767290400000,Belt Squat,,105,,,,,9,,,false,false,false,1767286802000,,,6,7,5,4
+"Synthetic session, 1",1767286800000,1767290400000,Bulgarian Split Squat (Bodyweight),superset,,151.5,0,,,11,,,false,false,false,1767286803000,,,6,7,5,4
+"Synthetic session, 1",1767286800000,1767290400000,Cable Lateral Raise,superset,75,,,,,13,,,false,false,false,1767286804000,,,6,7,5,4
+"Synthetic session, 1",1767286800000,1767290400000,Dumbbell Chest Press,,110,,,,,6,,,false,false,false,1767286805000,,,6,7,5,4
+"Synthetic session, 1",1767286800000,1767290400000,Dumbbell Front Raise,superset,45,,,,,8,,,false,false,false,1767286806000,,,6,7,5,4
+"Synthetic session, 1",1767286800000,1767290400000,Dumbbell Lateral Raise,round,80,,,,,10,,,false,false,false,1767286807000,,,6,7,5,4
+"Synthetic session, 1",1767286800000,1767290400000,Dumbbell Seated Triceps Extension,,115,,,,,12,,,false,false,false,1767286808000,,,6,7,5,4
+"Synthetic session, 1",1767286800000,1767290400000,Dumbbell Shrug,superset,50,,,,,5,,,false,false,false,1767286809000,,,6,7,5,4
+"Synthetic session, 1",1767286800000,1767290400000,Hammer Curl,superset,85,,,,,7,,,false,false,false,1767286810000,,,6,7,5,4
+"Synthetic session, 1",1767286800000,1767290400000,High Pull,superset,120,,,,,9,,,false,false,false,1767286811000,,,6,7,5,4
+"Synthetic session, 1",1767286800000,1767290400000,Incline Machine Chest Press,round,55,,,,,11,,,false,false,false,1767286812000,,,6,7,5,4
+"Synthetic session, 1",1767286800000,1767290400000,Kneeling One-Arm Lat Pulldown,,90,,,,,13,,,false,false,false,1767286813000,,,6,7,5,4
+"Synthetic session, 1",1767286800000,1767290400000,Lat Pulldown,round,25,,,,,6,,,false,false,false,1767286814000,,,6,7,5,4
+"Synthetic session, 1",1767286800000,1767290400000,Leg Extension,superset,60,,,,,8,,,false,false,false,1767286815000,,,6,7,5,4
+"Synthetic session, 1",1767286800000,1767290400000,Leg Press,,95,,,,,10,,,false,false,false,1767286816000,,,6,7,5,4
+"Synthetic session, 1",1767286800000,1767290400000,Lying Leg Curl,superset,30,,,,,12,,,false,false,false,1767286817000,,,6,7,5,4
+"Synthetic session, 1",1767286800000,1767290400000,One-Arm Cable Row,,65,,,,,5,,,false,false,false,1767286818000,,,6,7,5,4
+"Synthetic session, 1",1767286800000,1767290400000,Pull-Up,,,151.5,0,,,7,,,false,false,false,1767286819000,,,6,7,5,4
+"Synthetic session, 1",1767286800000,1767290400000,Resistance Band Lateral Raise,,35,,,,,9,,,false,false,false,1767286820000,,,6,7,5,4
+"Synthetic session, 1",1767286800000,1767290400000,Romanian Deadlift,,70,,,,,11,,,false,false,false,1767286821000,,,6,7,5,4
+"Synthetic session, 1",1767286800000,1767290400000,Safety Bar Squat,,105,,,,,13,,,false,false,false,1767286822000,,,6,7,5,4
+"Synthetic session, 1",1767286800000,1767290400000,Seated Smith Machine Shoulder Press,,40,,,,,6,,,false,false,false,1767286823000,,,6,7,5,4
+"Synthetic session, 1",1767286800000,1767290400000,Smith Machine Bench Press,,75,,,,,8,,,false,false,false,1767286824000,,,6,7,5,4
+"Synthetic session, 1",1767286800000,1767290400000,Smith Machine Incline Bench Press,,110,,,,,10,,,false,false,false,1767286825000,,,6,7,5,4
+"Synthetic session, 1",1767286800000,1767290400000,Squat,,45,,,,,12,,,false,false,false,1767286826000,,,6,7,5,4
+"Synthetic session, 1",1767286800000,1767290400000,Standing Cable Chest Fly (Upper Position),round,80,,,,,5,,,false,false,false,1767286827000,,,6,7,5,4
+"Synthetic session, 1",1767286800000,1767290400000,TRX Row,,,151.5,0,,,7,,,false,false,false,1767286828000,,,6,7,5,4
+"Synthetic session, 2",1767200400000,1767204000000,Bar Dip,superset,,151.5,0,,,8,,,false,false,false,1767200401000,,,6,7,5,4
+"Synthetic session, 2",1767200400000,1767204000000,Belt Squat,,110,,,,,10,,,false,false,false,1767200402000,,,6,7,5,4
+"Synthetic session, 2",1767200400000,1767204000000,Bulgarian Split Squat (Bodyweight),superset,,151.5,0,,,12,,,false,false,false,1767200403000,,,6,7,5,4
+"Synthetic session, 2",1767200400000,1767204000000,Cable Lateral Raise,superset,80,,,,,5,,,false,false,false,1767200404000,,,6,7,5,4
+"Synthetic session, 2",1767200400000,1767204000000,Dumbbell Chest Press,,115,,,,,7,,,false,false,false,1767200405000,,,6,7,5,4
+"Synthetic session, 2",1767200400000,1767204000000,Dumbbell Front Raise,superset,50,,,,,9,,,false,false,false,1767200406000,,,6,7,5,4
+"Synthetic session, 2",1767200400000,1767204000000,Dumbbell Lateral Raise,round,85,,,,,11,,,false,false,false,1767200407000,,,6,7,5,4
+"Synthetic session, 2",1767200400000,1767204000000,Dumbbell Seated Triceps Extension,,120,,,,,13,,,false,false,false,1767200408000,,,6,7,5,4
+"Synthetic session, 2",1767200400000,1767204000000,Dumbbell Shrug,superset,55,,,,,6,,,false,false,false,1767200409000,,,6,7,5,4
+"Synthetic session, 2",1767200400000,1767204000000,Hammer Curl,superset,90,,,,,8,,,false,false,false,1767200410000,,,6,7,5,4
+"Synthetic session, 2",1767200400000,1767204000000,High Pull,round,25,,,,,10,,,false,false,false,1767200411000,,,6,7,5,4
+"Synthetic session, 2",1767200400000,1767204000000,Incline Machine Chest Press,round,60,,,,,12,,,false,false,false,1767200412000,,,6,7,5,4
+"Synthetic session, 2",1767200400000,1767204000000,Lat Pulldown,round,95,,,,,5,,,false,false,false,1767200413000,,,6,7,5,4
+"Synthetic session, 2",1767200400000,1767204000000,Lat Pulldown,superset,30,,,,,7,,,false,false,false,1767200414000,,,6,7,5,4
+"Synthetic session, 2",1767200400000,1767204000000,Leg Extension,superset,65,,,,,9,,,false,false,false,1767200415000,,,6,7,5,4
+"Synthetic session, 2",1767200400000,1767204000000,Leg Press,,100,,,,,11,,,false,false,false,1767200416000,,,6,7,5,4
+"Synthetic session, 2",1767200400000,1767204000000,Lying Triceps Extension with EZ bar,superset,35,,,,,13,,,false,false,false,1767200417000,,,6,7,5,4
+"Synthetic session, 2",1767200400000,1767204000000,One-Arm Cable Row,,70,,,,,6,,,false,false,false,1767200418000,,,6,7,5,4
+"Synthetic session, 2",1767200400000,1767204000000,Pull-Up With a Neutral Grip,,,151.5,0,,,8,,,false,false,false,1767200419000,,,6,7,5,4
+"Synthetic session, 2",1767200400000,1767204000000,Reverse Crunch,,,151.5,0,,,10,,,false,false,false,1767200420000,,,6,7,5,4
+"Synthetic session, 2",1767200400000,1767204000000,Romanian Deadlift,,75,,,,,12,,,false,false,false,1767200421000,,,6,7,5,4
+"Synthetic session, 2",1767200400000,1767204000000,Safety Bar Squat,,110,,,,,5,,,false,false,false,1767200422000,,,6,7,5,4
+"Synthetic session, 2",1767200400000,1767204000000,Seated Smith Machine Shoulder Press,,45,,,,,7,,,false,false,false,1767200423000,,,6,7,5,4
+"Synthetic session, 2",1767200400000,1767204000000,Smith Machine Bench Press,,80,,,,,9,,,false,false,false,1767200424000,,,6,7,5,4
+"Synthetic session, 2",1767200400000,1767204000000,Smith Machine Incline Bench Press,,115,,,,,11,,,false,false,false,1767200425000,,,6,7,5,4
+"Synthetic session, 2",1767200400000,1767204000000,Squat,,50,,,,,13,,,false,false,false,1767200426000,,,6,7,5,4
+"Synthetic session, 2",1767200400000,1767204000000,Standing Cable Chest Fly (Upper Position),superset,85,,,,,6,,,false,false,false,1767200427000,,,6,7,5,4
+"Synthetic session, 2",1767200400000,1767204000000,Triceps Bodyweight Extension,,,151.5,,,,8,,,false,false,false,1767200428000,,,6,7,5,4
+"Synthetic session, 3",1767114000000,1767117600000,Bar Dip,superset,,151.5,0,,,9,,,false,false,false,1767114001000,,,6,7,5,4
+"Synthetic session, 3",1767114000000,1767117600000,Belt Squat,,115,,,,,11,,,false,false,false,1767114002000,,,6,7,5,4
+"Synthetic session, 3",1767114000000,1767117600000,Bulgarian Split Squat (Bodyweight),superset,,151.5,0,,,13,,,false,false,false,1767114003000,,,6,7,5,4
+"Synthetic session, 3",1767114000000,1767117600000,Cable Wide Grip Seated Row,,85,,,,,6,,,false,false,false,1767114004000,,,6,7,5,4
+"Synthetic session, 3",1767114000000,1767117600000,Dumbbell Chest Press,,120,,,,,8,,,false,false,false,1767114005000,,,6,7,5,4
+"Synthetic session, 3",1767114000000,1767117600000,Dumbbell Front Raise,superset,55,,,,,10,,,false,false,false,1767114006000,,,6,7,5,4
+"Synthetic session, 3",1767114000000,1767117600000,Dumbbell Lateral Raise,round,90,,,,,12,,,false,false,false,1767114007000,,,6,7,5,4
+"Synthetic session, 3",1767114000000,1767117600000,Dumbbell Seated Triceps Extension,,25,,,,,5,,,false,false,false,1767114008000,,,6,7,5,4
+"Synthetic session, 3",1767114000000,1767117600000,Dumbbell Shrug,superset,60,,,,,7,,,false,false,false,1767114009000,,,6,7,5,4
+"Synthetic session, 3",1767114000000,1767117600000,Hammer Curl,superset,95,,,,,9,,,false,false,false,1767114010000,,,6,7,5,4
+"Synthetic session, 3",1767114000000,1767117600000,High Pull,superset,30,,,,,11,,,false,false,false,1767114011000,,,6,7,5,4
+"Synthetic session, 3",1767114000000,1767117600000,Incline Machine Chest Press,round,65,,,,,13,,,false,false,false,1767114012000,,,6,7,5,4
+"Synthetic session, 3",1767114000000,1767117600000,Lat Pulldown,superset,100,,,,,6,,,false,false,false,1767114013000,,,6,7,5,4
+"Synthetic session, 3",1767114000000,1767117600000,Lat Pulldown,round,35,,,,,8,,,false,false,false,1767114014000,,,6,7,5,4
+"Synthetic session, 3",1767114000000,1767117600000,Leg Extension,superset,70,,,,,10,,,false,false,false,1767114015000,,,6,7,5,4
+"Synthetic session, 3",1767114000000,1767117600000,Leg Press,,105,,,,,12,,,false,false,false,1767114016000,,,6,7,5,4
+"Synthetic session, 3",1767114000000,1767117600000,Lying Triceps Extension with EZ bar,superset,40,,,,,5,,,false,false,false,1767114017000,,,6,7,5,4
+"Synthetic session, 3",1767114000000,1767117600000,One-Arm Cable Row,,75,,,,,7,,,false,false,false,1767114018000,,,6,7,5,4
+"Synthetic session, 3",1767114000000,1767117600000,Pull-Up With a Neutral Grip,,,151.5,0,,,9,,,false,false,false,1767114019000,,,6,7,5,4
+"Synthetic session, 3",1767114000000,1767117600000,Reverse Crunch,,,151.5,0,,,11,,,false,false,false,1767114020000,,,6,7,5,4
+"Synthetic session, 3",1767114000000,1767117600000,Romanian Deadlift,,80,,,,,13,,,false,false,false,1767114021000,,,6,7,5,4
+"Synthetic session, 3",1767114000000,1767117600000,Safety Bar Squat,,115,,,,,6,,,false,false,false,1767114022000,,,6,7,5,4
+"Synthetic session, 3",1767114000000,1767117600000,Seated Smith Machine Shoulder Press,,50,,,,,8,,,false,false,false,1767114023000,,,6,7,5,4
+"Synthetic session, 3",1767114000000,1767117600000,Smith Machine Bench Press,,85,,,,,10,,,false,false,false,1767114024000,,,6,7,5,4
+"Synthetic session, 3",1767114000000,1767117600000,Smith Machine Incline Bench Press,,120,,,,,12,,,false,false,false,1767114025000,,,6,7,5,4
+"Synthetic session, 3",1767114000000,1767117600000,Squat,,55,,,,,5,,,false,false,false,1767114026000,,,6,7,5,4
+"Synthetic session, 3",1767114000000,1767117600000,Standing Cable Chest Fly (Upper Position),round,90,,,,,7,,,false,false,false,1767114027000,,,6,7,5,4
+"Synthetic session, 3",1767114000000,1767117600000,Triceps Pushdown With Bar,superset,25,,,,,9,,,false,false,false,1767114028000,,,6,7,5,4
+"Synthetic session, 4",1767027600000,1767031200000,Bar Dip,superset,,151.5,0,,,10,,,false,false,false,1767027601000,,,6,7,5,4
+"Synthetic session, 4",1767027600000,1767031200000,Belt Squat,,120,,,,,12,,,false,false,false,1767027602000,,,6,7,5,4
+"Synthetic session, 4",1767027600000,1767031200000,Bulgarian Split Squat (Bodyweight),superset,,151.5,0,,,5,,,false,false,false,1767027603000,,,6,7,5,4
+"Synthetic session, 4",1767027600000,1767031200000,Cable Wide Grip Seated Row,,90,,,,,7,,,false,false,false,1767027604000,,,6,7,5,4
+"Synthetic session, 4",1767027600000,1767031200000,Dumbbell Chest Press,,25,,,,,9,,,false,false,false,1767027605000,,,6,7,5,4
+"Synthetic session, 4",1767027600000,1767031200000,Dumbbell Front Raise,superset,60,,,,,11,,,false,false,false,1767027606000,,,6,7,5,4
+"Synthetic session, 4",1767027600000,1767031200000,Dumbbell Lateral Raise,round,95,,,,,13,,,false,false,false,1767027607000,,,6,7,5,4
+"Synthetic session, 4",1767027600000,1767031200000,Dumbbell Seated Triceps Extension,,30,,,,,6,,,false,false,false,1767027608000,,,6,7,5,4
+"Synthetic session, 4",1767027600000,1767031200000,Dumbbell Upright Row,,65,,,,,8,,,false,false,false,1767027609000,,,6,7,5,4
+"Synthetic session, 4",1767027600000,1767031200000,Hammer Curl,superset,100,,,,,10,,,false,false,false,1767027610000,,,6,7,5,4
+"Synthetic session, 4",1767027600000,1767031200000,High Pull,round,35,,,,,12,,,false,false,false,1767027611000,,,6,7,5,4
+"Synthetic session, 4",1767027600000,1767031200000,Incline Machine Chest Press,round,70,,,,,5,,,false,false,false,1767027612000,,,6,7,5,4
+"Synthetic session, 4",1767027600000,1767031200000,Lat Pulldown,round,105,,,,,7,,,false,false,false,1767027613000,,,6,7,5,4
+"Synthetic session, 4",1767027600000,1767031200000,Lat Pulldown,superset,40,,,,,9,,,false,false,false,1767027614000,,,6,7,5,4
+"Synthetic session, 4",1767027600000,1767031200000,Leg Extension,superset,75,,,,,11,,,false,false,false,1767027615000,,,6,7,5,4
+"Synthetic session, 4",1767027600000,1767031200000,Leg Press,,110,,,,,13,,,false,false,false,1767027616000,,,6,7,5,4
+"Synthetic session, 4",1767027600000,1767031200000,Lying Triceps Extension with EZ bar,superset,45,,,,,6,,,false,false,false,1767027617000,,,6,7,5,4
+"Synthetic session, 4",1767027600000,1767031200000,One-Arm Cable Row,,80,,,,,8,,,false,false,false,1767027618000,,,6,7,5,4
+"Synthetic session, 4",1767027600000,1767031200000,Pull-Up With a Neutral Grip,,,151.5,0,,,10,,,false,false,false,1767027619000,,,6,7,5,4
+"Synthetic session, 4",1767027600000,1767031200000,Reverse Crunch,,,151.5,0,,,12,,,false,false,false,1767027620000,,,6,7,5,4
+"Synthetic session, 4",1767027600000,1767031200000,Romanian Deadlift,,85,,,,,5,,,false,false,false,1767027621000,,,6,7,5,4
+"Synthetic session, 4",1767027600000,1767031200000,Safety Bar Squat,,120,,,,,7,,,false,false,false,1767027622000,,,6,7,5,4
+"Synthetic session, 4",1767027600000,1767031200000,Seated Smith Machine Shoulder Press,,55,,,,,9,,,false,false,false,1767027623000,,,6,7,5,4
+"Synthetic session, 4",1767027600000,1767031200000,Smith Machine Bench Press,,90,,,,,11,,,false,false,false,1767027624000,,,6,7,5,4
+"Synthetic session, 4",1767027600000,1767031200000,Smith Machine Incline Bench Press,,25,,,,,13,,,false,false,false,1767027625000,,,6,7,5,4
+"Synthetic session, 4",1767027600000,1767031200000,Squat,,60,,,,,6,,,false,false,false,1767027626000,,,6,7,5,4
+"Synthetic session, 4",1767027600000,1767031200000,Standing Cable Chest Fly (Upper Position),superset,95,,,,,8,,,false,false,false,1767027627000,,,6,7,5,4
+"Synthetic session, 4",1767027600000,1767031200000,Triceps Pushdown With Bar,superset,30,,,,,10,,,false,false,false,1767027628000,,,6,7,5,4
+"Synthetic session, 5",1766941200000,1766944800000,Bar Dip,superset,,151.5,0,,,11,,,false,false,false,1766941201000,,,6,7,5,4
+"Synthetic session, 5",1766941200000,1766944800000,Belt Squat,,25,,,,,13,,,false,false,false,1766941202000,,,6,7,5,4
+"Synthetic session, 5",1766941200000,1766944800000,Bulgarian Split Squat (Bodyweight),superset,,151.5,0,,,6,,,false,false,false,1766941203000,,,6,7,5,4
+"Synthetic session, 5",1766941200000,1766944800000,Cable Wide Grip Seated Row,,95,,,,,8,,,false,false,false,1766941204000,,,6,7,5,4
+"Synthetic session, 5",1766941200000,1766944800000,Dumbbell Chest Press,,30,,,,,10,,,false,false,false,1766941205000,,,6,7,5,4
+"Synthetic session, 5",1766941200000,1766944800000,Dumbbell Front Raise,superset,65,,,,,12,,,false,false,false,1766941206000,,,6,7,5,4
+"Synthetic session, 5",1766941200000,1766944800000,Dumbbell Lateral Raise,round,100,,,,,5,,,false,false,false,1766941207000,,,6,7,5,4
+"Synthetic session, 5",1766941200000,1766944800000,Dumbbell Seated Triceps Extension,,35,,,,,7,,,false,false,false,1766941208000,,,6,7,5,4
+"Synthetic session, 5",1766941200000,1766944800000,Dumbbell Upright Row,,70,,,,,9,,,false,false,false,1766941209000,,,6,7,5,4
+"Synthetic session, 5",1766941200000,1766944800000,Hammer Curl,superset,105,,,,,11,,,false,false,false,1766941210000,,,6,7,5,4
+"Synthetic session, 5",1766941200000,1766944800000,High Pull,superset,40,,,,,13,,,false,false,false,1766941211000,,,6,7,5,4
+"Synthetic session, 5",1766941200000,1766944800000,Incline Machine Chest Press,round,75,,,,,6,,,false,false,false,1766941212000,,,6,7,5,4
+"Synthetic session, 5",1766941200000,1766944800000,Lat Pulldown,superset,110,,,,,8,,,false,false,false,1766941213000,,,6,7,5,4
+"Synthetic session, 5",1766941200000,1766944800000,Lat Pulldown,round,45,,,,,10,,,false,false,false,1766941214000,,,6,7,5,4
+"Synthetic session, 5",1766941200000,1766944800000,Leg Extension,superset,80,,,,,12,,,false,false,false,1766941215000,,,6,7,5,4
+"Synthetic session, 5",1766941200000,1766944800000,Leg Press,,115,,,,,5,,,false,false,false,1766941216000,,,6,7,5,4
+"Synthetic session, 5",1766941200000,1766944800000,Lying Triceps Extension with EZ bar,superset,50,,,,,7,,,false,false,false,1766941217000,,,6,7,5,4
+"Synthetic session, 5",1766941200000,1766944800000,One-Arm Cable Row,,85,,,,,9,,,false,false,false,1766941218000,,,6,7,5,4
+"Synthetic session, 5",1766941200000,1766944800000,Pull-Up With a Neutral Grip,,,151.5,0,,,11,,,false,false,false,1766941219000,,,6,7,5,4
+"Synthetic session, 5",1766941200000,1766944800000,Reverse Crunch,,,151.5,0,,,13,,,false,false,false,1766941220000,,,6,7,5,4
+"Synthetic session, 5",1766941200000,1766944800000,Romanian Deadlift,,90,,,,,6,,,false,false,false,1766941221000,,,6,7,5,4
+"Synthetic session, 5",1766941200000,1766944800000,Safety Bar Squat,,25,,,,,8,,,false,false,false,1766941222000,,,6,7,5,4
+"Synthetic session, 5",1766941200000,1766944800000,Seated Smith Machine Shoulder Press,,60,,,,,10,,,false,false,false,1766941223000,,,6,7,5,4
+"Synthetic session, 5",1766941200000,1766944800000,Smith Machine Bench Press,,95,,,,,12,,,false,false,false,1766941224000,,,6,7,5,4
+"Synthetic session, 5",1766941200000,1766944800000,Smith Machine Incline Bench Press,,30,,,,,5,,,false,false,false,1766941225000,,,6,7,5,4
+"Synthetic session, 5",1766941200000,1766944800000,Squat,,65,,,,,7,,,false,false,false,1766941226000,,,6,7,5,4
+"Synthetic session, 5",1766941200000,1766944800000,Standing Cable Chest Fly (Upper Position),round,100,,,,,9,,,false,false,false,1766941227000,,,6,7,5,4
+"Synthetic session, 5",1766941200000,1766944800000,Triceps Pushdown With Bar,superset,35,,,,,11,,,false,false,false,1766941228000,,,6,7,5,4
+"Synthetic session, 6",1766854800000,1766858400000,Bar Dip,superset,,151.5,0,,,12,,,false,false,false,1766854801000,,,6,7,5,4
+"Synthetic session, 6",1766854800000,1766858400000,Belt Squat,,30,,,,,5,,,false,false,false,1766854802000,,,6,7,5,4
+"Synthetic session, 6",1766854800000,1766858400000,Bulgarian Split Squat (Bodyweight),superset,,151.5,0,,,7,,,false,false,false,1766854803000,,,6,7,5,4
+"Synthetic session, 6",1766854800000,1766858400000,Cable Wide Grip Seated Row,,100,,,,,9,,,false,false,false,1766854804000,,,6,7,5,4
+"Synthetic session, 6",1766854800000,1766858400000,Dumbbell Chest Press,,35,,,,,11,,,false,false,false,1766854805000,,,6,7,5,4
+"Synthetic session, 6",1766854800000,1766858400000,Dumbbell Front Raise,superset,70,,,,,13,,,false,false,false,1766854806000,,,6,7,5,4
+"Synthetic session, 6",1766854800000,1766858400000,Dumbbell Lateral Raise,round,105,,,,,6,,,false,false,false,1766854807000,,,6,7,5,4
+"Synthetic session, 6",1766854800000,1766858400000,Dumbbell Seated Triceps Extension,,40,,,,,8,,,false,false,false,1766854808000,,,6,7,5,4
+"Synthetic session, 6",1766854800000,1766858400000,Dumbbell Upright Row,,75,,,,,10,,,false,false,false,1766854809000,,,6,7,5,4
+"Synthetic session, 6",1766854800000,1766858400000,Hammer Curl,superset,110,,,,,12,,,false,false,false,1766854810000,,,6,7,5,4
+"Synthetic session, 6",1766854800000,1766858400000,High Pull,round,45,,,,,5,,,false,false,false,1766854811000,,,6,7,5,4
+"Synthetic session, 6",1766854800000,1766858400000,Incline Machine Chest Press,round,80,,,,,7,,,false,false,false,1766854812000,,,6,7,5,4
+"Synthetic session, 6",1766854800000,1766858400000,Lat Pulldown,round,115,,,,,9,,,false,false,false,1766854813000,,,6,7,5,4
+"Synthetic session, 6",1766854800000,1766858400000,Lat Pulldown,superset,50,,,,,11,,,false,false,false,1766854814000,,,6,7,5,4
+"Synthetic session, 6",1766854800000,1766858400000,Leg Extension,superset,85,,,,,13,,,false,false,false,1766854815000,,,6,7,5,4
+"Synthetic session, 6",1766854800000,1766858400000,Leg Press,,120,,,,,6,,,false,false,false,1766854816000,,,6,7,5,4
+"Synthetic session, 6",1766854800000,1766858400000,Machine Shoulder Press,round,55,,,,,8,,,false,false,false,1766854817000,,,6,7,5,4
+"Synthetic session, 6",1766854800000,1766858400000,One-Legged Leg Press,,90,,,,,10,,,false,false,false,1766854818000,,,6,7,5,4
+"Synthetic session, 6",1766854800000,1766858400000,Pull-Up With a Neutral Grip,,,151.5,0,,,12,,,false,false,false,1766854819000,,,6,7,5,4
+"Synthetic session, 6",1766854800000,1766858400000,Reverse Dumbbell Flyes,round,60,,,,,5,,,false,false,false,1766854820000,,,6,7,5,4
+"Synthetic session, 6",1766854800000,1766858400000,Romanian Deadlift,,95,,,,,7,,,false,false,false,1766854821000,,,6,7,5,4
+"Synthetic session, 6",1766854800000,1766858400000,Safety Bar Squat,,30,,,,,9,,,false,false,false,1766854822000,,,6,7,5,4
+"Synthetic session, 6",1766854800000,1766858400000,Seated Smith Machine Shoulder Press,,65,,,,,11,,,false,false,false,1766854823000,,,6,7,5,4
+"Synthetic session, 6",1766854800000,1766858400000,Smith Machine Bench Press,,100,,,,,13,,,false,false,false,1766854824000,,,6,7,5,4
+"Synthetic session, 6",1766854800000,1766858400000,Smith Machine Incline Bench Press,,35,,,,,6,,,false,false,false,1766854825000,,,6,7,5,4
+"Synthetic session, 6",1766854800000,1766858400000,Squat,,70,,,,,8,,,false,false,false,1766854826000,,,6,7,5,4
+"Synthetic session, 6",1766854800000,1766858400000,Standing Cable Chest Fly (Upper Position),superset,105,,,,,10,,,false,false,false,1766854827000,,,6,7,5,4
+"Synthetic session, 6",1766854800000,1766858400000,Triceps Pushdown With Bar,superset,40,,,,,12,,,false,false,false,1766854828000,,,6,7,5,4
+"Synthetic session, 0",1766768400000,1766772000000,Bar Dip,superset,,151.5,0,,,13,,,false,false,false,1766768401000,,,6,7,5,4
+"Synthetic session, 0",1766768400000,1766772000000,Belt Squat,,35,,,,,6,,,false,false,false,1766768402000,,,6,7,5,4
+"Synthetic session, 0",1766768400000,1766772000000,Bulgarian Split Squat (Bodyweight),superset,,151.5,0,,,8,,,false,false,false,1766768403000,,,6,7,5,4
+"Synthetic session, 0",1766768400000,1766772000000,Calf Raise in Leg Press,,0,,,,,10,,,false,false,false,1766768404000,,,6,7,5,4
+"Synthetic session, 0",1766768400000,1766772000000,Dumbbell Chest Press,,40,,,,,12,,,false,false,false,1766768405000,,,6,7,5,4
+"Synthetic session, 0",1766768400000,1766772000000,Dumbbell Front Raise,superset,75,,,,,5,,,false,false,false,1766768406000,,,6,7,5,4
+"Synthetic session, 0",1766768400000,1766772000000,Dumbbell Lateral Raise,round,110,,,,,7,,,false,false,false,1766768407000,,,6,7,5,4
+"Synthetic session, 0",1766768400000,1766772000000,Dumbbell Seated Triceps Extension,,45,,,,,9,,,false,false,false,1766768408000,,,6,7,5,4
+"Synthetic session, 0",1766768400000,1766772000000,Dumbbell Upright Row,,80,,,,,11,,,false,false,false,1766768409000,,,6,7,5,4
+"Synthetic session, 0",1766768400000,1766772000000,Hammer Curl,superset,115,,,,,13,,,false,false,false,1766768410000,,,6,7,5,4
+"Synthetic session, 0",1766768400000,1766772000000,High Pull,superset,50,,,,,6,,,false,false,false,1766768411000,,,6,7,5,4
+"Synthetic session, 0",1766768400000,1766772000000,Incline Machine Chest Press,round,85,,,,,8,,,false,false,false,1766768412000,,,6,7,5,4
+"Synthetic session, 0",1766768400000,1766772000000,Lat Pulldown,superset,120,,,,,10,,,false,false,false,1766768413000,,,6,7,5,4
+"Synthetic session, 0",1766768400000,1766772000000,Lat Pulldown,round,55,,,,,12,,,false,false,false,1766768414000,,,6,7,5,4
+"Synthetic session, 0",1766768400000,1766772000000,Leg Extension,superset,90,,,,,5,,,false,false,false,1766768415000,,,6,7,5,4
+"Synthetic session, 0",1766768400000,1766772000000,Leg Press,,25,,,,,7,,,false,false,false,1766768416000,,,6,7,5,4
+"Synthetic session, 0",1766768400000,1766772000000,Machine Shoulder Press,round,60,,,,,9,,,false,false,false,1766768417000,,,6,7,5,4
+"Synthetic session, 0",1766768400000,1766772000000,One-Legged Leg Press,,95,,,,,11,,,false,false,false,1766768418000,,,6,7,5,4
+"Synthetic session, 0",1766768400000,1766772000000,Pull-Up With a Neutral Grip,,,151.5,0,,,13,,,false,false,false,1766768419000,,,6,7,5,4
+"Synthetic session, 0",1766768400000,1766772000000,Reverse Dumbbell Flyes,round,65,,,,,6,,,false,false,false,1766768420000,,,6,7,5,4
+"Synthetic session, 0",1766768400000,1766772000000,Romanian Deadlift,,100,,,,,8,,,false,false,false,1766768421000,,,6,7,5,4
+"Synthetic session, 0",1766768400000,1766772000000,Safety Bar Squat,,35,,,,,10,,,false,false,false,1766768422000,,,6,7,5,4
+"Synthetic session, 0",1766768400000,1766772000000,Seated Smith Machine Shoulder Press,,70,,,,,12,,,false,false,false,1766768423000,,,6,7,5,4
+"Synthetic session, 0",1766768400000,1766772000000,Smith Machine Bench Press,,105,,,,,5,,,false,false,false,1766768424000,,,6,7,5,4
+"Synthetic session, 0",1766768400000,1766772000000,Smith Machine Incline Bench Press,,40,,,,,7,,,false,false,false,1766768425000,,,6,7,5,4
+"Synthetic session, 0",1766768400000,1766772000000,Squat,,75,,,,,9,,,false,false,false,1766768426000,,,6,7,5,4
+"Synthetic session, 0",1766768400000,1766772000000,Standing Cable Chest Fly (Upper Position),round,110,,,,,11,,,false,false,false,1766768427000,,,6,7,5,4
+"Synthetic session, 0",1766768400000,1766772000000,Triceps Pushdown With Bar,superset,45,,,,,13,,,false,false,false,1766768428000,,,6,7,5,4
+"Synthetic session, 1",1766682000000,1766685600000,Bar Dip,superset,,151.5,0,,,5,,,false,false,false,1766682001000,,,6,7,5,4
+"Synthetic session, 1",1766682000000,1766685600000,Belt Squat,,40,,,,,7,,,false,false,false,1766682002000,,,6,7,5,4
+"Synthetic session, 1",1766682000000,1766685600000,Bulgarian Split Squat (Bodyweight),superset,,151.5,0,,,9,,,false,false,false,1766682003000,,,6,7,5,4
+"Synthetic session, 1",1766682000000,1766685600000,Calf Raise in Leg Press,,0,,,,,11,,,false,false,false,1766682004000,,,6,7,5,4
+"Synthetic session, 1",1766682000000,1766685600000,Dumbbell Chest Press,,45,,,,,13,,,false,false,false,1766682005000,,,6,7,5,4
+"Synthetic session, 1",1766682000000,1766685600000,Dumbbell Front Raise,superset,80,,,,,6,,,false,false,false,1766682006000,,,6,7,5,4
+"Synthetic session, 1",1766682000000,1766685600000,Dumbbell Lateral Raise,round,115,,,,,8,,,false,false,false,1766682007000,,,6,7,5,4
+"Synthetic session, 1",1766682000000,1766685600000,Dumbbell Seated Triceps Extension,,50,,,,,10,,,false,false,false,1766682008000,,,6,7,5,4
+"Synthetic session, 1",1766682000000,1766685600000,EZ Curl,superset,85,,,,,12,,,false,false,false,1766682009000,,,6,7,5,4
+"Synthetic session, 1",1766682000000,1766685600000,Hammer Curl,superset,120,,,,,5,,,false,false,false,1766682010000,,,6,7,5,4
+"Synthetic session, 1",1766682000000,1766685600000,High Pull,round,55,,,,,7,,,false,false,false,1766682011000,,,6,7,5,4
+"Synthetic session, 1",1766682000000,1766685600000,Incline Machine Chest Press,round,90,,,,,9,,,false,false,false,1766682012000,,,6,7,5,4
+"Synthetic session, 1",1766682000000,1766685600000,Lat Pulldown,round,25,,,,,11,,,false,false,false,1766682013000,,,6,7,5,4
+"Synthetic session, 1",1766682000000,1766685600000,Lat Pulldown,superset,60,,,,,13,,,false,false,false,1766682014000,,,6,7,5,4
+"Synthetic session, 1",1766682000000,1766685600000,Leg Extension,superset,95,,,,,6,,,false,false,false,1766682015000,,,6,7,5,4
+"Synthetic session, 1",1766682000000,1766685600000,Leg Press,,30,,,,,8,,,false,false,false,1766682016000,,,6,7,5,4
+"Synthetic session, 1",1766682000000,1766685600000,Machine Shoulder Press,round,65,,,,,10,,,false,false,false,1766682017000,,,6,7,5,4
+"Synthetic session, 1",1766682000000,1766685600000,One-Legged Leg Press,,100,,,,,12,,,false,false,false,1766682018000,,,6,7,5,4
+"Synthetic session, 1",1766682000000,1766685600000,Pull-Up With a Neutral Grip,,,151.5,0,,,5,,,false,false,false,1766682019000,,,6,7,5,4
+"Synthetic session, 1",1766682000000,1766685600000,Reverse Dumbbell Flyes,round,70,,,,,7,,,false,false,false,1766682020000,,,6,7,5,4
+"Synthetic session, 1",1766682000000,1766685600000,Romanian Deadlift,,105,,,,,9,,,false,false,false,1766682021000,,,6,7,5,4
+"Synthetic session, 1",1766682000000,1766685600000,Safety Bar Squat,,40,,,,,11,,,false,false,false,1766682022000,,,6,7,5,4
+"Synthetic session, 1",1766682000000,1766685600000,Seated Smith Machine Shoulder Press,,75,,,,,13,,,false,false,false,1766682023000,,,6,7,5,4
+"Synthetic session, 1",1766682000000,1766685600000,Smith Machine Bench Press,,110,,,,,6,,,false,false,false,1766682024000,,,6,7,5,4
+"Synthetic session, 1",1766682000000,1766685600000,Smith Machine Incline Bench Press,,45,,,,,8,,,false,false,false,1766682025000,,,6,7,5,4
+"Synthetic session, 1",1766682000000,1766685600000,Squat,,80,,,,,10,,,false,false,false,1766682026000,,,6,7,5,4
+"Synthetic session, 1",1766682000000,1766685600000,Standing Cable Chest Fly (Upper Position),superset,115,,,,,12,,,false,false,false,1766682027000,,,6,7,5,4
+"Synthetic session, 1",1766682000000,1766685600000,Triceps Pushdown With Bar,superset,50,,,,,5,,,false,false,false,1766682028000,,,6,7,5,4
+"Synthetic session, 2",1766595600000,1766599200000,Bar Dip,superset,,151.5,0,,,6,,,false,false,false,1766595601000,,,6,7,5,4
+"Synthetic session, 2",1766595600000,1766599200000,Belt Squat,,45,,,,,8,,,false,false,false,1766595602000,,,6,7,5,4
+"Synthetic session, 2",1766595600000,1766599200000,Bulgarian Split Squat (Bodyweight),superset,,151.5,0,,,10,,,false,false,false,1766595603000,,,6,7,5,4
+"Synthetic session, 2",1766595600000,1766599200000,Calf Raise in Leg Press,,0,,,,,12,,,false,false,false,1766595604000,,,6,7,5,4
+"Synthetic session, 2",1766595600000,1766599200000,Dumbbell Chest Press,,50,,,,,5,,,false,false,false,1766595605000,,,6,7,5,4
+"Synthetic session, 2",1766595600000,1766599200000,Dumbbell Front Raise,superset,85,,,,,7,,,false,false,false,1766595606000,,,6,7,5,4
+"Synthetic session, 2",1766595600000,1766599200000,Dumbbell Lateral Raise,round,120,,,,,9,,,false,false,false,1766595607000,,,6,7,5,4
+"Synthetic session, 2",1766595600000,1766599200000,Dumbbell Seated Triceps Extension,,55,,,,,11,,,false,false,false,1766595608000,,,6,7,5,4
+"Synthetic session, 2",1766595600000,1766599200000,EZ Curl,superset,90,,,,,13,,,false,false,false,1766595609000,,,6,7,5,4
+"Synthetic session, 2",1766595600000,1766599200000,Hammer Curl,superset,25,,,,,6,,,false,false,false,1766595610000,,,6,7,5,4
+"Synthetic session, 2",1766595600000,1766599200000,High Pull,superset,60,,,,,8,,,false,false,false,1766595611000,,,6,7,5,4
+"Synthetic session, 2",1766595600000,1766599200000,Incline Machine Chest Press,round,95,,,,,10,,,false,false,false,1766595612000,,,6,7,5,4
+"Synthetic session, 2",1766595600000,1766599200000,Lat Pulldown,superset,30,,,,,12,,,false,false,false,1766595613000,,,6,7,5,4
+"Synthetic session, 2",1766595600000,1766599200000,Lat Pulldown,round,65,,,,,5,,,false,false,false,1766595614000,,,6,7,5,4
+"Synthetic session, 2",1766595600000,1766599200000,Leg Extension,superset,100,,,,,7,,,false,false,false,1766595615000,,,6,7,5,4
+"Synthetic session, 2",1766595600000,1766599200000,Leg Press,,35,,,,,9,,,false,false,false,1766595616000,,,6,7,5,4
+"Synthetic session, 2",1766595600000,1766599200000,Machine Shoulder Press,round,70,,,,,11,,,false,false,false,1766595617000,,,6,7,5,4
+"Synthetic session, 2",1766595600000,1766599200000,Overhead Cable Triceps Extension,,105,,,,,13,,,false,false,false,1766595618000,,,6,7,5,4
+"Synthetic session, 2",1766595600000,1766599200000,Pull-Up With a Neutral Grip,,,151.5,0,,,6,,,false,false,false,1766595619000,,,6,7,5,4
+"Synthetic session, 2",1766595600000,1766599200000,Reverse Dumbbell Flyes,round,75,,,,,8,,,false,false,false,1766595620000,,,6,7,5,4
+"Synthetic session, 2",1766595600000,1766599200000,Romanian Deadlift,,110,,,,,10,,,false,false,false,1766595621000,,,6,7,5,4
+"Synthetic session, 2",1766595600000,1766599200000,Safety Bar Squat,,45,,,,,12,,,false,false,false,1766595622000,,,6,7,5,4
+"Synthetic session, 2",1766595600000,1766599200000,Seated Smith Machine Shoulder Press,,80,,,,,5,,,false,false,false,1766595623000,,,6,7,5,4
+"Synthetic session, 2",1766595600000,1766599200000,Smith Machine Bench Press,,115,,,,,7,,,false,false,false,1766595624000,,,6,7,5,4
+"Synthetic session, 2",1766595600000,1766599200000,Smith Machine Incline Bench Press,,50,,,,,9,,,false,false,false,1766595625000,,,6,7,5,4
+"Synthetic session, 2",1766595600000,1766599200000,Squat,,85,,,,,11,,,false,false,false,1766595626000,,,6,7,5,4
+"Synthetic session, 2",1766595600000,1766599200000,Standing Cable Chest Fly (Upper Position),round,120,,,,,13,,,false,false,false,1766595627000,,,6,7,5,4
+"Synthetic session, 2",1766595600000,1766599200000,Triceps Pushdown With Bar,superset,55,,,,,6,,,false,false,false,1766595628000,,,6,7,5,4
+"Synthetic session, 3",1766509200000,1766512800000,Bar Dip,superset,,151.5,0,,,7,,,false,false,false,1766509201000,,,6,7,5,4
+"Synthetic session, 3",1766509200000,1766512800000,Belt Squat,,50,,,,,9,,,false,false,false,1766509202000,,,6,7,5,4
+"Synthetic session, 3",1766509200000,1766512800000,Bulgarian Split Squat (Bodyweight),superset,,151.5,0,,,11,,,false,false,false,1766509203000,,,6,7,5,4
+"Synthetic session, 3",1766509200000,1766512800000,Chin-Up,,,151.5,0,,,13,,,false,false,false,1766509204000,,,6,7,5,4
+"Synthetic session, 3",1766509200000,1766512800000,Dumbbell Chest Press,,55,,,,,6,,,false,false,false,1766509205000,,,6,7,5,4
+"Synthetic session, 3",1766509200000,1766512800000,Dumbbell Front Raise,superset,90,,,,,8,,,false,false,false,1766509206000,,,6,7,5,4
+"Synthetic session, 3",1766509200000,1766512800000,Dumbbell Lateral Raise,round,25,,,,,10,,,false,false,false,1766509207000,,,6,7,5,4
+"Synthetic session, 3",1766509200000,1766512800000,Dumbbell Seated Triceps Extension,,60,,,,,12,,,false,false,false,1766509208000,,,6,7,5,4
+"Synthetic session, 3",1766509200000,1766512800000,EZ Curl,superset,95,,,,,5,,,false,false,false,1766509209000,,,6,7,5,4
+"Synthetic session, 3",1766509200000,1766512800000,Hammer Curl,superset,30,,,,,7,,,false,false,false,1766509210000,,,6,7,5,4
+"Synthetic session, 3",1766509200000,1766512800000,High Pull,round,65,,,,,9,,,false,false,false,1766509211000,,,6,7,5,4
+"Synthetic session, 3",1766509200000,1766512800000,Incline Machine Chest Press,round,100,,,,,11,,,false,false,false,1766509212000,,,6,7,5,4
+"Synthetic session, 3",1766509200000,1766512800000,Lat Pulldown,round,35,,,,,13,,,false,false,false,1766509213000,,,6,7,5,4
+"Synthetic session, 3",1766509200000,1766512800000,Lat Pulldown,superset,70,,,,,6,,,false,false,false,1766509214000,,,6,7,5,4
+"Synthetic session, 3",1766509200000,1766512800000,Leg Extension,superset,105,,,,,8,,,false,false,false,1766509215000,,,6,7,5,4
+"Synthetic session, 3",1766509200000,1766512800000,Leg Press,,40,,,,,10,,,false,false,false,1766509216000,,,6,7,5,4
+"Synthetic session, 3",1766509200000,1766512800000,Machine Shoulder Press,round,75,,,,,12,,,false,false,false,1766509217000,,,6,7,5,4
+"Synthetic session, 3",1766509200000,1766512800000,Overhead Cable Triceps Extension,,110,,,,,5,,,false,false,false,1766509218000,,,6,7,5,4
+"Synthetic session, 3",1766509200000,1766512800000,Pull-Up With a Neutral Grip,,,151.5,0,,,7,,,false,false,false,1766509219000,,,6,7,5,4
+"Synthetic session, 3",1766509200000,1766512800000,Reverse Dumbbell Flyes on Incline Bench,,80,,,,,9,,,false,false,false,1766509220000,,,6,7,5,4
+"Synthetic session, 3",1766509200000,1766512800000,Romanian Deadlift,,115,,,,,11,,,false,false,false,1766509221000,,,6,7,5,4
+"Synthetic session, 3",1766509200000,1766512800000,Safety Bar Squat,,50,,,,,13,,,false,false,false,1766509222000,,,6,7,5,4
+"Synthetic session, 3",1766509200000,1766512800000,Seated Smith Machine Shoulder Press,,85,,,,,6,,,false,false,false,1766509223000,,,6,7,5,4
+"Synthetic session, 3",1766509200000,1766512800000,Smith Machine Bench Press,,120,,,,,8,,,false,false,false,1766509224000,,,6,7,5,4
+"Synthetic session, 3",1766509200000,1766512800000,Smith Machine Incline Bench Press,,55,,,,,10,,,false,false,false,1766509225000,,,6,7,5,4
+"Synthetic session, 3",1766509200000,1766512800000,Squat,,90,,,,,12,,,false,false,false,1766509226000,,,6,7,5,4
+"Synthetic session, 3",1766509200000,1766512800000,Standing Cable Chest Fly (Upper Position),superset,25,,,,,5,,,false,false,false,1766509227000,,,6,7,5,4
+"Synthetic session, 3",1766509200000,1766512800000,Triceps Pushdown With Bar,superset,60,,,,,7,,,false,false,false,1766509228000,,,6,7,5,4
+"Synthetic session, 4",1766422800000,1766426400000,Bar Dip,superset,,151.5,0,,,8,,,false,false,false,1766422801000,,,6,7,5,4
+"Synthetic session, 4",1766422800000,1766426400000,Belt Squat,,55,,,,,10,,,false,false,false,1766422802000,,,6,7,5,4
+"Synthetic session, 4",1766422800000,1766426400000,Bulgarian Split Squat (Bodyweight),superset,,151.5,0,,,12,,,false,false,false,1766422803000,,,6,7,5,4
+"Synthetic session, 4",1766422800000,1766426400000,Chin-Up,,,151.5,0,,,5,,,false,false,false,1766422804000,,,6,7,5,4
+"Synthetic session, 4",1766422800000,1766426400000,Dumbbell Chest Press,,60,,,,,7,,,false,false,false,1766422805000,,,6,7,5,4
+"Synthetic session, 4",1766422800000,1766426400000,Dumbbell Front Raise,superset,95,,,,,9,,,false,false,false,1766422806000,,,6,7,5,4
+"Synthetic session, 4",1766422800000,1766426400000,Dumbbell Lateral Raise,round,30,,,,,11,,,false,false,false,1766422807000,,,6,7,5,4
+"Synthetic session, 4",1766422800000,1766426400000,Dumbbell Seated Triceps Extension,,65,,,,,13,,,false,false,false,1766422808000,,,6,7,5,4
+"Synthetic session, 4",1766422800000,1766426400000,EZ Curl,superset,100,,,,,6,,,false,false,false,1766422809000,,,6,7,5,4
+"Synthetic session, 4",1766422800000,1766426400000,Hammer Curl,superset,35,,,,,8,,,false,false,false,1766422810000,,,6,7,5,4
+"Synthetic session, 4",1766422800000,1766426400000,High Pull,superset,70,,,,,10,,,false,false,false,1766422811000,,,6,7,5,4
+"Synthetic session, 4",1766422800000,1766426400000,Incline Machine Chest Press,round,105,,,,,12,,,false,false,false,1766422812000,,,6,7,5,4
+"Synthetic session, 4",1766422800000,1766426400000,Lat Pulldown,superset,40,,,,,5,,,false,false,false,1766422813000,,,6,7,5,4
+"Synthetic session, 4",1766422800000,1766426400000,Lat Pulldown,round,75,,,,,7,,,false,false,false,1766422814000,,,6,7,5,4
+"Synthetic session, 4",1766422800000,1766426400000,Leg Extension,superset,110,,,,,9,,,false,false,false,1766422815000,,,6,7,5,4
+"Synthetic session, 4",1766422800000,1766426400000,Leg Press,,45,,,,,11,,,false,false,false,1766422816000,,,6,7,5,4
+"Synthetic session, 4",1766422800000,1766426400000,Machine Shoulder Press,round,80,,,,,13,,,false,false,false,1766422817000,,,6,7,5,4
+"Synthetic session, 4",1766422800000,1766426400000,Overhead Cable Triceps Extension,,115,,,,,6,,,false,false,false,1766422818000,,,6,7,5,4
+"Synthetic session, 4",1766422800000,1766426400000,Pull-Up With a Neutral Grip,,,151.5,0,,,8,,,false,false,false,1766422819000,,,6,7,5,4
+"Synthetic session, 4",1766422800000,1766426400000,Reverse Dumbbell Flyes on Incline Bench,,85,,,,,10,,,false,false,false,1766422820000,,,6,7,5,4
+"Synthetic session, 4",1766422800000,1766426400000,Romanian Deadlift,,120,,,,,12,,,false,false,false,1766422821000,,,6,7,5,4
+"Synthetic session, 4",1766422800000,1766426400000,Safety Bar Squat,,55,,,,,5,,,false,false,false,1766422822000,,,6,7,5,4
+"Synthetic session, 4",1766422800000,1766426400000,Seated Smith Machine Shoulder Press,,90,,,,,7,,,false,false,false,1766422823000,,,6,7,5,4
+"Synthetic session, 4",1766422800000,1766426400000,Smith Machine Bench Press,,25,,,,,9,,,false,false,false,1766422824000,,,6,7,5,4
+"Synthetic session, 4",1766422800000,1766426400000,Smith Machine One-Handed Row,,60,,,,,11,,,false,false,false,1766422825000,,,6,7,5,4
+"Synthetic session, 4",1766422800000,1766426400000,Squat,,95,,,,,13,,,false,false,false,1766422826000,,,6,7,5,4
+"Synthetic session, 4",1766422800000,1766426400000,Standing Cable Chest Fly (Upper Position),round,30,,,,,6,,,false,false,false,1766422827000,,,6,7,5,4
+"Synthetic session, 4",1766422800000,1766426400000,Triceps Pushdown With Bar,superset,65,,,,,8,,,false,false,false,1766422828000,,,6,7,5,4
+"Synthetic session, 5",1766336400000,1766340000000,Bar Dip,superset,,151.5,0,,,9,,,false,false,false,1766336401000,,,6,7,5,4
+"Synthetic session, 5",1766336400000,1766340000000,Belt Squat,,60,,,,,11,,,false,false,false,1766336402000,,,6,7,5,4
+"Synthetic session, 5",1766336400000,1766340000000,Bulgarian Split Squat (Bodyweight),superset,,151.5,0,,,13,,,false,false,false,1766336403000,,,6,7,5,4
+"Synthetic session, 5",1766336400000,1766340000000,Chin-Up,,,151.5,0,,,6,,,false,false,false,1766336404000,,,6,7,5,4
+"Synthetic session, 5",1766336400000,1766340000000,Dumbbell Chest Press,,65,,,,,8,,,false,false,false,1766336405000,,,6,7,5,4
+"Synthetic session, 5",1766336400000,1766340000000,Dumbbell Front Raise,superset,100,,,,,10,,,false,false,false,1766336406000,,,6,7,5,4
+"Synthetic session, 5",1766336400000,1766340000000,Dumbbell Lateral Raise,round,35,,,,,12,,,false,false,false,1766336407000,,,6,7,5,4
+"Synthetic session, 5",1766336400000,1766340000000,Dumbbell Shoulder Press,superset,70,,,,,5,,,false,false,false,1766336408000,,,6,7,5,4
+"Synthetic session, 5",1766336400000,1766340000000,EZ Curl,superset,105,,,,,7,,,false,false,false,1766336409000,,,6,7,5,4
+"Synthetic session, 5",1766336400000,1766340000000,Hammer Curl,superset,40,,,,,9,,,false,false,false,1766336410000,,,6,7,5,4
+"Synthetic session, 5",1766336400000,1766340000000,High Pull,round,75,,,,,11,,,false,false,false,1766336411000,,,6,7,5,4
+"Synthetic session, 5",1766336400000,1766340000000,Incline Machine Chest Press,round,110,,,,,13,,,false,false,false,1766336412000,,,6,7,5,4
+"Synthetic session, 5",1766336400000,1766340000000,Lat Pulldown,round,45,,,,,6,,,false,false,false,1766336413000,,,6,7,5,4
+"Synthetic session, 5",1766336400000,1766340000000,Lat Pulldown,superset,80,,,,,8,,,false,false,false,1766336414000,,,6,7,5,4
+"Synthetic session, 5",1766336400000,1766340000000,Leg Extension,superset,115,,,,,10,,,false,false,false,1766336415000,,,6,7,5,4
+"Synthetic session, 5",1766336400000,1766340000000,Leg Press,,50,,,,,12,,,false,false,false,1766336416000,,,6,7,5,4
+"Synthetic session, 5",1766336400000,1766340000000,Machine Shoulder Press,round,85,,,,,5,,,false,false,false,1766336417000,,,6,7,5,4
+"Synthetic session, 5",1766336400000,1766340000000,Overhead Cable Triceps Extension,,120,,,,,7,,,false,false,false,1766336418000,,,6,7,5,4
+"Synthetic session, 5",1766336400000,1766340000000,Push-Up,emom,,151.5,0,,,9,,,false,false,false,1766336419000,,,6,7,5,4
+"Synthetic session, 5",1766336400000,1766340000000,Reverse Dumbbell Flyes on Incline Bench,,90,,,,,11,,,false,false,false,1766336420000,,,6,7,5,4
+"Synthetic session, 5",1766336400000,1766340000000,Romanian Deadlift,,25,,,,,13,,,false,false,false,1766336421000,,,6,7,5,4
+"Synthetic session, 5",1766336400000,1766340000000,Safety Bar Squat,,60,,,,,6,,,false,false,false,1766336422000,,,6,7,5,4
+"Synthetic session, 5",1766336400000,1766340000000,Seated Smith Machine Shoulder Press,,95,,,,,8,,,false,false,false,1766336423000,,,6,7,5,4
+"Synthetic session, 5",1766336400000,1766340000000,Smith Machine Bench Press,,30,,,,,10,,,false,false,false,1766336424000,,,6,7,5,4
+"Synthetic session, 5",1766336400000,1766340000000,Smith Machine One-Handed Row,,65,,,,,12,,,false,false,false,1766336425000,,,6,7,5,4
+"Synthetic session, 5",1766336400000,1766340000000,Squat,,100,,,,,5,,,false,false,false,1766336426000,,,6,7,5,4
+"Synthetic session, 5",1766336400000,1766340000000,Standing Cable Chest Fly (Upper Position),superset,35,,,,,7,,,false,false,false,1766336427000,,,6,7,5,4
+"Synthetic session, 5",1766336400000,1766340000000,Triceps Pushdown With Bar,superset,70,,,,,9,,,false,false,false,1766336428000,,,6,7,5,4
+"Synthetic session, 6",1766250000000,1766253600000,Barbell Row,,30,,,,,10,,,false,false,false,1766250001000,,,6,7,5,4
+"Synthetic session, 6",1766250000000,1766253600000,Belt Squat,,65,,,,,12,,,false,false,false,1766250002000,,,6,7,5,4
+"Synthetic session, 6",1766250000000,1766253600000,Bulgarian Split Squat (Bodyweight),superset,,151.5,0,,,5,,,false,false,false,1766250003000,,,6,7,5,4
+"Synthetic session, 6",1766250000000,1766253600000,Crunch,,,151.5,0,,,7,,,false,false,false,1766250004000,,,6,7,5,4
+"Synthetic session, 6",1766250000000,1766253600000,Dumbbell Chest Press,,70,,,,,9,,,false,false,false,1766250005000,,,6,7,5,4
+"Synthetic session, 6",1766250000000,1766253600000,Dumbbell Front Raise,superset,105,,,,,11,,,false,false,false,1766250006000,,,6,7,5,4
+"Synthetic session, 6",1766250000000,1766253600000,Dumbbell Lateral Raise,round,40,,,,,13,,,false,false,false,1766250007000,,,6,7,5,4
+"Synthetic session, 6",1766250000000,1766253600000,Dumbbell Shoulder Press,superset,75,,,,,6,,,false,false,false,1766250008000,,,6,7,5,4
+"Synthetic session, 6",1766250000000,1766253600000,EZ Curl,superset,110,,,,,8,,,false,false,false,1766250009000,,,6,7,5,4
+"Synthetic session, 6",1766250000000,1766253600000,Hammer Curl,superset,45,,,,,10,,,false,false,false,1766250010000,,,6,7,5,4
+"Synthetic session, 6",1766250000000,1766253600000,High Pull,superset,80,,,,,12,,,false,false,false,1766250011000,,,6,7,5,4
+"Synthetic session, 6",1766250000000,1766253600000,Incline Machine Chest Press,round,115,,,,,5,,,false,false,false,1766250012000,,,6,7,5,4
+"Synthetic session, 6",1766250000000,1766253600000,Lat Pulldown,superset,50,,,,,7,,,false,false,false,1766250013000,,,6,7,5,4
+"Synthetic session, 6",1766250000000,1766253600000,Lat Pulldown,round,85,,,,,9,,,false,false,false,1766250014000,,,6,7,5,4
+"Synthetic session, 6",1766250000000,1766253600000,Leg Extension,superset,120,,,,,11,,,false,false,false,1766250015000,,,6,7,5,4
+"Synthetic session, 6",1766250000000,1766253600000,Leg Press,,55,,,,,13,,,false,false,false,1766250016000,,,6,7,5,4
+"Synthetic session, 6",1766250000000,1766253600000,Machine Shoulder Press,round,90,,,,,6,,,false,false,false,1766250017000,,,6,7,5,4
+"Synthetic session, 6",1766250000000,1766253600000,Overhead Cable Triceps Extension from Upper Position,,25,,,,,8,,,false,false,false,1766250018000,,,6,7,5,4
+"Synthetic session, 6",1766250000000,1766253600000,Push-Up,round,,151.5,0,,,10,,,false,false,false,1766250019000,,,6,7,5,4
+"Synthetic session, 6",1766250000000,1766253600000,Reverse Dumbbell Flyes on Incline Bench,,95,,,,,12,,,false,false,false,1766250020000,,,6,7,5,4
+"Synthetic session, 6",1766250000000,1766253600000,Romanian Deadlift,,30,,,,,5,,,false,false,false,1766250021000,,,6,7,5,4
+"Synthetic session, 6",1766250000000,1766253600000,Safety Bar Squat,,65,,,,,7,,,false,false,false,1766250022000,,,6,7,5,4
+"Synthetic session, 6",1766250000000,1766253600000,Seated Smith Machine Shoulder Press,,100,,,,,9,,,false,false,false,1766250023000,,,6,7,5,4
+"Synthetic session, 6",1766250000000,1766253600000,Smith Machine Bench Press,,35,,,,,11,,,false,false,false,1766250024000,,,6,7,5,4
+"Synthetic session, 6",1766250000000,1766253600000,Smith Machine One-Handed Row,,70,,,,,13,,,false,false,false,1766250025000,,,6,7,5,4
+"Synthetic session, 6",1766250000000,1766253600000,Squat,,105,,,,,6,,,false,false,false,1766250026000,,,6,7,5,4
+"Synthetic session, 6",1766250000000,1766253600000,Standing Cable Chest Fly (Upper Position),round,40,,,,,8,,,false,false,false,1766250027000,,,6,7,5,4
+"Synthetic session, 6",1766250000000,1766253600000,Triceps Pushdown With Bar,superset,75,,,,,10,,,false,false,false,1766250028000,,,6,7,5,4
+"Synthetic session, 0",1766163600000,1766167200000,Barbell Row,,35,,,,,11,,,false,false,false,1766163601000,,,6,7,5,4
+"Synthetic session, 0",1766163600000,1766167200000,Belt Squat,,70,,,,,13,,,false,false,false,1766163602000,,,6,7,5,4
+"Synthetic session, 0",1766163600000,1766167200000,Bulgarian Split Squat (Bodyweight),superset,,151.5,0,,,6,,,false,false,false,1766163603000,,,6,7,5,4
+"Synthetic session, 0",1766163600000,1766167200000,Crunch,,,151.5,0,,,8,,,false,false,false,1766163604000,,,6,7,5,4
+"Synthetic session, 0",1766163600000,1766167200000,Dumbbell Chest Press,,75,,,,,10,,,false,false,false,1766163605000,,,6,7,5,4
+"Synthetic session, 0",1766163600000,1766167200000,Dumbbell Front Raise,superset,110,,,,,12,,,false,false,false,1766163606000,,,6,7,5,4
+"Synthetic session, 0",1766163600000,1766167200000,Dumbbell Lateral Raise,round,45,,,,,5,,,false,false,false,1766163607000,,,6,7,5,4
+"Synthetic session, 0",1766163600000,1766167200000,Dumbbell Shoulder Press,superset,80,,,,,7,,,false,false,false,1766163608000,,,6,7,5,4
+"Synthetic session, 0",1766163600000,1766167200000,EZ Curl,superset,115,,,,,9,,,false,false,false,1766163609000,,,6,7,5,4
+"Synthetic session, 0",1766163600000,1766167200000,Hammer Curl,superset,50,,,,,11,,,false,false,false,1766163610000,,,6,7,5,4
+"Synthetic session, 0",1766163600000,1766167200000,High Pull,round,85,,,,,13,,,false,false,false,1766163611000,,,6,7,5,4
+"Synthetic session, 0",1766163600000,1766167200000,Incline Machine Chest Press,round,120,,,,,6,,,false,false,false,1766163612000,,,6,7,5,4
+"Synthetic session, 0",1766163600000,1766167200000,Lat Pulldown,round,55,,,,,8,,,false,false,false,1766163613000,,,6,7,5,4
+"Synthetic session, 0",1766163600000,1766167200000,Lat Pulldown With Supinated Grip,,90,,,,,10,,,false,false,false,1766163614000,,,6,7,5,4
+"Synthetic session, 0",1766163600000,1766167200000,Leg Extension,superset,25,,,,,12,,,false,false,false,1766163615000,,,6,7,5,4
+"Synthetic session, 0",1766163600000,1766167200000,Lying Biceps Cable Curl on Bench,,60,,,,,5,,,false,false,false,1766163616000,,,6,7,5,4
+"Synthetic session, 0",1766163600000,1766167200000,Machine Shoulder Press,round,95,,,,,7,,,false,false,false,1766163617000,,,6,7,5,4
+"Synthetic session, 0",1766163600000,1766167200000,Overhead Cable Triceps Extension from Upper Position,,30,,,,,9,,,false,false,false,1766163618000,,,6,7,5,4
+"Synthetic session, 0",1766163600000,1766167200000,Push-Up,superset,,151.5,0,,,11,,,false,false,false,1766163619000,,,6,7,5,4
+"Synthetic session, 0",1766163600000,1766167200000,Reverse Dumbbell Flyes on Incline Bench,,100,,,,,13,,,false,false,false,1766163620000,,,6,7,5,4
+"Synthetic session, 0",1766163600000,1766167200000,Romanian Deadlift,,35,,,,,6,,,false,false,false,1766163621000,,,6,7,5,4
+"Synthetic session, 0",1766163600000,1766167200000,Seated Cable Chest Fly,,70,,,,,8,,,false,false,false,1766163622000,,,6,7,5,4
+"Synthetic session, 0",1766163600000,1766167200000,Seated Smith Machine Shoulder Press,,105,,,,,10,,,false,false,false,1766163623000,,,6,7,5,4
+"Synthetic session, 0",1766163600000,1766167200000,Smith Machine Bench Press,,40,,,,,12,,,false,false,false,1766163624000,,,6,7,5,4
+"Synthetic session, 0",1766163600000,1766167200000,Smith Machine One-Handed Row,,75,,,,,5,,,false,false,false,1766163625000,,,6,7,5,4
+"Synthetic session, 0",1766163600000,1766167200000,Squat,,110,,,,,7,,,false,false,false,1766163626000,,,6,7,5,4
+"Synthetic session, 0",1766163600000,1766167200000,Standing Cable Chest Fly (Upper Position),superset,45,,,,,9,,,false,false,false,1766163627000,,,6,7,5,4
+"Synthetic session, 0",1766163600000,1766167200000,Triceps Pushdown With Bar,superset,80,,,,,11,,,false,false,false,1766163628000,,,6,7,5,4
+"Synthetic session, 1",1766077200000,1766080800000,Barbell Row,,40,,,,,12,,,false,false,false,1766077201000,,,6,7,5,4
+"Synthetic session, 1",1766077200000,1766080800000,Belt Squat,,75,,,,,5,,,false,false,false,1766077202000,,,6,7,5,4
+"Synthetic session, 1",1766077200000,1766080800000,Bulgarian Split Squat (Bodyweight),superset,,151.5,0,,,7,,,false,false,false,1766077203000,,,6,7,5,4
+"Synthetic session, 1",1766077200000,1766080800000,Crunch,,,151.5,0,,,9,,,false,false,false,1766077204000,,,6,7,5,4
+"Synthetic session, 1",1766077200000,1766080800000,Dumbbell Chest Press,,80,,,,,11,,,false,false,false,1766077205000,,,6,7,5,4
+"Synthetic session, 1",1766077200000,1766080800000,Dumbbell Front Raise,superset,115,,,,,13,,,false,false,false,1766077206000,,,6,7,5,4
+"Synthetic session, 1",1766077200000,1766080800000,Dumbbell Lateral Raise,round,50,,,,,6,,,false,false,false,1766077207000,,,6,7,5,4
+"Synthetic session, 1",1766077200000,1766080800000,Dumbbell Shoulder Press,superset,85,,,,,8,,,false,false,false,1766077208000,,,6,7,5,4
+"Synthetic session, 1",1766077200000,1766080800000,EZ Curl,superset,120,,,,,10,,,false,false,false,1766077209000,,,6,7,5,4
+"Synthetic session, 1",1766077200000,1766080800000,Hammer Curl,superset,55,,,,,12,,,false,false,false,1766077210000,,,6,7,5,4
+"Synthetic session, 1",1766077200000,1766080800000,High Pull,superset,90,,,,,5,,,false,false,false,1766077211000,,,6,7,5,4
+"Synthetic session, 1",1766077200000,1766080800000,Incline Machine Chest Press,round,25,,,,,7,,,false,false,false,1766077212000,,,6,7,5,4
+"Synthetic session, 1",1766077200000,1766080800000,Lat Pulldown,superset,60,,,,,9,,,false,false,false,1766077213000,,,6,7,5,4
+"Synthetic session, 1",1766077200000,1766080800000,Lat Pulldown With Supinated Grip,,95,,,,,11,,,false,false,false,1766077214000,,,6,7,5,4
+"Synthetic session, 1",1766077200000,1766080800000,Leg Extension,superset,30,,,,,13,,,false,false,false,1766077215000,,,6,7,5,4
+"Synthetic session, 1",1766077200000,1766080800000,Lying Biceps Cable Curl on Bench,,65,,,,,6,,,false,false,false,1766077216000,,,6,7,5,4
+"Synthetic session, 1",1766077200000,1766080800000,Machine Shoulder Press,round,100,,,,,8,,,false,false,false,1766077217000,,,6,7,5,4
+"Synthetic session, 1",1766077200000,1766080800000,Overhead Cable Triceps Extension from Upper Position,,35,,,,,10,,,false,false,false,1766077218000,,,6,7,5,4
+"Synthetic session, 1",1766077200000,1766080800000,Push-Up,emom,,151.5,0,,,12,,,false,false,false,1766077219000,,,6,7,5,4
+"Synthetic session, 1",1766077200000,1766080800000,Reverse Hyperextension,superset,105,,,,,5,,,false,false,false,1766077220000,,,6,7,5,4
+"Synthetic session, 1",1766077200000,1766080800000,Romanian Deadlift,,40,,,,,7,,,false,false,false,1766077221000,,,6,7,5,4
+"Synthetic session, 1",1766077200000,1766080800000,Seated Cable Chest Fly,,75,,,,,9,,,false,false,false,1766077222000,,,6,7,5,4
+"Synthetic session, 1",1766077200000,1766080800000,Seated Smith Machine Shoulder Press,,110,,,,,11,,,false,false,false,1766077223000,,,6,7,5,4
+"Synthetic session, 1",1766077200000,1766080800000,Smith Machine Bench Press,,45,,,,,13,,,false,false,false,1766077224000,,,6,7,5,4
+"Synthetic session, 1",1766077200000,1766080800000,Smith Machine One-Handed Row,,80,,,,,6,,,false,false,false,1766077225000,,,6,7,5,4
+"Synthetic session, 1",1766077200000,1766080800000,Squat,,115,,,,,8,,,false,false,false,1766077226000,,,6,7,5,4
+"Synthetic session, 1",1766077200000,1766080800000,Standing Cable Chest Fly (Upper Position),round,50,,,,,10,,,false,false,false,1766077227000,,,6,7,5,4
+"Synthetic session, 1",1766077200000,1766080800000,Triceps Pushdown With Rope,,85,,,,,12,,,false,false,false,1766077228000,,,6,7,5,4
+"Synthetic session, 2",1765990800000,1765994400000,Barbell Row,,45,,,,,13,,,false,false,false,1765990801000,,,6,7,5,4
+"Synthetic session, 2",1765990800000,1765994400000,Bench Press,,80,,,,,6,,,false,false,false,1765990802000,,,6,7,5,4
+"Synthetic session, 2",1765990800000,1765994400000,Bulgarian Split Squat (Bodyweight),superset,,151.5,0,,,8,,,false,false,false,1765990803000,,,6,7,5,4
+"Synthetic session, 2",1765990800000,1765994400000,Crunch,,,151.5,0,,,10,,,false,false,false,1765990804000,,,6,7,5,4
+"Synthetic session, 2",1765990800000,1765994400000,Dumbbell Chest Press,,85,,,,,12,,,false,false,false,1765990805000,,,6,7,5,4
+"Synthetic session, 2",1765990800000,1765994400000,Dumbbell Front Raise,superset,120,,,,,5,,,false,false,false,1765990806000,,,6,7,5,4
+"Synthetic session, 2",1765990800000,1765994400000,Dumbbell Lateral Raise,round,55,,,,,7,,,false,false,false,1765990807000,,,6,7,5,4
+"Synthetic session, 2",1765990800000,1765994400000,Dumbbell Shoulder Press,superset,90,,,,,9,,,false,false,false,1765990808000,,,6,7,5,4
+"Synthetic session, 2",1765990800000,1765994400000,EZ Curl,superset,25,,,,,11,,,false,false,false,1765990809000,,,6,7,5,4
+"Synthetic session, 2",1765990800000,1765994400000,Hammer Curl,superset,60,,,,,13,,,false,false,false,1765990810000,,,6,7,5,4
+"Synthetic session, 2",1765990800000,1765994400000,High Pull,round,95,,,,,6,,,false,false,false,1765990811000,,,6,7,5,4
+"Synthetic session, 2",1765990800000,1765994400000,Incline Machine Chest Press,round,30,,,,,8,,,false,false,false,1765990812000,,,6,7,5,4
+"Synthetic session, 2",1765990800000,1765994400000,Lat Pulldown,round,65,,,,,10,,,false,false,false,1765990813000,,,6,7,5,4
+"Synthetic session, 2",1765990800000,1765994400000,Lat Pulldown With Supinated Grip,,100,,,,,12,,,false,false,false,1765990814000,,,6,7,5,4
+"Synthetic session, 2",1765990800000,1765994400000,Leg Extension,superset,35,,,,,5,,,false,false,false,1765990815000,,,6,7,5,4
+"Synthetic session, 2",1765990800000,1765994400000,Lying Biceps Cable Curl on Bench,,70,,,,,7,,,false,false,false,1765990816000,,,6,7,5,4
+"Synthetic session, 2",1765990800000,1765994400000,Machine Shoulder Press,round,105,,,,,9,,,false,false,false,1765990817000,,,6,7,5,4
+"Synthetic session, 2",1765990800000,1765994400000,Overhead Cable Triceps Extension from Upper Position,,40,,,,,11,,,false,false,false,1765990818000,,,6,7,5,4
+"Synthetic session, 2",1765990800000,1765994400000,Push-Up,round,,151.5,0,,,13,,,false,false,false,1765990819000,,,6,7,5,4
+"Synthetic session, 2",1765990800000,1765994400000,Reverse Hyperextension,superset,110,,,,,6,,,false,false,false,1765990820000,,,6,7,5,4
+"Synthetic session, 2",1765990800000,1765994400000,Romanian Deadlift,,45,,,,,8,,,false,false,false,1765990821000,,,6,7,5,4
+"Synthetic session, 2",1765990800000,1765994400000,Seated Cable Chest Fly,,80,,,,,10,,,false,false,false,1765990822000,,,6,7,5,4
+"Synthetic session, 2",1765990800000,1765994400000,Seated Smith Machine Shoulder Press,,115,,,,,12,,,false,false,false,1765990823000,,,6,7,5,4
+"Synthetic session, 2",1765990800000,1765994400000,Smith Machine Bench Press,,50,,,,,5,,,false,false,false,1765990824000,,,6,7,5,4
+"Synthetic session, 2",1765990800000,1765994400000,Smith Machine One-Handed Row,,85,,,,,7,,,false,false,false,1765990825000,,,6,7,5,4
+"Synthetic session, 2",1765990800000,1765994400000,Squat,,120,,,,,9,,,false,false,false,1765990826000,,,6,7,5,4
+"Synthetic session, 2",1765990800000,1765994400000,Standing Cable Chest Fly (Upper Position),superset,55,,,,,11,,,false,false,false,1765990827000,,,6,7,5,4
+"Synthetic session, 2",1765990800000,1765994400000,Triceps Pushdown With Rope,,90,,,,,13,,,false,false,false,1765990828000,,,6,7,5,4
+"Synthetic session, 3",1765904400000,1765908000000,Barbell Row,,50,,,,,5,,,false,false,false,1765904401000,,,6,7,5,4
+"Synthetic session, 3",1765904400000,1765908000000,Bench Press,,85,,,,,7,,,false,false,false,1765904402000,,,6,7,5,4
+"Synthetic session, 3",1765904400000,1765908000000,Bulgarian Split Squat (Bodyweight),superset,,151.5,0,,,9,,,false,false,false,1765904403000,,,6,7,5,4
+"Synthetic session, 3",1765904400000,1765908000000,Deadlift,,55,,,,,11,,,false,false,false,1765904404000,,,6,7,5,4
+"Synthetic session, 3",1765904400000,1765908000000,Dumbbell Curl,superset,90,,,,,13,,,false,false,false,1765904405000,,,6,7,5,4
+"Synthetic session, 3",1765904400000,1765908000000,Dumbbell Front Raise,superset,25,,,,,6,,,false,false,false,1765904406000,,,6,7,5,4
+"Synthetic session, 3",1765904400000,1765908000000,Dumbbell Lateral Raise,round,60,,,,,8,,,false,false,false,1765904407000,,,6,7,5,4
+"Synthetic session, 3",1765904400000,1765908000000,Dumbbell Shoulder Press,superset,95,,,,,10,,,false,false,false,1765904408000,,,6,7,5,4
+"Synthetic session, 3",1765904400000,1765908000000,Face Pull,round,30,,,,,12,,,false,false,false,1765904409000,,,6,7,5,4
+"Synthetic session, 3",1765904400000,1765908000000,Hammer Curl,superset,65,,,,,5,,,false,false,false,1765904410000,,,6,7,5,4
+"Synthetic session, 3",1765904400000,1765908000000,Incline Dumbbell Curl,,100,,,,,7,,,false,false,false,1765904411000,,,6,7,5,4
+"Synthetic session, 3",1765904400000,1765908000000,Incline Machine Chest Press,round,35,,,,,9,,,false,false,false,1765904412000,,,6,7,5,4
+"Synthetic session, 3",1765904400000,1765908000000,Lat Pulldown,superset,70,,,,,11,,,false,false,false,1765904413000,,,6,7,5,4
+"Synthetic session, 3",1765904400000,1765908000000,Lat Pulldown With Supinated Grip,,105,,,,,13,,,false,false,false,1765904414000,,,6,7,5,4
+"Synthetic session, 3",1765904400000,1765908000000,Leg Extension,superset,40,,,,,6,,,false,false,false,1765904415000,,,6,7,5,4
+"Synthetic session, 3",1765904400000,1765908000000,Lying Biceps Cable Curl on Bench,,75,,,,,8,,,false,false,false,1765904416000,,,6,7,5,4
+"Synthetic session, 3",1765904400000,1765908000000,Machine Shoulder Press,round,110,,,,,10,,,false,false,false,1765904417000,,,6,7,5,4
+"Synthetic session, 3",1765904400000,1765908000000,Overhead Press,,45,,,,,12,,,false,false,false,1765904418000,,,6,7,5,4
+"Synthetic session, 3",1765904400000,1765908000000,Push-Up,superset,,151.5,0,,,5,,,false,false,false,1765904419000,,,6,7,5,4
+"Synthetic session, 3",1765904400000,1765908000000,Reverse Hyperextension,superset,115,,,,,7,,,false,false,false,1765904420000,,,6,7,5,4
+"Synthetic session, 3",1765904400000,1765908000000,Romanian Deadlift,,50,,,,,9,,,false,false,false,1765904421000,,,6,7,5,4
+"Synthetic session, 3",1765904400000,1765908000000,Seated Cable Chest Fly,,85,,,,,11,,,false,false,false,1765904422000,,,6,7,5,4
+"Synthetic session, 3",1765904400000,1765908000000,Seated Smith Machine Shoulder Press,,120,,,,,13,,,false,false,false,1765904423000,,,6,7,5,4
+"Synthetic session, 3",1765904400000,1765908000000,Smith Machine Bench Press,,55,,,,,6,,,false,false,false,1765904424000,,,6,7,5,4
+"Synthetic session, 3",1765904400000,1765908000000,Smith Machine One-Handed Row,,90,,,,,8,,,false,false,false,1765904425000,,,6,7,5,4
+"Synthetic session, 3",1765904400000,1765908000000,Squat,,25,,,,,10,,,false,false,false,1765904426000,,,6,7,5,4
+"Synthetic session, 3",1765904400000,1765908000000,Standing Cable Chest Fly (Upper Position),round,60,,,,,12,,,false,false,false,1765904427000,,,6,7,5,4
+"Synthetic session, 3",1765904400000,1765908000000,Triceps Pushdown With Rope,,95,,,,,5,,,false,false,false,1765904428000,,,6,7,5,4
+"Synthetic session, 4",1765818000000,1765821600000,Barbell Row,,55,,,,,6,,,false,false,false,1765818001000,,,6,7,5,4
+"Synthetic session, 4",1765818000000,1765821600000,Bench Press,,90,,,,,8,,,false,false,false,1765818002000,,,6,7,5,4
+"Synthetic session, 4",1765818000000,1765821600000,Bulgarian Split Squat (Bodyweight),superset,,151.5,0,,,10,,,false,false,false,1765818003000,,,6,7,5,4
+"Synthetic session, 4",1765818000000,1765821600000,Deadlift,,60,,,,,12,,,false,false,false,1765818004000,,,6,7,5,4
+"Synthetic session, 4",1765818000000,1765821600000,Dumbbell Curl,superset,95,,,,,5,,,false,false,false,1765818005000,,,6,7,5,4
+"Synthetic session, 4",1765818000000,1765821600000,Dumbbell Lateral Raise,round,30,,,,,7,,,false,false,false,1765818006000,,,6,7,5,4
+"Synthetic session, 4",1765818000000,1765821600000,Dumbbell Lateral Raise,round,65,,,,,9,,,false,false,false,1765818007000,,,6,7,5,4
+"Synthetic session, 4",1765818000000,1765821600000,Dumbbell Shoulder Press,superset,100,,,,,11,,,false,false,false,1765818008000,,,6,7,5,4
+"Synthetic session, 4",1765818000000,1765821600000,Face Pull,round,35,,,,,13,,,false,false,false,1765818009000,,,6,7,5,4
+"Synthetic session, 4",1765818000000,1765821600000,Hammer Curl,superset,70,,,,,6,,,false,false,false,1765818010000,,,6,7,5,4
+"Synthetic session, 4",1765818000000,1765821600000,Incline Dumbbell Curl,,105,,,,,8,,,false,false,false,1765818011000,,,6,7,5,4
+"Synthetic session, 4",1765818000000,1765821600000,Incline Machine Chest Press,round,40,,,,,10,,,false,false,false,1765818012000,,,6,7,5,4
+"Synthetic session, 4",1765818000000,1765821600000,Lat Pulldown,round,75,,,,,12,,,false,false,false,1765818013000,,,6,7,5,4
+"Synthetic session, 4",1765818000000,1765821600000,Lat Pulldown With Supinated Grip,,110,,,,,5,,,false,false,false,1765818014000,,,6,7,5,4
+"Synthetic session, 4",1765818000000,1765821600000,Leg Extension,superset,45,,,,,7,,,false,false,false,1765818015000,,,6,7,5,4
+"Synthetic session, 4",1765818000000,1765821600000,Lying Leg Curl,superset,80,,,,,9,,,false,false,false,1765818016000,,,6,7,5,4
+"Synthetic session, 4",1765818000000,1765821600000,Machine Shoulder Press,round,115,,,,,11,,,false,false,false,1765818017000,,,6,7,5,4
+"Synthetic session, 4",1765818000000,1765821600000,Overhead Press,,50,,,,,13,,,false,false,false,1765818018000,,,6,7,5,4
+"Synthetic session, 4",1765818000000,1765821600000,Push-Up,emom,,151.5,0,,,6,,,false,false,false,1765818019000,,,6,7,5,4
+"Synthetic session, 4",1765818000000,1765821600000,Reverse Hyperextension,superset,120,,,,,8,,,false,false,false,1765818020000,,,6,7,5,4
+"Synthetic session, 4",1765818000000,1765821600000,Romanian Deadlift,,55,,,,,10,,,false,false,false,1765818021000,,,6,7,5,4
+"Synthetic session, 4",1765818000000,1765821600000,Seated Dumbbell Shoulder Press,,90,,,,,12,,,false,false,false,1765818022000,,,6,7,5,4
+"Synthetic session, 4",1765818000000,1765821600000,Seated Smith Machine Shoulder Press,,25,,,,,5,,,false,false,false,1765818023000,,,6,7,5,4
+"Synthetic session, 4",1765818000000,1765821600000,Smith Machine Bench Press,,60,,,,,7,,,false,false,false,1765818024000,,,6,7,5,4
+"Synthetic session, 4",1765818000000,1765821600000,Smith Machine One-Handed Row,,95,,,,,9,,,false,false,false,1765818025000,,,6,7,5,4
+"Synthetic session, 4",1765818000000,1765821600000,Squat,,30,,,,,11,,,false,false,false,1765818026000,,,6,7,5,4
+"Synthetic session, 4",1765818000000,1765821600000,Standing Cable Chest Fly (Upper Position),superset,65,,,,,13,,,false,false,false,1765818027000,,,6,7,5,4
+"Synthetic session, 4",1765818000000,1765821600000,Triceps Pushdown With Rope,,100,,,,,6,,,false,false,false,1765818028000,,,6,7,5,4

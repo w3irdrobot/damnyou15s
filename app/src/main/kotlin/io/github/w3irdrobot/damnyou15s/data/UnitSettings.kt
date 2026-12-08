@@ -16,12 +16,20 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.io.File
 
 private val WEIGHT_UNIT = stringPreferencesKey("weight_unit")
 private val DISTANCE_UNIT = stringPreferencesKey("distance_unit")
 private val DEFAULT_REST_SECONDS_KEY = intPreferencesKey("default_rest_seconds")
+
+/** The three settings as one value, for a backup to carry. */
+data class SettingsSnapshot(
+    val weight: WeightUnit,
+    val distance: DistanceUnit,
+    val defaultRestSeconds: Int,
+)
 
 // Only the long units are settings; a movement's scale picks ft or m (D-023).
 private val DISTANCE_SETTINGS = setOf(DistanceUnit.MI, DistanceUnit.KM)
@@ -37,21 +45,32 @@ class UnitSettings(
     /** The current units; lb and mi until changed, as the frames draw them. */
     val units: Flow<DisplayUnits> =
         dataStore.data
-            .map { preferences ->
-                val defaults = DisplayUnits()
-                DisplayUnits(
-                    weight = enumOrNull<WeightUnit>(preferences[WEIGHT_UNIT]) ?: defaults.weight,
-                    distance = enumOrNull<DistanceUnit>(preferences[DISTANCE_UNIT]) ?: defaults.distance,
-                )
-            }.distinctUntilChanged()
+            .map(::displayUnits)
+            .distinctUntilChanged()
 
     /** The rest a newly logged set starts from; 2:00 until changed. */
     val defaultRestSeconds: Flow<Int> =
         dataStore.data
-            .map { preferences ->
-                preferences[DEFAULT_REST_SECONDS_KEY]
-                    ?.takeIf { it in VALID_REST_SECONDS } ?: DEFAULT_REST_SECONDS
-            }.distinctUntilChanged()
+            .map(::restSeconds)
+            .distinctUntilChanged()
+
+    /** Every setting as it stands now, defaults included, for an export. */
+    suspend fun snapshot(): SettingsSnapshot {
+        val preferences = dataStore.data.first()
+        val units = displayUnits(preferences)
+        return SettingsSnapshot(units.weight, units.distance, restSeconds(preferences))
+    }
+
+    /** Puts back a snapshot in one DataStore edit, which is atomic. */
+    suspend fun restore(snapshot: SettingsSnapshot) {
+        require(snapshot.distance in DISTANCE_SETTINGS) { "The distance setting is mi or km, not ${snapshot.distance}" }
+        require(snapshot.defaultRestSeconds in VALID_REST_SECONDS) { "A default rest lasts from 1 second to 99:59:59" }
+        dataStore.edit { preferences ->
+            preferences[WEIGHT_UNIT] = snapshot.weight.name
+            preferences[DISTANCE_UNIT] = snapshot.distance.name
+            preferences[DEFAULT_REST_SECONDS_KEY] = snapshot.defaultRestSeconds
+        }
+    }
 
     suspend fun setWeightUnit(unit: WeightUnit) {
         dataStore.edit { it[WEIGHT_UNIT] = unit.name }
@@ -95,5 +114,17 @@ class UnitSettings(
         }
     }
 }
+
+private fun displayUnits(preferences: Preferences): DisplayUnits {
+    val defaults = DisplayUnits()
+    return DisplayUnits(
+        weight = enumOrNull<WeightUnit>(preferences[WEIGHT_UNIT]) ?: defaults.weight,
+        distance = enumOrNull<DistanceUnit>(preferences[DISTANCE_UNIT]) ?: defaults.distance,
+    )
+}
+
+private fun restSeconds(preferences: Preferences): Int =
+    preferences[DEFAULT_REST_SECONDS_KEY]
+        ?.takeIf { it in UnitSettings.VALID_REST_SECONDS } ?: UnitSettings.DEFAULT_REST_SECONDS
 
 private inline fun <reified T : Enum<T>> enumOrNull(name: String?): T? = enumValues<T>().firstOrNull { it.name == name }

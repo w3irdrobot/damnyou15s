@@ -1,0 +1,350 @@
+package io.github.w3irdrobot.damnyou15s.data.backup
+
+import android.app.Application
+import android.content.Context
+import android.database.sqlite.SQLiteConstraintException
+import androidx.room.Room
+import androidx.room.withTransaction
+import androidx.test.core.app.ApplicationProvider
+import io.github.w3irdrobot.damnyou15s.data.AppDatabase
+import io.github.w3irdrobot.damnyou15s.data.BodyWeight
+import io.github.w3irdrobot.damnyou15s.data.BodyWeightRepository
+import io.github.w3irdrobot.damnyou15s.data.DistanceScale
+import io.github.w3irdrobot.damnyou15s.data.Movement
+import io.github.w3irdrobot.damnyou15s.data.MovementKind
+import io.github.w3irdrobot.damnyou15s.data.SetEntry
+import io.github.w3irdrobot.damnyou15s.data.SetValues
+import io.github.w3irdrobot.damnyou15s.data.SettingsSnapshot
+import io.github.w3irdrobot.damnyou15s.data.UnitSettings
+import io.github.w3irdrobot.damnyou15s.data.Workout
+import io.github.w3irdrobot.damnyou15s.data.WorkoutMovement
+import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
+import io.github.w3irdrobot.damnyou15s.data.readBundledMovements
+import io.github.w3irdrobot.damnyou15s.data.strengthlog.ImportPlan
+import io.github.w3irdrobot.damnyou15s.data.strengthlog.ImportResult
+import io.github.w3irdrobot.damnyou15s.data.strengthlog.StrengthLogFile
+import io.github.w3irdrobot.damnyou15s.data.strengthlog.StrengthLogRepository
+import io.github.w3irdrobot.damnyou15s.data.strengthlog.readStrengthLog
+import io.github.w3irdrobot.damnyou15s.format.DistanceUnit
+import io.github.w3irdrobot.damnyou15s.format.WeightUnit
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
+
+private const val REAL_SIZE_FIXTURE = "real-size-workouts.csv"
+private const val REAL_SIZE_WORKOUTS = 47
+private const val REAL_SIZE_SETS = 1_339
+private val EXPORT_TIME = Instant.parse("2026-12-08T12:00:00Z")
+private val WORKOUT_START = Instant.parse("2026-12-01T10:00:00Z")
+private val WORKOUT_END = Instant.parse("2026-12-01T11:00:00Z")
+
+@RunWith(RobolectricTestRunner::class)
+@Config(application = Application::class)
+class BackupRepositoryTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private val context: Context = ApplicationProvider.getApplicationContext()
+    private val settingsScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private val clock = Clock.fixed(EXPORT_TIME, ZoneOffset.UTC)
+    private lateinit var database: AppDatabase
+    private lateinit var settings: UnitSettings
+    private lateinit var repository: BackupRepository
+    private lateinit var workoutRepository: WorkoutRepository
+    private lateinit var bodyWeightRepository: BodyWeightRepository
+    private lateinit var strengthLog: StrengthLogRepository
+
+    @Before
+    fun openDatabase() {
+        database =
+            Room
+                .databaseBuilder(context, AppDatabase::class.java, folder.root.resolve("backup.db").absolutePath)
+                .build()
+        settings = UnitSettings.open(folder.root.resolve("settings.preferences_pb"), settingsScope)
+        repository = BackupRepository(database, settings, clock)
+        workoutRepository = WorkoutRepository(database, clock) { readBundledMovements(context.assets) }
+        bodyWeightRepository = BodyWeightRepository(database)
+        strengthLog = StrengthLogRepository(database) { readBundledMovements(context.assets) }
+    }
+
+    @After
+    fun closeDatabase() {
+        settingsScope.cancel()
+        database.close()
+    }
+
+    /**
+     * The 011 real-size synthetic import (47 workouts, 1,339 sets), then the
+     * kinds of edits the app makes: notes, a corrected set, a custom movement
+     * on the short scale, body weight, and all three settings.
+     */
+    @Test
+    fun realSizeExportRestoresEveryRowAndSetting() =
+        runTest {
+            val file = realSizeImport()
+            val preview = strengthLog.preview(file, WeightUnit.LB) as ImportPlan.Workouts
+            assertEquals(REAL_SIZE_WORKOUTS, preview.count)
+            assertEquals(REAL_SIZE_SETS, preview.setCount)
+            assertEquals(ImportResult.Finished, strengthLog.confirm(file, preview) {})
+
+            val firstWorkout = database.backupDao().workouts().first()
+            workoutRepository.updateWorkoutNote(firstWorkout.id, "  Keep this workout note  ")
+            val firstEntry =
+                database
+                    .backupDao()
+                    .workoutMovements()
+                    .first { it.workoutId == firstWorkout.id }
+            workoutRepository.updateMovementNote(firstEntry.id, "  Keep this movement note  ")
+            val firstSet = database.backupDao().sets().first { it.workoutMovementId == firstEntry.id }
+            workoutRepository.updateSet(firstSet.id, SetValues.WeightReps(123_456, 7))
+            val customId =
+                workoutRepository.createMovement(firstWorkout.id, "  My Custom Sled  ", MovementKind.DISTANCE)
+            assertNotNull(customId)
+            workoutRepository.setDistanceScale(checkNotNull(customId), DistanceScale.SHORT)
+            bodyWeightRepository.add(80_123, Instant.parse("2026-12-07T08:30:00Z"))
+            bodyWeightRepository.add(80_456, Instant.parse("2026-12-08T08:30:00Z"))
+            settings.setWeightUnit(WeightUnit.KG)
+            settings.setDistanceUnit(DistanceUnit.KM)
+            settings.setDefaultRestSeconds(95)
+
+            val before = contents()
+            val exported = repository.export()
+            assertEquals(REAL_SIZE_WORKOUTS, exported.workouts.size)
+            assertEquals(REAL_SIZE_SETS, exported.sets.size)
+            assertEquals(before.movements, exported.movements.map { it.toTestMovement() })
+            assertTrue(exported.movements.count { !it.isCustom } >= 876)
+            assertEquals(2, exported.bodyWeights.size)
+
+            // Through the actual JSON, then into an empty database.
+            val decoded = decodeBackup(encodeBackup(exported))
+            assertEquals(exported, decoded)
+            wipe()
+            settings.restore(SettingsSnapshot(WeightUnit.LB, DistanceUnit.MI, UnitSettings.DEFAULT_REST_SECONDS))
+            repository.restore(decoded)
+
+            assertEquals(before, contents())
+        }
+
+    @Test
+    fun truncatedBackupIsRefusedAndChangesNothing() =
+        runTest {
+            seedSmallLog()
+            val before = contents()
+            val valid = encodeBackup(repository.export())
+            val truncated = valid.substring(0, valid.length / 2)
+
+            val error = assertThrows(BackupFormatException::class.java) { decodeBackup(truncated) }
+            assertEquals(BackupRefusal.MALFORMED, error.refusal)
+            assertEquals(before, contents())
+        }
+
+    @Test
+    fun wrongVersionIsRefusedAndChangesNothing() =
+        runTest {
+            seedSmallLog()
+            val before = contents()
+            val valid = encodeBackup(repository.export())
+            val wrongVersion = valid.replaceFirst("\"version\": 1", "\"version\": 2")
+
+            val error = assertThrows(BackupFormatException::class.java) { decodeBackup(wrongVersion) }
+            assertEquals(BackupRefusal.UNSUPPORTED_VERSION, error.refusal)
+            assertEquals(before, contents())
+        }
+
+    @Test
+    fun brokenReferenceIsRefusedAndChangesNothing() =
+        runTest {
+            seedSmallLog()
+            val before = contents()
+            val valid = encodeBackup(repository.export())
+            val broken =
+                valid.replaceFirst(
+                    "\"workoutId\": ${before.workoutMovements.single().workoutId}",
+                    "\"workoutId\": 999999",
+                )
+
+            val error = assertThrows(BackupFormatException::class.java) { decodeBackup(broken) }
+            assertEquals(BackupRefusal.MALFORMED, error.refusal)
+            assertEquals(before, contents())
+        }
+
+    @Test
+    fun malformedJsonIsRefusedAndChangesNothing() =
+        runTest {
+            seedSmallLog()
+            val before = contents()
+
+            val error = assertThrows(BackupFormatException::class.java) { decodeBackup("{ not json") }
+            assertEquals(BackupRefusal.MALFORMED, error.refusal)
+            assertEquals(before, contents())
+        }
+
+    @Test
+    fun missingFieldIsRefusedAndChangesNothing() =
+        runTest {
+            seedSmallLog()
+            val before = contents()
+            val root = Json.parseToJsonElement(encodeBackup(repository.export())).jsonObject.toMutableMap()
+            val workouts = root.getValue("workouts").jsonArray.toMutableList()
+            val workout = workouts.first().jsonObject.toMutableMap()
+            workout.remove("note")
+            workouts[0] = JsonObject(workout)
+            root["workouts"] = JsonArray(workouts)
+            val broken = Json.encodeToString(JsonElement.serializer(), JsonObject(root))
+
+            val error = assertThrows(BackupFormatException::class.java) { decodeBackup(broken) }
+            assertEquals(BackupRefusal.MALFORMED, error.refusal)
+            assertEquals(before, contents())
+        }
+
+    @Test
+    fun trailingContentAfterTheBackupIsRefused() =
+        runTest {
+            seedSmallLog()
+            val before = contents()
+            val valid = encodeBackup(repository.export())
+
+            val error = assertThrows(BackupFormatException::class.java) { decodeBackup(valid + "\n{}") }
+            assertEquals(BackupRefusal.MALFORMED, error.refusal)
+            assertEquals(before, contents())
+        }
+
+    @Test
+    fun restoreFailureRollsBackRowsAndSettings() =
+        runTest {
+            seedSmallLog()
+            val backup = repository.export()
+            val restoredSetId = backup.sets.single().id
+
+            // Change both stores after the export, so a partial restore would show.
+            val extraMovement =
+                database.movementDao().insert(
+                    Movement(name = "Added later", kind = MovementKind.TIME, isCustom = true),
+                )
+            database.workoutDao().insertWorkout(
+                Workout(startedAt = WORKOUT_START.plusSeconds(7200), note = "Added later"),
+            )
+            database.bodyWeightDao().insert(BodyWeight(measuredAt = EXPORT_TIME, weightGrams = 70_000))
+            settings.setWeightUnit(WeightUnit.LB)
+            settings.setDistanceUnit(DistanceUnit.MI)
+            settings.setDefaultRestSeconds(UnitSettings.DEFAULT_REST_SECONDS)
+            assertTrue(extraMovement > 0)
+            val before = contents()
+
+            database.openHelper.writableDatabase.execSQL(
+                """
+                CREATE TRIGGER reject_restore_set BEFORE INSERT ON SetEntry
+                WHEN NEW.id = $restoredSetId
+                BEGIN SELECT RAISE(ABORT, 'restore test'); END
+                """.trimIndent(),
+            )
+            try {
+                repository.restore(backup)
+                fail("The restore should have failed")
+            } catch (_: SQLiteConstraintException) {
+                assertEquals(before, contents())
+            }
+        }
+
+    private suspend fun seedSmallLog() {
+        val movementId =
+            database.movementDao().insert(
+                Movement(name = "Custom", kind = MovementKind.WEIGHT_REPS, isCustom = true),
+            )
+        val workoutId =
+            database.workoutDao().insertWorkout(
+                Workout(startedAt = WORKOUT_START, endedAt = WORKOUT_END, note = "before"),
+            )
+        val entryId =
+            database.workoutDao().insertWorkoutMovement(
+                WorkoutMovement(workoutId = workoutId, movementId = movementId, position = 1, note = "entry"),
+            )
+        database.workoutDao().insertSets(
+            listOf(
+                SetEntry(
+                    workoutMovementId = entryId,
+                    position = 1,
+                    loggedAt = WORKOUT_START.plusSeconds(60),
+                    weightGrams = 100_000,
+                    reps = 5,
+                ),
+            ),
+        )
+        database.bodyWeightDao().insert(BodyWeight(measuredAt = WORKOUT_START, weightGrams = 75_000))
+        settings.setWeightUnit(WeightUnit.KG)
+        settings.setDistanceUnit(DistanceUnit.KM)
+        settings.setDefaultRestSeconds(75)
+    }
+
+    private suspend fun contents(): Contents =
+        database.withTransaction {
+            Contents(
+                movements = database.backupDao().movements(),
+                workouts = database.backupDao().workouts(),
+                workoutMovements = database.backupDao().workoutMovements(),
+                sets = database.backupDao().sets(),
+                bodyWeights = database.backupDao().bodyWeights(),
+                settings = settings.snapshot(),
+            )
+        }
+
+    private suspend fun wipe() {
+        database.withTransaction {
+            database.backupDao().deleteSets()
+            database.backupDao().deleteWorkoutMovements()
+            database.backupDao().deleteWorkouts()
+            database.backupDao().deleteBodyWeights()
+            database.backupDao().deleteMovements()
+        }
+    }
+
+    private fun realSizeImport(): StrengthLogFile.Workouts {
+        val text =
+            checkNotNull(javaClass.getResource("/strengthlog/$REAL_SIZE_FIXTURE"))
+                .readText()
+        return readStrengthLog(text.reader()) as StrengthLogFile.Workouts
+    }
+
+    private data class Contents(
+        val movements: List<Movement>,
+        val workouts: List<Workout>,
+        val workoutMovements: List<WorkoutMovement>,
+        val sets: List<SetEntry>,
+        val bodyWeights: List<BodyWeight>,
+        val settings: SettingsSnapshot,
+    )
+}
+
+private fun BackupMovement.toTestMovement() =
+    Movement(
+        id = id,
+        name = name,
+        kind = kind,
+        distanceScale = distanceScale,
+        builtinId = builtinId,
+        isCustom = isCustom,
+    )
