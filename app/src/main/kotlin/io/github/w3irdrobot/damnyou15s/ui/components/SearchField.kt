@@ -24,6 +24,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.w3irdrobot.damnyou15s.R
 import io.github.w3irdrobot.damnyou15s.ui.theme.Palette
@@ -31,23 +32,34 @@ import io.github.w3irdrobot.damnyou15s.ui.theme.Spacing
 
 private val SEARCH_HEIGHT = 56.dp
 
+/**
+ * The movement searches: the picker's, which a back arrow leaves, and the
+ * Movements tab's, which a magnifier leads (frame TlNuC-mmiO). The tab draws
+ * the field right under its top bar, so it passes no [topPadding]; the picker
+ * stands the field off the status bar by the default.
+ */
 @Composable
 fun SearchField(
     state: TextFieldState,
-    onBack: () -> Unit,
     placeholder: String,
+    onBack: (() -> Unit)? = null,
+    topPadding: Dp = Spacing.s4,
 ) {
     Row(
         modifier =
             Modifier
-                .padding(start = Spacing.s4, top = Spacing.s4, end = Spacing.s4, bottom = Spacing.s2)
+                .padding(start = Spacing.s4, top = topPadding, end = Spacing.s4, bottom = Spacing.s2)
                 .fillMaxWidth()
                 .heightIn(min = SEARCH_HEIGHT)
                 .background(Palette.surfaceHigh, CircleShape)
                 .padding(horizontal = Spacing.s1),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        BackButton(onBack)
+        if (onBack != null) {
+            BackButton(onBack)
+        } else {
+            Icon(painterResource(R.drawable.ic_search), contentDescription = null, tint = Palette.inkMuted)
+        }
         BasicTextField(
             state = state,
             modifier = Modifier.weight(1f).semantics { contentDescription = placeholder },

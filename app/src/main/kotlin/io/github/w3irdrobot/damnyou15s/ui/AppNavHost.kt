@@ -58,6 +58,8 @@ import io.github.w3irdrobot.damnyou15s.ui.home.HomeScreen
 import io.github.w3irdrobot.damnyou15s.ui.home.HomeViewModel
 import io.github.w3irdrobot.damnyou15s.ui.movements.MovementDetailScreen
 import io.github.w3irdrobot.damnyou15s.ui.movements.MovementDetailViewModel
+import io.github.w3irdrobot.damnyou15s.ui.movements.MovementsScreen
+import io.github.w3irdrobot.damnyou15s.ui.movements.MovementsViewModel
 import io.github.w3irdrobot.damnyou15s.ui.settings.SettingsScreen
 import io.github.w3irdrobot.damnyou15s.ui.settings.SettingsViewModel
 import io.github.w3irdrobot.damnyou15s.ui.strengthlog.StrengthLogScreen
@@ -77,6 +79,9 @@ object HomeRoute
 
 @Serializable
 object HistoryRoute
+
+@Serializable
+object MovementsRoute
 
 @Serializable
 object BodyRoute
@@ -132,6 +137,7 @@ fun AppNavHost(
     val destination = currentEntry?.destination
     val isOnHome = destination?.hasRoute<HomeRoute>() == true
     val isOnHistory = destination?.hasRoute<HistoryRoute>() == true
+    val isOnMovements = destination?.hasRoute<MovementsRoute>() == true
     val isOnBody = destination?.hasRoute<BodyRoute>() == true
 
     // While a screen transition runs, the incoming screen and the one it
@@ -164,7 +170,7 @@ fun AppNavHost(
     // The bar fades with the screens, not before them: it appears and vanishes
     // over the same 150 ms the screens do, so no frame shows a tab screen
     // without its bar or a pushed screen with one.
-    val isOnTab = isOnHome || isOnHistory || isOnBody
+    val isOnTab = isOnHome || isOnHistory || isOnMovements || isOnBody
     Box(Modifier.fillMaxSize()) {
         AppDestinations(navController, container, Modifier.fillMaxSize())
         AnimatedVisibility(
@@ -176,9 +182,11 @@ fun AppNavHost(
             BottomNav(
                 isOnHome = isOnHome,
                 isOnHistory = isOnHistory,
+                isOnMovements = isOnMovements,
                 isOnBody = isOnBody,
                 onSelectHome = { if (isOnTab) navController.switchTab(HomeRoute) },
                 onSelectHistory = { if (isOnTab) navController.switchTab(HistoryRoute) },
+                onSelectMovements = { if (isOnTab) navController.switchTab(MovementsRoute) },
                 onSelectBody = { if (isOnTab) navController.switchTab(BodyRoute) },
             )
         }
@@ -274,6 +282,14 @@ private fun AppDestinations(
                 onOpenImport = { entry.ifResumed { navController.navigate(StrengthLogRoute) } },
                 onOpenWorkout = { workoutId ->
                     entry.ifResumed { navController.navigate(WorkoutDetailRoute(workoutId)) }
+                },
+            )
+        }
+        tab<MovementsRoute>(navController) { entry ->
+            MovementsScreen(
+                viewModel = viewModel { MovementsViewModel(container.workoutRepository, container.clock) },
+                onOpenMovement = { movementId ->
+                    entry.ifResumed { navController.navigate(MovementDetailRoute(movementId)) }
                 },
             )
         }
@@ -422,7 +438,8 @@ internal inline fun LifecycleOwner.ifResumed(action: () -> Unit) {
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.isTabSwitch(): Boolean =
     initialState.destination.isTab() && targetState.destination.isTab()
 
-private fun NavDestination.isTab(): Boolean = hasRoute<HomeRoute>() || hasRoute<HistoryRoute>() || hasRoute<BodyRoute>()
+private fun NavDestination.isTab(): Boolean =
+    hasRoute<HomeRoute>() || hasRoute<HistoryRoute>() || hasRoute<MovementsRoute>() || hasRoute<BodyRoute>()
 
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.screenEnter(): EnterTransition =
     if (isTabSwitch()) EnterTransition.None else fadeIn(tween(SCREEN_FADE_MILLIS))
@@ -438,15 +455,17 @@ private fun NavHostController.switchTab(route: Any) {
     }
 }
 
-/** Workout, History, and Body; slice 008 inserts Movements before Body. */
+/** The app's four tabs (D-022): Workout, History, Movements, Body. */
 @Composable
 private fun BottomNav(
     modifier: Modifier = Modifier,
     isOnHome: Boolean,
     isOnHistory: Boolean,
+    isOnMovements: Boolean,
     isOnBody: Boolean,
     onSelectHome: () -> Unit,
     onSelectHistory: () -> Unit,
+    onSelectMovements: () -> Unit,
     onSelectBody: () -> Unit,
 ) {
     NavigationBar(containerColor = Palette.surface, modifier = modifier.height(BOTTOM_BAR_HEIGHT)) {
@@ -456,6 +475,12 @@ private fun BottomNav(
             icon = R.drawable.ic_history,
             selected = isOnHistory,
             onClick = onSelectHistory,
+        )
+        BottomNavItem(
+            label = "Movements",
+            icon = R.drawable.ic_movements,
+            selected = isOnMovements,
+            onClick = onSelectMovements,
         )
         BottomNavItem(label = "Body", icon = R.drawable.ic_body, selected = isOnBody, onClick = onSelectBody)
     }

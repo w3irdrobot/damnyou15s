@@ -28,6 +28,7 @@ private enum class Tab(
 ) {
     WORKOUT("Workout", "Start workout"),
     HISTORY("History", "No workouts yet"),
+    MOVEMENTS("Movements", "ALL MOVEMENTS"),
     BODY("Body", "No entries yet"),
 }
 
@@ -50,19 +51,37 @@ class TabSwitchTest {
     fun workoutToHistoryShowsOneTabInEveryFrame() = assertEveryFrameShowsOneTab(Tab.WORKOUT, Tab.HISTORY)
 
     @Test
+    fun workoutToMovementsShowsOneTabInEveryFrame() = assertEveryFrameShowsOneTab(Tab.WORKOUT, Tab.MOVEMENTS)
+
+    @Test
     fun workoutToBodyShowsOneTabInEveryFrame() = assertEveryFrameShowsOneTab(Tab.WORKOUT, Tab.BODY)
 
     @Test
     fun historyToWorkoutShowsOneTabInEveryFrame() = assertEveryFrameShowsOneTab(Tab.HISTORY, Tab.WORKOUT)
 
     @Test
+    fun historyToMovementsShowsOneTabInEveryFrame() = assertEveryFrameShowsOneTab(Tab.HISTORY, Tab.MOVEMENTS)
+
+    @Test
     fun historyToBodyShowsOneTabInEveryFrame() = assertEveryFrameShowsOneTab(Tab.HISTORY, Tab.BODY)
+
+    @Test
+    fun movementsToWorkoutShowsOneTabInEveryFrame() = assertEveryFrameShowsOneTab(Tab.MOVEMENTS, Tab.WORKOUT)
+
+    @Test
+    fun movementsToHistoryShowsOneTabInEveryFrame() = assertEveryFrameShowsOneTab(Tab.MOVEMENTS, Tab.HISTORY)
+
+    @Test
+    fun movementsToBodyShowsOneTabInEveryFrame() = assertEveryFrameShowsOneTab(Tab.MOVEMENTS, Tab.BODY)
 
     @Test
     fun bodyToWorkoutShowsOneTabInEveryFrame() = assertEveryFrameShowsOneTab(Tab.BODY, Tab.WORKOUT)
 
     @Test
     fun bodyToHistoryShowsOneTabInEveryFrame() = assertEveryFrameShowsOneTab(Tab.BODY, Tab.HISTORY)
+
+    @Test
+    fun bodyToMovementsShowsOneTabInEveryFrame() = assertEveryFrameShowsOneTab(Tab.BODY, Tab.MOVEMENTS)
 
     /**
      * Shows [to] and then [from] settled, so both have read the database and
