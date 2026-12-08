@@ -22,6 +22,9 @@
       emulatorApi = "35";
       # API 26 (minSdk) check: same image type and ABI as the API 35 emulator.
       oldestSupportedApi = "26";
+      # API 37.0 (Android 17), the version Alex's phone runs and the one that
+      # forces predictive back; same image type and ABI as the others.
+      newestSupportedApi = "37.0";
 
       # What Gradle needs to build and lint.
       buildSdk = pkgs.androidenv.composeAndroidPackages {
@@ -34,10 +37,11 @@
 
       # What instrumented tests and screenshots run on: the API 35 image the
       # build server is known to boot headless, plus the API 26 image the app
-      # supports as its minimum, used for the floor check. One SDK root holds
-      # both; scripts/emulator.sh boots either one.
+      # supports as its minimum, used for the floor check, plus API 37
+      # (Android 17) to exercise the predictive-back path the phone uses.
+      # One SDK root holds all of them; scripts/emulator.sh boots any of them.
       emulatorSdk = pkgs.androidenv.composeAndroidPackages {
-        platformVersions = [ emulatorApi oldestSupportedApi ];
+        platformVersions = [ emulatorApi oldestSupportedApi newestSupportedApi ];
         buildToolsVersions = [ buildTools ];
         includeEmulator = true;
         includeSystemImages = true;

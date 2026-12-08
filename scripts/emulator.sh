@@ -4,9 +4,10 @@
 #   scripts/emulator.sh start [api]   write the AVD, boot it, wait for boot
 #   scripts/emulator.sh stop          shut this emulator down
 #
-# The API level defaults to 35 (the level the frames and tests run on); pass
-# 26 to boot the minimum supported level instead. Both AVDs live under
-# $ANDROID_AVD_HOME, outside the repo.
+# The API level defaults to 35 (the level the frames and tests run on). The
+# other supported levels are 26, the minimum the app supports, and 37, the
+# version the app's own phone runs and the one that forces predictive back.
+# All three AVDs live under $ANDROID_AVD_HOME, outside the repo.
 #
 # The AVD matches the approved frames: 1170x2532 px at 480 dpi, which is a
 # 390x844 dp screen.
@@ -47,8 +48,16 @@ configure_api() {
 	local api="$1"
 	case "$api" in
 	26 | 35) ;;
+	37)
+		# The API 37 system image is published as android-37.0.
+		SYSTEM_IMAGE="system-images/android-37.0/default/x86_64"
+		AVD_TARGET="android-37.0"
+		AVD_API=$api
+		AVD_NAME="dy15-api$api"
+		return
+		;;
 	*)
-		printf 'Unsupported API level: %s (expected 26 or 35)\n' "$api" >&2
+		printf 'Unsupported API level: %s (expected 26, 35 or 37)\n' "$api" >&2
 		exit 2
 		;;
 	esac
