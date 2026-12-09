@@ -55,7 +55,7 @@ leaked emulator caused the "emulator drops off adb" flakes).
   2026-12-02 pushing `master` after each merged slice; tags and releases still
   need his OK. First push 2026-12-02 at `b455960`.
 - Done: 001 (`8552d8a`), 002 (`b1c230c`), 004 (`0be4081`), 003 (`9198318`),
-  009 (`4e1d668`), 012 (`98257cc`; v0.1.0 released 2026-12-04), 005 (`fd3815e`), 014 (new icon), 006 (`b3393ca`), 011 (`6d90e91`), 013 (`da87b28`), 007 (`0c31b69`), 015 (`de37128`), 008 (`c62868d`), 010 (`b1c354e`). v0.3.0 released 2026-12-08 from `484035b` (versionCode 300, release certificate and checksum verified by the PM). v0.2.0 released 2026-12-07 from `a8caf58` (versionCode 200, signed with the release certificate, checksum verified by the PM). Their worktrees
+  009 (`4e1d668`), 012 (`98257cc`; v0.1.0 released 2026-12-04), 005 (`fd3815e`), 014 (new icon), 006 (`b3393ca`), 011 (`6d90e91`), 013 (`da87b28`), 007 (`0c31b69`), 015 (`de37128`), 008 (`c62868d`), 010 (`b1c354e`). v0.4.0 released 2026-12-09 from `be06196` (versionCode 400, release certificate and checksum verified by the PM; finishes the original plan). v0.3.0 released 2026-12-08 from `484035b` (versionCode 300, release certificate and checksum verified by the PM). v0.2.0 released 2026-12-07 from `a8caf58` (versionCode 200, signed with the release certificate, checksum verified by the PM). Their worktrees
   were archived on 2026-12-02 with Alex's OK (he approved archiving future
   slices' worktrees once merged and their evidence saved); evidence is in the
   git-ignored `.pm/evidence/<id>/` in this checkout.
@@ -78,7 +78,7 @@ leaked emulator caused the "emulator drops off adb" flakes).
   `AppNavHost.kt`'s tab callbacks) before its final review. The import frame
   `v0qWkeHiT6` labels Walking "Time"; D-021 maps those rows to distance with a
   time, and the build follows D-021.
-- Every slice in the plan is done. v0.4.0 (008 and 010) waits on Alex's OK to tag.
+- Every slice in the plan is done and released in v0.4.0. A test-only fix (`be06196`, view-model test teardown) stopped the "Dispatchers.Main is used concurrently" flakes before the tag.
   Two teams at a time; each team runs one heavy job at a time.
 - Teams share the one emulator through
   `/home/w3irdrobot/.cache/damnyou15s/emulator.lock` (`flock -o` plus a stop
