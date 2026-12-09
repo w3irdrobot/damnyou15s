@@ -242,8 +242,18 @@ private fun AppDestinations(
             )
         }
         composable<SettingsRoute> { entry ->
+            val files = LocalContext.current.applicationContext.contentResolver
             SettingsScreen(
-                viewModel = viewModel { SettingsViewModel(container.unitSettings, container.appScope) },
+                viewModel =
+                    viewModel {
+                        SettingsViewModel(
+                            container.unitSettings,
+                            container.backupRepository,
+                            files,
+                            container.clock,
+                            container.appScope,
+                        )
+                    },
                 version = BuildConfig.VERSION_NAME,
                 onOpenImport = { entry.ifResumed { navController.navigate(StrengthLogRoute) } },
                 onBack = { entry.ifResumed { navController.popBackStack() } },

@@ -1,5 +1,8 @@
 package io.github.w3irdrobot.damnyou15s.ui.settings
 
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,8 +24,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.w3irdrobot.damnyou15s.format.DistanceUnit
 import io.github.w3irdrobot.damnyou15s.format.WeightUnit
@@ -30,6 +35,7 @@ import io.github.w3irdrobot.damnyou15s.format.formatSetDuration
 import io.github.w3irdrobot.damnyou15s.ui.components.AppTopBar
 import io.github.w3irdrobot.damnyou15s.ui.components.SectionLabel
 import io.github.w3irdrobot.damnyou15s.ui.components.SegmentedChoice
+import io.github.w3irdrobot.damnyou15s.ui.ifResumed
 import io.github.w3irdrobot.damnyou15s.ui.strengthlog.IMPORT_TITLE
 import io.github.w3irdrobot.damnyou15s.ui.theme.Palette
 import io.github.w3irdrobot.damnyou15s.ui.theme.Spacing
@@ -38,10 +44,14 @@ import io.github.w3irdrobot.damnyou15s.ui.theme.Spacing
 private val FIRST_LABEL_TOP_PADDING = 8.dp
 private val LIST_ROW_HEIGHT = 52.dp
 private val DISTANCE_SETTINGS = listOf(DistanceUnit.MI, DistanceUnit.KM)
+private const val EXPORT_TITLE = "Export to a file"
+private const val RESTORE_TITLE = "Restore from a file"
+private const val DATA_EXPLANATION =
+    "Everything stays on this phone. Export writes all of it to one JSON file you can keep anywhere."
 
-/** The unit choices, default rest, StrengthLog import, and version (frame RQ34pIKr8v). */
+/** The unit choices, default rest, export/restore, StrengthLog import, and version (frame RQ34pIKr8v). */
 @Composable
-fun SettingsScreen(
+internal fun SettingsScreen(
     viewModel: SettingsViewModel,
     version: String,
     onOpenImport: () -> Unit,
@@ -49,7 +59,46 @@ fun SettingsScreen(
 ) {
     val units by viewModel.units.collectAsStateWithLifecycle()
     val defaultRestSeconds by viewModel.defaultRestSeconds.collectAsStateWithLifecycle()
+    val backupState by viewModel.backupState.collectAsStateWithLifecycle()
     var showDefaultRest by rememberSaveable { mutableStateOf(false) }
+    val lifecycle = LocalLifecycleOwner.current
+    var pickerOpen by rememberSaveable { mutableStateOf(false) }
+    val exportPicker =
+        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+            pickerOpen = false
+            if (uri != null) {
+                viewModel.exportTo(uri)
+            }
+        }
+    val restorePicker =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            pickerOpen = false
+            if (uri != null) {
+                viewModel.readBackup(uri)
+            }
+        }
+    val chooseExportFile = {
+        lifecycle.ifResumed {
+            if (!pickerOpen) {
+                pickerOpen = true
+                exportPicker.launch(viewModel.exportFileName())
+            }
+        }
+    }
+    val chooseRestoreFile = {
+        lifecycle.ifResumed {
+            if (!pickerOpen) {
+                pickerOpen = true
+                // Providers disagree about JSON's MIME type; the parser decides.
+                restorePicker.launch(arrayOf("*/*"))
+            }
+        }
+    }
+    val busy =
+        backupState is BackupState.Exporting ||
+            backupState is BackupState.Reading ||
+            backupState is BackupState.Restoring
+    BackHandler(enabled = busy) {}
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
         AppTopBar(title = "Settings", onBack = onBack)
         val current = units ?: return@Column
@@ -82,8 +131,50 @@ fun SettingsScreen(
             )
             SectionLabel("Your data")
             ListRow(title = IMPORT_TITLE, onClick = onOpenImport)
+            ListRow(title = EXPORT_TITLE, onClick = chooseExportFile)
+            ListRow(title = RESTORE_TITLE, onClick = chooseRestoreFile)
+            Text(
+                text = DATA_EXPLANATION,
+                modifier = Modifier.padding(horizontal = Spacing.s2, vertical = Spacing.s2),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Palette.inkMuted,
+            )
             SectionLabel("About")
             ListRow(title = "Version", meta = version)
+        }
+        when (val state = backupState) {
+            BackupState.Idle -> {
+            }
+
+            BackupState.Exporting -> {
+                BackupProgressDialog("Writing the file…")
+            }
+
+            BackupState.Reading -> {
+                BackupProgressDialog("Reading the file…")
+            }
+
+            is BackupState.ConfirmRestore -> {
+                RestoreConfirmDialog(
+                    fileName = state.fileName,
+                    workouts = state.counts.workouts,
+                    bodyWeightEntries = state.counts.bodyWeightEntries,
+                    onCancel = viewModel::cancelRestore,
+                    onReplace = viewModel::confirmRestore,
+                )
+            }
+
+            BackupState.Restoring -> {
+                BackupProgressDialog("Restoring…")
+            }
+
+            is BackupState.Notice -> {
+                BackupNoticeDialog(
+                    title = state.title,
+                    message = state.message,
+                    onDismiss = viewModel::dismissNotice,
+                )
+            }
         }
         if (showDefaultRest) {
             DefaultRestSheet(

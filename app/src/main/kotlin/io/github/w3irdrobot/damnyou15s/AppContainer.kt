@@ -8,6 +8,7 @@ import io.github.w3irdrobot.damnyou15s.data.PendingRestores
 import io.github.w3irdrobot.damnyou15s.data.RestTimerStore
 import io.github.w3irdrobot.damnyou15s.data.UnitSettings
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
+import io.github.w3irdrobot.damnyou15s.data.backup.BackupRepository
 import io.github.w3irdrobot.damnyou15s.data.readBundledMovements
 import io.github.w3irdrobot.damnyou15s.data.strengthlog.StrengthLogRepository
 import io.github.w3irdrobot.damnyou15s.notify.NotificationPermission
@@ -50,6 +51,8 @@ class AppContainer(
     val restTimer = RestTimerController(appContext, restTimerStore)
 
     internal val strengthLogRepository = StrengthLogRepository(database) { readBundledMovements(appContext.assets) }
+
+    internal val backupRepository = BackupRepository(database, unitSettings, clock)
 
     val bodyWeightRepository = BodyWeightRepository(database)
 
