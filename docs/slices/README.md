@@ -23,7 +23,7 @@ the slice is responsible for (D-027).
 7. [007 — PR markers](007-records.md) — done; depends on 003, 006.
 8. [008 — See a movement's progression](008-movement-progress.md) — done; depends on 002, 007.
 9. [009 — Track body weight](009-body-weight.md) — done; depends on 001.
-10. [010 — Export, restore, and system backup](010-export-restore-backup.md) — in progress; depends on 006, 009.
+10. [010 — Export, restore, and system backup](010-export-restore-backup.md) — done; depends on 006, 009.
 11. [011 — Import from StrengthLog](011-strengthlog-import.md) — done; depends on 002, 003, 009.
 12. [012 — Signed releases on GitHub for Obtainium](012-signed-release.md) — done (v0.1.0 released); depends on 001.
 13. [013 — Faster screen changes and swipe to delete everywhere](013-first-install-polish.md) — done; depends on 006, 009 (Alex's v0.1.0 feedback, D-031).
@@ -55,7 +55,7 @@ leaked emulator caused the "emulator drops off adb" flakes).
   2026-12-02 pushing `master` after each merged slice; tags and releases still
   need his OK. First push 2026-12-02 at `b455960`.
 - Done: 001 (`8552d8a`), 002 (`b1c230c`), 004 (`0be4081`), 003 (`9198318`),
-  009 (`4e1d668`), 012 (`98257cc`; v0.1.0 released 2026-12-04), 005 (`fd3815e`), 014 (new icon), 006 (`b3393ca`), 011 (`6d90e91`), 013 (`da87b28`), 007 (`0c31b69`), 015 (`de37128`), 008 (`c62868d`). v0.3.0 released 2026-12-08 from `484035b` (versionCode 300, release certificate and checksum verified by the PM). v0.2.0 released 2026-12-07 from `a8caf58` (versionCode 200, signed with the release certificate, checksum verified by the PM). Their worktrees
+  009 (`4e1d668`), 012 (`98257cc`; v0.1.0 released 2026-12-04), 005 (`fd3815e`), 014 (new icon), 006 (`b3393ca`), 011 (`6d90e91`), 013 (`da87b28`), 007 (`0c31b69`), 015 (`de37128`), 008 (`c62868d`), 010 (`b1c354e`). v0.3.0 released 2026-12-08 from `484035b` (versionCode 300, release certificate and checksum verified by the PM). v0.2.0 released 2026-12-07 from `a8caf58` (versionCode 200, signed with the release certificate, checksum verified by the PM). Their worktrees
   were archived on 2026-12-02 with Alex's OK (he approved archiving future
   slices' worktrees once merged and their evidence saved); evidence is in the
   git-ignored `.pm/evidence/<id>/` in this checkout.
@@ -78,7 +78,7 @@ leaked emulator caused the "emulator drops off adb" flakes).
   `AppNavHost.kt`'s tab callbacks) before its final review. The import frame
   `v0qWkeHiT6` labels Walking "Time"; D-021 maps those rows to distance with a
   time, and the build follows D-021.
-- 010 in progress (worktree `010-export-restore-backup`). It's the last slice; v0.4.0 follows with Alex's OK.
+- Every slice in the plan is done. v0.4.0 (008 and 010) waits on Alex's OK to tag.
   Two teams at a time; each team runs one heavy job at a time.
 - Teams share the one emulator through
   `/home/w3irdrobot/.cache/damnyou15s/emulator.lock` (`flock -o` plus a stop
@@ -186,3 +186,10 @@ From 008:
 - [ ] Open the Movements tab after importing your history: the first open is
       quick enough, search finds a movement, and a long-history movement's
       chart and session list scroll smoothly.
+
+From 010:
+
+- [ ] Export a backup from Settings, then restore it: the counts in "Replace
+      everything?" match your log, and everything is still there afterward.
+- [ ] Run a Seedvault backup, then restore it (or move to a new phone): your
+      log and settings come back.
