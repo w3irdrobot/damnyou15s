@@ -108,6 +108,19 @@ class WorkoutDaoTest {
         }
 
     @Test
+    fun finishingWithTheClockBehindTheStartClampsTheEndToTheStart() =
+        runTest {
+            val workoutId = repository.startWorkout()
+            val behind = repositoryOn(database, now = START.minusSeconds(60))
+
+            assertTrue(behind.finishWorkout(workoutId))
+
+            val finished = repository.finishedWorkouts.first().single()
+            assertEquals(workoutId, finished.workout.id)
+            assertEquals(START, finished.workout.endedAt)
+        }
+
+    @Test
     fun finishingAnAlreadyFinishedWorkoutChangesNothing() =
         runTest {
             val workoutId = repository.startWorkout()

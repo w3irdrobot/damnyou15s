@@ -41,11 +41,22 @@ abstract class WorkoutDao {
         return insertWorkout(Workout(startedAt = startedAt))
     }
 
-    /** Ends the workout if it is still active. Returns whether it was. */
-    suspend fun finishWorkout(
+    /**
+     * Ends the workout if it is still active. Returns whether it was. The end
+     * is never before the start: a clock moved back while the workout ran
+     * would otherwise write a negative duration that no screen can show and
+     * the backup format would have to carry.
+     */
+    @Transaction
+    open suspend fun finishWorkout(
         id: Long,
         endedAt: Instant,
-    ): Boolean = setEndedAtIfActive(id, endedAt) == 1
+    ): Boolean {
+        val workout = workoutById(id) ?: return false
+        if (workout.endedAt != null) return false
+        val end = if (endedAt.isBefore(workout.startedAt)) workout.startedAt else endedAt
+        return setEndedAtIfActive(id, end) == 1
+    }
 
     /**
      * Adds a movement to the workout and returns its WorkoutMovement id. A
