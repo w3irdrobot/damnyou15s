@@ -12,6 +12,7 @@ import io.github.w3irdrobot.damnyou15s.data.BodyWeightRepository
 import io.github.w3irdrobot.damnyou15s.data.DistanceScale
 import io.github.w3irdrobot.damnyou15s.data.Movement
 import io.github.w3irdrobot.damnyou15s.data.MovementKind
+import io.github.w3irdrobot.damnyou15s.data.PendingRestores
 import io.github.w3irdrobot.damnyou15s.data.SetEntry
 import io.github.w3irdrobot.damnyou15s.data.SetValues
 import io.github.w3irdrobot.damnyou15s.data.SettingsSnapshot
@@ -27,10 +28,14 @@ import io.github.w3irdrobot.damnyou15s.data.strengthlog.StrengthLogRepository
 import io.github.w3irdrobot.damnyou15s.data.strengthlog.readStrengthLog
 import io.github.w3irdrobot.damnyou15s.format.DistanceUnit
 import io.github.w3irdrobot.damnyou15s.format.WeightUnit
+import io.github.w3irdrobot.damnyou15s.ui.components.UndoTracker
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -40,6 +45,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -62,6 +68,7 @@ private val EXPORT_TIME = Instant.parse("2026-12-08T12:00:00Z")
 private val WORKOUT_START = Instant.parse("2026-12-01T10:00:00Z")
 private val WORKOUT_END = Instant.parse("2026-12-01T11:00:00Z")
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)
 class BackupRepositoryTest {
@@ -73,6 +80,7 @@ class BackupRepositoryTest {
     private val clock = Clock.fixed(EXPORT_TIME, ZoneOffset.UTC)
     private lateinit var database: AppDatabase
     private lateinit var settings: UnitSettings
+    private lateinit var pendingRestores: PendingRestores
     private lateinit var repository: BackupRepository
     private lateinit var workoutRepository: WorkoutRepository
     private lateinit var bodyWeightRepository: BodyWeightRepository
@@ -85,8 +93,10 @@ class BackupRepositoryTest {
                 .databaseBuilder(context, AppDatabase::class.java, folder.root.resolve("backup.db").absolutePath)
                 .build()
         settings = UnitSettings.open(folder.root.resolve("settings.preferences_pb"), settingsScope)
-        repository = BackupRepository(database, settings, clock)
-        workoutRepository = WorkoutRepository(database, clock) { readBundledMovements(context.assets) }
+        pendingRestores = PendingRestores()
+        repository = BackupRepository(database, settings, clock, pendingRestores)
+        workoutRepository =
+            WorkoutRepository(database, clock, pendingRestores) { readBundledMovements(context.assets) }
         bodyWeightRepository = BodyWeightRepository(database)
         strengthLog = StrengthLogRepository(database) { readBundledMovements(context.assets) }
     }
@@ -231,6 +241,49 @@ class BackupRepositoryTest {
             val error = assertThrows(BackupFormatException::class.java) { decodeBackup(valid + "\n{}") }
             assertEquals(BackupRefusal.MALFORMED, error.refusal)
             assertEquals(before, contents())
+        }
+
+    @Test
+    fun restoreClearsPendingUndoKindCoverage() =
+        runTest {
+            val registration = pendingRestores.cover(listOf(42))
+            assertTrue(pendingRestores.covers(42))
+
+            repository.restore(repository.export())
+
+            assertFalse(pendingRestores.covers(42))
+            registration.release()
+        }
+
+    @Test
+    fun pendingUndoFromBeforeRestoreCannotWriteOldRowsBack() =
+        runTest {
+            seedSmallLog()
+            val deleted =
+                checkNotNull(
+                    workoutRepository.removeWorkout(
+                        database
+                            .backupDao()
+                            .workouts()
+                            .single()
+                            .id,
+                    ),
+                )
+            val tracker =
+                UndoTracker(
+                    CoroutineScope(UnconfinedTestDispatcher(testScheduler)),
+                    clock,
+                    pendingRestores,
+                )
+            tracker.track("Workout deleted") { workoutRepository.restoreWorkout(deleted) }
+            val backupWithoutWorkout = repository.export()
+            repository.restore(backupWithoutWorkout)
+            val restored = contents()
+
+            tracker.undo()
+            advanceUntilIdle()
+
+            assertEquals(restored, contents())
         }
 
     @Test

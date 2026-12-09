@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.w3irdrobot.damnyou15s.data.BodyWeight
 import io.github.w3irdrobot.damnyou15s.data.BodyWeightRepository
+import io.github.w3irdrobot.damnyou15s.data.PendingRestores
 import io.github.w3irdrobot.damnyou15s.data.UnitSettings
 import io.github.w3irdrobot.damnyou15s.format.WeightUnit
 import io.github.w3irdrobot.damnyou15s.format.formatDay
@@ -58,6 +59,7 @@ class BodyViewModel(
     private val repository: BodyWeightRepository,
     unitSettings: UnitSettings,
     private val clock: Clock,
+    pendingRestores: PendingRestores = PendingRestores(),
 ) : ViewModel() {
     val uiState: StateFlow<BodyUiState> =
         combine(repository.entries, unitSettings.units) { entries, units ->
@@ -65,7 +67,7 @@ class BodyViewModel(
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), BodyUiState.Loading)
 
     /** The pending undo for the last deleted entry; the screen shows it as a snackbar. */
-    val undo = UndoTracker(viewModelScope, clock)
+    val undo = UndoTracker(viewModelScope, clock, pendingRestores)
 
     /** The instant a newly opened sheet stamps an entry with. */
     fun now(): Instant = clock.instant()

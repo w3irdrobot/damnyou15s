@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.w3irdrobot.damnyou15s.data.PendingRestores
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,6 +44,7 @@ class PendingUndo(
     val offeredUntil: Instant,
     private val restore: suspend () -> Unit,
     private val onGone: (() -> Unit)? = null,
+    val generation: Long,
 ) {
     private val ended = AtomicBoolean(false)
 
@@ -74,6 +76,7 @@ class PendingUndo(
 class UndoTracker(
     private val scope: CoroutineScope,
     private val clock: Clock,
+    private val pendingRestores: PendingRestores = PendingRestores(),
 ) {
     private val _pending = MutableStateFlow<PendingUndo?>(null)
     val pending: StateFlow<PendingUndo?> = _pending.asStateFlow()
@@ -84,7 +87,14 @@ class UndoTracker(
         onGone: (() -> Unit)? = null,
         restore: suspend () -> Unit,
     ) {
-        val offer = PendingUndo(message, clock.instant().plus(UNDO_WINDOW), restore, onGone)
+        val offer =
+            PendingUndo(
+                message = message,
+                offeredUntil = clock.instant().plus(UNDO_WINDOW),
+                restore = restore,
+                onGone = onGone,
+                generation = pendingRestores.generation(),
+            )
         _pending.value?.end()
         _pending.value = offer
         scope.launch {
@@ -121,7 +131,13 @@ class UndoTracker(
         }
         scope.launch {
             try {
-                pending.undo()
+                pendingRestores.withRestoreBarrier {
+                    // A restore that replaced the database after this offer
+                    // was made owns the rows now; the captured ones are stale.
+                    if (pendingRestores.generation() == pending.generation) {
+                        pending.undo()
+                    }
+                }
             } finally {
                 pending.end()
             }

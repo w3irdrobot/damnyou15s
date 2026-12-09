@@ -65,7 +65,7 @@ class HistoryViewModel(
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), HistoryUiState.Loading)
 
     /** The pending undo for the last delete; the screen shows it as a snackbar. */
-    val undo = UndoTracker(viewModelScope, clock)
+    val undo = UndoTracker(viewModelScope, clock, pendingRestores)
 
     /** Deletes a workout with its movements and sets; the snackbar offers Undo. */
     fun deleteWorkout(workoutId: Long) {

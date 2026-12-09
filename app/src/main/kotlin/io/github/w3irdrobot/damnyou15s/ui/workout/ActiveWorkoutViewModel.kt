@@ -136,7 +136,7 @@ class ActiveWorkoutViewModel(
     private val restMath = RestTimerMath(clock)
 
     /** The pending undo for the last delete; the screen shows it as a snackbar. */
-    val undo = UndoTracker(viewModelScope, clock)
+    val undo = UndoTracker(viewModelScope, clock, pendingRestores)
 
     private val workout =
         repository.activeWorkout.flatMapLatest { active ->

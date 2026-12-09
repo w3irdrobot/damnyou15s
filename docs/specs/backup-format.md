@@ -143,3 +143,8 @@ sets. The settings are then replaced in one DataStore edit. If the database
 transaction fails, it rolls back and the settings are not touched; if the
 settings edit fails after the database was replaced, the previous rows and
 settings are put back before the error is reported.
+
+Pending Undo offers and the movement kind lock are in memory only and are
+not part of the file. A restore advances an in-memory generation, so an
+Undo offer made before the restore cannot write its captured rows back into
+the restored log.

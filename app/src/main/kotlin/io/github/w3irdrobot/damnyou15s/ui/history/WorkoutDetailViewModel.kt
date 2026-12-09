@@ -63,7 +63,7 @@ class WorkoutDetailViewModel(
     private val clock: Clock,
 ) : ViewModel() {
     /** The pending undo for the last delete; the screen shows it as a snackbar. */
-    val undo = UndoTracker(viewModelScope, clock)
+    val undo = UndoTracker(viewModelScope, clock, pendingRestores)
 
     /** The current time, for the time sheet's future check. */
     fun now(): Instant = clock.instant()

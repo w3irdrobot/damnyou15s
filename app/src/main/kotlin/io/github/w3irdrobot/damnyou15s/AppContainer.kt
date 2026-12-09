@@ -52,7 +52,7 @@ class AppContainer(
 
     internal val strengthLogRepository = StrengthLogRepository(database) { readBundledMovements(appContext.assets) }
 
-    internal val backupRepository = BackupRepository(database, unitSettings, clock)
+    internal val backupRepository = BackupRepository(database, unitSettings, clock, pendingRestores)
 
     val bodyWeightRepository = BodyWeightRepository(database)
 

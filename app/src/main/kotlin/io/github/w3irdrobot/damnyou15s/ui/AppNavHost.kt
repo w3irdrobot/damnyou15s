@@ -281,6 +281,7 @@ private fun AppDestinations(
                             container.bodyWeightRepository,
                             container.unitSettings,
                             container.clock,
+                            container.pendingRestores,
                         )
                     },
                 zone = container.clock.zone,

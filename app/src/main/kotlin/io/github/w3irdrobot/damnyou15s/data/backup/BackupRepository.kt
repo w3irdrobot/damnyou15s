@@ -4,6 +4,7 @@ import androidx.room.withTransaction
 import io.github.w3irdrobot.damnyou15s.data.AppDatabase
 import io.github.w3irdrobot.damnyou15s.data.BodyWeight
 import io.github.w3irdrobot.damnyou15s.data.Movement
+import io.github.w3irdrobot.damnyou15s.data.PendingRestores
 import io.github.w3irdrobot.damnyou15s.data.SetEntry
 import io.github.w3irdrobot.damnyou15s.data.SettingsSnapshot
 import io.github.w3irdrobot.damnyou15s.data.UnitSettings
@@ -23,6 +24,7 @@ internal class BackupRepository(
     private val database: AppDatabase,
     private val unitSettings: UnitSettings,
     private val clock: Clock,
+    private val pendingRestores: PendingRestores = PendingRestores(),
 ) {
     private val backupDao = database.backupDao()
 
@@ -45,20 +47,25 @@ internal class BackupRepository(
     suspend fun restore(backup: BackupFile) {
         validateBackup(backup)
         withContext(Dispatchers.IO) {
-            val previous = readSnapshot()
-            var databaseReplaced = false
-            try {
-                replaceRows(backup)
-                databaseReplaced = true
-                unitSettings.restore(backup.settings.toSnapshot())
-            } catch (error: Throwable) {
-                if (databaseReplaced) {
-                    runCatching {
-                        replaceRows(previous)
-                        unitSettings.restore(previous.settings.toSnapshot())
+            pendingRestores.withRestoreBarrier {
+                val previous = readSnapshot()
+                var databaseReplaced = false
+                try {
+                    replaceRows(backup)
+                    databaseReplaced = true
+                    // Any Undo offer made before this restore captured rows
+                    // from the log that has just been replaced.
+                    pendingRestores.advanceGeneration()
+                    unitSettings.restore(backup.settings.toSnapshot())
+                } catch (error: Throwable) {
+                    if (databaseReplaced) {
+                        runCatching {
+                            replaceRows(previous)
+                            unitSettings.restore(previous.settings.toSnapshot())
+                        }
                     }
+                    throw error
                 }
-                throw error
             }
         }
     }
