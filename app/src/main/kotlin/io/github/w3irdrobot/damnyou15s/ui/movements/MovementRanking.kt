@@ -9,10 +9,16 @@ private val WORD = Regex("[\\p{L}\\p{N}]+")
 /** The order the picker's All movements and the tab's All movements list names in. */
 internal val movementsByName = compareBy<MovementUsage> { it.movement.name.lowercase() }.thenBy { it.movement.id }
 
-/** The order recents and logged movements list in: the latest use first, then the familiar ones. */
+/** The order the picker's recents and matches list in: the latest use first, then the familiar ones. */
 internal val movementsByUsage =
     compareByDescending<MovementUsage> { it.lastUsed }
         .thenByDescending { it.lastUnloggedEntryId }
+        .thenByDescending { it.workoutCount }
+        .then(movementsByName)
+
+/** The order the tab's Logged section lists in: the last-done day its rows show first, then the familiar tie-breakers. */
+internal val movementsByLastDone =
+    compareByDescending<MovementUsage> { it.lastDoneAt }
         .thenByDescending { it.workoutCount }
         .then(movementsByName)
 
@@ -43,16 +49,17 @@ data class MovementsListUiState(
 
 /**
  * The tab's two sections (frame TlNuC-mmiO): the movements with sets logged
- * first, in the picker's usage order, then the rest by name. A movement only
- * added to a workout is not logged yet, so it lists with the rest. A typed
- * query keeps the sections and keeps only the movements it matches.
+ * first, in the order of the last-done days their rows show, then the rest
+ * by name. A movement only added to a workout is not logged yet, so it
+ * lists with the rest. A typed query keeps the sections and keeps only the
+ * movements it matches.
  */
 internal fun splitMovements(
     entries: List<MovementUsage>,
     query: String,
 ): MovementsListUiState {
     val matching = entries.filter { matchesMovementQuery(it.movement.name, query) }
-    val logged = matching.filter { it.setCount > 0 }.sortedWith(movementsByUsage)
+    val logged = matching.filter { it.setCount > 0 }.sortedWith(movementsByLastDone)
     val all = (matching - logged.toSet()).sortedWith(movementsByName)
     return MovementsListUiState(logged, all)
 }

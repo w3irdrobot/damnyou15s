@@ -87,6 +87,23 @@ class MovementsViewModelTest {
         }
 
     @Test
+    fun aLaterAddWithoutSetsDoesNotChangeALoggedRowDay() =
+        runBlocking {
+            logSet(START.minus(Duration.ofDays(7)), BENCH_PRESS)
+            val workoutId = repository.startWorkout()
+            repository.addMovement(workoutId, seededId(BENCH_PRESS))
+            repository.finishWorkout(workoutId)
+
+            val viewModel = viewModel()
+            val state = awaitResults(viewModel)
+
+            // The empty add is still the movement's latest use — the picker's
+            // recents rank it — but the row's day is the workout that logged
+            // its last set, the latest session its page counts.
+            assertEquals("Nov 24", viewModel.loggedDay(state.logged.single { it.movement.name == BENCH_PRESS }))
+        }
+
+    @Test
     fun aMovementOnlyAddedToAWorkoutListsUnderAllNotLogged() =
         runBlocking {
             logSet(START, BENCH_PRESS)

@@ -34,9 +34,9 @@ class MovementsViewModel(
             ::splitMovements,
         ).stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
 
-    /** The last-done date a logged movement's row shows, as the picker's recents do. */
+    /** The last-done date a logged movement's row shows: the day of its latest finished session, not of a later empty add. */
     fun loggedDay(usage: MovementUsage): String? =
-        usage.lastUsed?.let { formatRecentDay(it, clock.instant(), clock.zone) }
+        usage.lastDoneAt?.let { formatRecentDay(it, clock.instant(), clock.zone) }
 
     fun clearDuplicateName() {
         mutableDuplicateName.value = false

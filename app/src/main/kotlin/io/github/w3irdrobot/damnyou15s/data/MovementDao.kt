@@ -12,6 +12,13 @@ import java.time.Instant
 data class MovementUsage(
     @Embedded val movement: Movement,
     val lastUsed: Instant?,
+    /**
+     * The start of the latest finished workout that logged a set — the same
+     * sessions the progression page counts (D-022) — the day a Logged row
+     * shows. [lastUsed] also counts a movement only added, as the picker's
+     * recents rank by it.
+     */
+    val lastDoneAt: Instant?,
     val workoutCount: Int,
     val lastUnloggedEntryId: Long?,
     /** How many sets the movement has; the tab's Logged section is the ones with some. */
@@ -38,6 +45,7 @@ abstract class MovementDao {
     @Query(
         """
         SELECT Movement.*, MAX(COALESCE(SetEntry.loggedAt, Workout.startedAt)) AS lastUsed,
+               MAX(CASE WHEN Workout.endedAt IS NOT NULL AND SetEntry.id IS NOT NULL THEN Workout.startedAt END) AS lastDoneAt,
                COUNT(DISTINCT WorkoutMovement.workoutId) AS workoutCount,
                COUNT(SetEntry.id) AS setCount,
                CASE

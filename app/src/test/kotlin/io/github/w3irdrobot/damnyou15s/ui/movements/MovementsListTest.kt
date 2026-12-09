@@ -14,23 +14,25 @@ private val YESTERDAY = Instant.parse("2026-11-30T23:32:00Z")
 
 /**
  * The Movements tab's two sections (frame TlNuC-mmiO): the movements with
- * sets logged first in the picker's usage order, then the rest by name, and a
- * typed query narrowing both the same way the picker searches. A movement
- * only added to a workout is not logged yet, so it lists with the rest.
+ * sets logged first in the order of their last-done days, then the rest by
+ * name, and a typed query narrowing both the same way the picker searches. A
+ * movement only added to a workout is not logged yet, so it lists with the
+ * rest.
  */
 class MovementsListTest {
     @Test
-    fun loggedMovementsComeFirstInUsageOrder() {
-        val bench = usage("Bench Press", lastUsed = YESTERDAY, sets = 3)
-        val squat = usage("Back Squat", lastUsed = NOW, sets = 5)
+    fun loggedMovementsComeFirstInLastDoneOrder() {
+        val bench = usage("Bench Press", lastUsed = NOW, lastDone = YESTERDAY, sets = 3)
+        val squat = usage("Back Squat", lastUsed = NOW, lastDone = NOW, sets = 5)
         val lunge = usage("Walking Lunge", lastUsed = NOW, unloggedEntryId = 2)
-        val plank = usage("Plank", lastUsed = YESTERDAY, workouts = 9, sets = 1)
+        val plank = usage("Plank", lastUsed = YESTERDAY, lastDone = YESTERDAY, workouts = 9, sets = 1)
         val roller = usage("Ab Roller")
 
         val state = splitMovements(listOf(bench, squat, lunge, plank, roller), query = "")
 
-        // The latest use first, then the one with more workouts behind it;
-        // the lunge has no sets yet, so it lists with the rest, by name.
+        // The latest done first, then the one with more workouts behind it; a
+        // later add without sets lifts no row past a later done one, and the
+        // lunge has no sets yet, so it lists with the rest, by name.
         assertEquals(listOf(squat, plank, bench), state.logged)
         assertEquals(listOf(roller, lunge), state.all)
     }
@@ -38,7 +40,7 @@ class MovementsListTest {
     @Test
     fun aMovementOnlyAddedToAWorkoutIsNotLogged() {
         val added = usage("Bench Press", lastUsed = NOW, unloggedEntryId = 3)
-        val logged = usage("Back Squat", lastUsed = NOW, sets = 1)
+        val logged = usage("Back Squat", lastUsed = NOW, lastDone = NOW, sets = 1)
 
         val state = splitMovements(listOf(added, logged), query = "")
 
@@ -48,8 +50,8 @@ class MovementsListTest {
 
     @Test
     fun aQueryNarrowsBothSections() {
-        val bench = usage("Barbell Bench Press", lastUsed = NOW, sets = 1)
-        val squat = usage("Back Squat", lastUsed = NOW, sets = 1)
+        val bench = usage("Barbell Bench Press", lastUsed = NOW, lastDone = NOW, sets = 1)
+        val squat = usage("Back Squat", lastUsed = NOW, lastDone = NOW, sets = 1)
         val roller = usage("Ab Roller")
 
         val state = splitMovements(listOf(bench, squat, roller), query = "bench")
@@ -70,6 +72,7 @@ class MovementsListTest {
     private fun usage(
         name: String,
         lastUsed: Instant? = null,
+        lastDone: Instant? = null,
         workouts: Int = 1,
         unloggedEntryId: Long? = null,
         sets: Int = 0,
@@ -83,6 +86,7 @@ class MovementsListTest {
                     isCustom = false,
                 ),
             lastUsed = lastUsed,
+            lastDoneAt = lastDone,
             workoutCount = workouts,
             lastUnloggedEntryId = unloggedEntryId,
             setCount = sets,
