@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and lower: cloud backup and device-to-device transfer. -->
+<full-backup-content>
+    <include
+        domain="database"
+        path="damnyou15s.db" />
+    <include
+        domain="file"
+        path="datastore/settings.preferences_pb" />
+    <include
+        domain="file"
+        path="datastore/rest-timer.preferences_pb" />
+</full-backup-content>
