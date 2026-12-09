@@ -70,14 +70,25 @@ was rather than reset to the catalog's value. A later catalog seed inserts
 only `builtinId`s that are not already present, so it does not overwrite the
 restored rows.
 
+Restore does not enforce those conventions. Early versions wrote every picked
+movement as `isCustom: false` with no `builtinId`, and updated installs still
+hold those rows; they are restored as they are. A row may likewise carry a
+`builtinId` on a custom movement, or a `distanceScale` that does not match its
+`kind`. The only `builtinId` rule is the database's unique index: two rows may
+not share a non-null value.
+
 ### `workouts` — `Workout`
 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `id` | integer | Primary key. |
 | `startedAt` | epoch milliseconds | When the workout began. |
-| `endedAt` | epoch milliseconds or null | Null for the one active workout. |
+| `endedAt` | epoch milliseconds or null | Null for an active workout. |
 | `note` | string or null | The workout's note. |
+
+A Stop with the device clock set back before the workout began wrote an end
+before the start. Restore keeps both timestamps exactly as the file has them,
+so those rows round-trip too.
 
 ### `workoutMovements` — `WorkoutMovement`
 
@@ -115,24 +126,33 @@ may have all of them null, which the app shows as done (D-020).
 
 ## What a restore accepts
 
-The whole file is parsed and validated before anything is written:
+The whole file is parsed and checked before anything is written. The checks
+are the ones the database itself needs, so a file is refused only when it is
+not a backup, is damaged, or cannot be stored:
 
 - the envelope's `format` and `version`;
-- every required field, enum value, and timestamp;
-- settings in their valid ranges;
-- positive, unique ids in every table;
-- one `builtinId` per bundled movement, and `builtinId` present exactly when
-  `isCustom` is false;
-- a distance scale exactly for distance movements;
+- every required field and enum value (unknown fields are refused too);
+- settings in the ranges `UnitSettings` can store;
+- nonzero, unique ids in every table (Room reads id 0 as "generate a new
+  id", so such a row could not be restored as itself), and at most one row
+  for each non-null `builtinId`, which is the table's unique index;
 - references: every `workoutId`, `movementId`, and `workoutMovementId` names
-  a row in the file;
-- at most one workout with a null `endedAt`;
-- nonnegative set values, positive body weights, positions of at least 1,
-  and no movement twice in one workout.
+  a row in the file, so the foreign keys hold.
 
-A truncated file, a wrong version, malformed JSON, a missing field, or any
-failed check is refused with a message and leaves the database and settings
-as they were.
+Everything else is stored exactly as written, even when today's screens would
+not produce it: an end before its start, several active workouts, blank names,
+negative ids, any integer position, any combination of `isCustom`, `builtinId`,
+`kind` and `distanceScale`, a movement twice in one workout, and zero or
+negative set and body-weight values. This is deliberate. The app's own
+history contains rows the current UI no longer writes — early picker
+movements have no `builtinId`, and a Stop with the clock set back wrote an
+end before the start
+— and refusing those rows would make the whole backup unrecoverable.
+
+A truncated file, a wrong version, malformed JSON, a missing field, a zero or
+duplicate id, a duplicate `builtinId`, a broken reference, or an
+out-of-range setting is refused with a message and leaves the database and
+settings as they were.
 
 ## What a restore does
 

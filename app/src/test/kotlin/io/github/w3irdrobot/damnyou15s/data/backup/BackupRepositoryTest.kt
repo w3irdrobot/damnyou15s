@@ -159,6 +159,216 @@ class BackupRepositoryTest {
             assertEquals(before, contents())
         }
 
+    /**
+     * Stop used to write the clock's time even when the clock had been moved
+     * behind the workout's start. Those rows are already on disks, and their
+     * export has to restore exactly. The current Stop clamps, so the row is
+     * written through the DAO the way the old path left it.
+     */
+    @Test
+    fun workoutEndingBeforeItStartsRoundTripsExactly() =
+        runTest {
+            val workoutId =
+                database.workoutDao().insertWorkout(
+                    Workout(
+                        startedAt = WORKOUT_START,
+                        endedAt = WORKOUT_START.minusSeconds(60),
+                    ),
+                )
+
+            val exportedWorkout = repository.export().workouts.single()
+            assertEquals(workoutId, exportedWorkout.id)
+            assertTrue(checkNotNull(exportedWorkout.endedAt) < exportedWorkout.startedAt)
+
+            assertRoundTripsExactly()
+        }
+
+    /**
+     * Slice 001/002's picker inserted every chosen name as a non-custom
+     * movement with no builtinId. Updated installs still hold those rows.
+     */
+    @Test
+    fun legacyMovementWithoutBuiltinIdRoundTripsExactly() =
+        runTest {
+            database.movementDao().insert(
+                Movement(name = "Old picker movement", kind = MovementKind.WEIGHT_REPS, isCustom = false),
+            )
+
+            assertRoundTripsExactly()
+        }
+
+    @Test
+    fun customMovementWithBuiltinIdRoundTripsExactly() =
+        runTest {
+            database.movementDao().insert(
+                Movement(
+                    name = "Custom with a catalog id",
+                    kind = MovementKind.WEIGHT_REPS,
+                    builtinId = "custom-builtin-id",
+                    isCustom = true,
+                ),
+            )
+
+            assertRoundTripsExactly()
+        }
+
+    @Test
+    fun blankMovementNameRoundTripsExactly() =
+        runTest {
+            database.movementDao().insert(
+                Movement(name = "   ", kind = MovementKind.WEIGHT_REPS, isCustom = true),
+            )
+
+            assertRoundTripsExactly()
+        }
+
+    @Test
+    fun negativeIdsRoundTripExactly() =
+        runTest {
+            val movementId =
+                database.movementDao().insert(
+                    Movement(id = -1, name = "Negative id", kind = MovementKind.WEIGHT_REPS, isCustom = true),
+                )
+            val workoutId =
+                database.workoutDao().insertWorkout(
+                    Workout(id = -2, startedAt = WORKOUT_START, endedAt = WORKOUT_END),
+                )
+            val entryId =
+                database.workoutDao().insertWorkoutMovement(
+                    WorkoutMovement(id = -3, workoutId = workoutId, movementId = movementId, position = 1),
+                )
+            database.workoutDao().insertSets(
+                listOf(
+                    SetEntry(
+                        id = -4,
+                        workoutMovementId = entryId,
+                        position = 1,
+                        loggedAt = WORKOUT_START,
+                        weightGrams = 1,
+                        reps = 1,
+                    ),
+                ),
+            )
+            database.bodyWeightDao().insert(
+                BodyWeight(id = -5, measuredAt = WORKOUT_START, weightGrams = 70_000),
+            )
+
+            assertRoundTripsExactly()
+        }
+
+    @Test
+    fun distanceScaleCombinationsRoundTripExactly() =
+        runTest {
+            database.movementDao().insert(
+                Movement(
+                    name = "Weighted with a scale",
+                    kind = MovementKind.WEIGHT_REPS,
+                    distanceScale = DistanceScale.SHORT,
+                    isCustom = true,
+                ),
+            )
+            database.movementDao().insert(
+                Movement(
+                    name = "Distance without a scale",
+                    kind = MovementKind.DISTANCE,
+                    distanceScale = null,
+                    isCustom = true,
+                ),
+            )
+
+            assertRoundTripsExactly()
+        }
+
+    @Test
+    fun moreThanOneActiveWorkoutRoundTripsExactly() =
+        runTest {
+            database.workoutDao().insertWorkout(Workout(startedAt = WORKOUT_START))
+            database.workoutDao().insertWorkout(Workout(startedAt = WORKOUT_START.plusSeconds(60)))
+
+            assertRoundTripsExactly()
+        }
+
+    @Test
+    fun nonPositivePositionsRoundTripExactly() =
+        runTest {
+            val movementId =
+                database.movementDao().insert(
+                    Movement(name = "Positions", kind = MovementKind.WEIGHT_REPS, isCustom = true),
+                )
+            val workoutId =
+                database.workoutDao().insertWorkout(
+                    Workout(startedAt = WORKOUT_START, endedAt = WORKOUT_END),
+                )
+            val entryId =
+                database.workoutDao().insertWorkoutMovement(
+                    WorkoutMovement(workoutId = workoutId, movementId = movementId, position = 0),
+                )
+            database.workoutDao().insertSets(
+                listOf(
+                    SetEntry(
+                        workoutMovementId = entryId,
+                        position = -2,
+                        loggedAt = WORKOUT_START,
+                        reps = 1,
+                    ),
+                ),
+            )
+
+            assertRoundTripsExactly()
+        }
+
+    @Test
+    fun duplicateMovementInOneWorkoutRoundTripsExactly() =
+        runTest {
+            val movementId =
+                database.movementDao().insert(
+                    Movement(name = "Twice", kind = MovementKind.WEIGHT_REPS, isCustom = true),
+                )
+            val workoutId =
+                database.workoutDao().insertWorkout(
+                    Workout(startedAt = WORKOUT_START, endedAt = WORKOUT_END),
+                )
+            database.workoutDao().insertWorkoutMovement(
+                WorkoutMovement(workoutId = workoutId, movementId = movementId, position = 1),
+            )
+            database.workoutDao().insertWorkoutMovement(
+                WorkoutMovement(workoutId = workoutId, movementId = movementId, position = 2),
+            )
+
+            assertRoundTripsExactly()
+        }
+
+    @Test
+    fun negativeSetValuesRoundTripExactly() =
+        runTest {
+            val workoutId = workoutRepository.startWorkout()
+            val weightEntry =
+                workoutRepository.createMovement(workoutId, "Negative weight", MovementKind.WEIGHT_REPS)
+            val distanceEntry =
+                workoutRepository.createMovement(workoutId, "Negative distance", MovementKind.DISTANCE)
+            val timeEntry = workoutRepository.createMovement(workoutId, "Negative time", MovementKind.TIME)
+            workoutRepository.logSet(
+                checkNotNull(weightEntry),
+                SetValues.WeightReps(weightGrams = -1, reps = -2),
+            )
+            workoutRepository.logSet(
+                checkNotNull(distanceEntry),
+                SetValues.Distance(distanceMm = -3, durationSeconds = -4),
+            )
+            workoutRepository.logSet(checkNotNull(timeEntry), SetValues.Time(durationSeconds = -5))
+
+            assertRoundTripsExactly()
+        }
+
+    @Test
+    fun nonPositiveBodyWeightsRoundTripExactly() =
+        runTest {
+            bodyWeightRepository.add(0, WORKOUT_START)
+            bodyWeightRepository.add(-1, WORKOUT_START.plusSeconds(60))
+
+            assertRoundTripsExactly()
+        }
+
     @Test
     fun truncatedBackupIsRefusedAndChangesNothing() =
         runTest {
@@ -373,6 +583,15 @@ class BackupRepositoryTest {
             database.backupDao().deleteBodyWeights()
             database.backupDao().deleteMovements()
         }
+    }
+
+    /** Exports through the real codec, wipes the tables, restores, and compares every row and setting. */
+    private suspend fun assertRoundTripsExactly() {
+        val before = contents()
+        val decoded = decodeBackup(encodeBackup(repository.export()))
+        wipe()
+        repository.restore(decoded)
+        assertEquals(before, contents())
     }
 
     private fun realSizeImport(): StrengthLogFile.Workouts {
