@@ -669,3 +669,30 @@ down on History, a swipe deleted too easily, screens jittered while the bottom
 bar and header came and went, and Back took two presses from the workout.
 
 **Tradeoff:** Deleting takes a swipe and a tap instead of a swipe.
+
+## D-035 — Feedback from v0.4.0
+
+Accepted: 2026-12-09
+
+**Choice:** From Alex's use of v0.4.0:
+
+- The Default rest sheet accepts bare seconds from 60 to 99 when no hours or
+  minutes are entered (`60` saves as `1:00`, `90` as `1:30`). Set duration
+  fields keep the 59-second cap.
+- When a rest timer reaches zero, the service also posts a dismissible local
+  notification on a separate `IMPORTANCE_HIGH` channel (`rest_over`, "Rest
+  timer") with sound and channel vibration off so Android shows a heads-up
+  banner while `RestVibrator` keeps delivering the single alarm-usage buzz. It
+  clears automatically when tapped, when the next set starts a new rest, when
+  rest is skipped, or when the workout ends. No network permission or ntfy.
+- `MainActivity` sets `FLAG_KEEP_SCREEN_ON` so the screen stays awake while the
+  app is visible and unlocked, letting Android sleep it normally once
+  backgrounded or locked.
+
+**Why:** Typing `60` for a one-minute default rest is natural, the low-importance
+ongoing notification only vibrated without popping up a visible alert, and the
+screen should not dim out mid-workout while the app is open.
+
+**Tradeoff:** Two notifications exist briefly between rest-over and the next
+set (the ongoing tracker in the silent section and the dismissible heads-up
+alert).

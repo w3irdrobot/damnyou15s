@@ -159,10 +159,10 @@ The workout stays open until Stop is pressed, and its end time can be edited
 afterward for the days Stop gets forgotten.
 
 Logging a set starts a rest countdown from one default duration in settings,
-with +30 s, −30 s, and skip. When it reaches zero the phone vibrates and the
-notification updates, including with the screen off. The exact mechanism
-(service-owned countdown versus an exact alarm) and the foreground service type
-Android 14+ requires are implementation questions for that slice.
+with +30 s, −30 s, and skip. When it reaches zero the phone vibrates, the
+ongoing notification updates, and a local high-importance heads-up alert fires
+once (D-035), including with the screen off. While the app is open and the phone
+is unlocked, the screen stays awake (D-035).
 
 ### History, progression, and body weight
 
