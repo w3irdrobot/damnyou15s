@@ -165,6 +165,7 @@ class RestTimerTest {
         compose.waitUntil(WAIT_MILLIS) { !hasRestBar() }
         assertEquals(RestPhase.OVER, currentRest()?.phase)
         compose.waitUntil(WAIT_MILLIS) { notificationTitle() == "Rest over" }
+        compose.waitUntil(WAIT_MILLIS) { restOverAlertTitle() == "Rest over" }
     }
 
     @Test
@@ -216,6 +217,7 @@ class RestTimerTest {
         try {
             Thread.sleep(SCREEN_OFF_WAIT_MILLIS)
             assertEquals("Rest over", notificationTitle())
+            assertEquals("Rest over", restOverAlertTitle())
         } finally {
             shell("input keyevent KEYCODE_WAKEUP")
         }
@@ -298,6 +300,19 @@ class RestTimerTest {
 
     private fun notificationTitle(): String? =
         notification()
+            ?.extras
+            ?.getCharSequence(Notification.EXTRA_TITLE)
+            ?.toString()
+
+    private fun restOverAlert(): Notification? =
+        context
+            .getSystemService(NotificationManager::class.java)
+            .activeNotifications
+            .singleOrNull { it.id == WorkoutNotification.REST_OVER_NOTIFICATION_ID }
+            ?.notification
+
+    private fun restOverAlertTitle(): String? =
+        restOverAlert()
             ?.extras
             ?.getCharSequence(Notification.EXTRA_TITLE)
             ?.toString()

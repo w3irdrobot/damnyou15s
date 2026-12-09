@@ -58,21 +58,21 @@ class RestTimerEnderTest {
                     phase = RestPhase.RUNNING,
                 ),
             )
-            var vibrations = 0
+            val endedWorkouts = mutableListOf<Long>()
             val ender =
-                RestTimerEnder(store, clock) {
-                    vibrations++
+                RestTimerEnder(store, clock) { workoutId ->
+                    endedWorkouts += workoutId
                 }
 
             clock.now = START.plusSeconds(119)
             assertFalse(ender.endIfDue(workoutId = 1))
-            assertEquals(0, vibrations)
+            assertEquals(emptyList<Long>(), endedWorkouts)
 
             clock.now = START.plusSeconds(120)
             assertTrue(ender.endIfDue(workoutId = 1))
             assertFalse(ender.endIfDue(workoutId = 1))
 
-            assertEquals(1, vibrations)
+            assertEquals(listOf(1L), endedWorkouts)
             assertEquals(RestPhase.OVER, store.state.first()?.phase)
         }
 }

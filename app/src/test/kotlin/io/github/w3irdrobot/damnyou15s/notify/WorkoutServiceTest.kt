@@ -340,6 +340,7 @@ class WorkoutServiceTest {
         assertFalse("the stale alarm kept the phone awake", restAlarmWakeLock().isHeld)
         assertEquals(adjustedEnd, runningRestEnd(workoutId)?.toEpochMilli())
         assertFalse("the stale alarm changed the notification", notificationIsPosted())
+        assertFalse("the stale alarm posted a rest-over alert", restOverAlertIsPosted())
         assertNull("the stale alarm vibrated", lastVibration())
     }
 
@@ -366,6 +367,7 @@ class WorkoutServiceTest {
         assertFalse("the stale alarm kept the phone awake", restAlarmWakeLock().isHeld)
         assertEquals(end, runningRestEnd(workoutId)?.toEpochMilli())
         assertFalse("the stale alarm changed the notification", notificationIsPosted())
+        assertFalse("the stale alarm posted a rest-over alert", restOverAlertIsPosted())
         assertNull("the stale alarm vibrated", lastVibration())
 
         val restarted = createService()
@@ -399,16 +401,17 @@ class WorkoutServiceTest {
         assertTrue("the alarm let the phone sleep before the service ran", restAlarmWakeLock().isHeld)
 
         // What the phone had done by the moment the receiver let it sleep.
-        val atFinish = AtomicReference<Pair<Boolean, CharSequence?>>()
+        val atFinish = AtomicReference<Triple<Boolean, CharSequence?, CharSequence?>>()
         receiverResult().future.addListener({
-            atFinish.set((lastVibration() != null) to notificationTitle())
+            atFinish.set(Triple(lastVibration() != null, notificationTitle(), restOverAlertTitle()))
         }, Runnable::run)
 
         createService().start(wake)
         await("the receiver to finish") { atFinish.get() != null }
-        val (vibrated, title) = atFinish.get()
+        val (vibrated, title, alertTitle) = atFinish.get()
         assertTrue("the receiver finished before the vibration", vibrated)
         assertEquals("the receiver finished before Rest over was shown", "Rest over", title)
+        assertEquals("the receiver finished before the rest-over alert was posted", "Rest over", alertTitle)
         assertEquals(RestPhase.OVER, runBlocking { restStore.state.first() }?.phase)
         assertFalse("the alarm kept the phone awake after the rest ended", restAlarmWakeLock().isHeld)
     }
@@ -431,17 +434,46 @@ class WorkoutServiceTest {
         fire(scheduledAlarms().single())
         await("the alarm to wake the service") { shadowOf(context).peekNextStartedService() != null }
         val wake = shadowOf(context).nextStartedService
-        val atFinish = AtomicReference<Pair<Boolean, CharSequence?>>()
+        val atFinish = AtomicReference<Triple<Boolean, CharSequence?, CharSequence?>>()
         receiverResult().future.addListener({
-            atFinish.set((lastVibration() != null) to notificationTitle())
+            atFinish.set(Triple(lastVibration() != null, notificationTitle(), restOverAlertTitle()))
         }, Runnable::run)
 
         service.start(wake)
         await("the receiver to finish") { atFinish.get() != null }
-        val (vibrated, title) = atFinish.get()
+        val (vibrated, title, alertTitle) = atFinish.get()
         assertTrue("the receiver finished before the vibration", vibrated)
         assertEquals("the receiver finished before Rest over was shown", "Rest over", title)
+        assertEquals("the receiver finished before the rest-over alert was posted", "Rest over", alertTitle)
         assertFalse("the alarm kept the phone awake after the rest ended", restAlarmWakeLock().isHeld)
+    }
+
+    @Test
+    fun startingANewRestOrFinishingTheWorkoutClearsTheRestOverAlert() {
+        screenOff()
+        runBlocking { context.container.unitSettings.setDefaultRestSeconds(1) }
+        val workoutId = startWorkout()
+        val service = createService()
+        service.start(restAction(ACTION_START_REST, workoutId))
+        val firstEnd = awaitRunningRestEnd(workoutId)
+        await("the first rest to end") { System.currentTimeMillis() >= firstEnd }
+        fire(scheduledAlarms().single())
+        await("the alarm to wake the service") { shadowOf(context).peekNextStartedService() != null }
+        service.start(shadowOf(context).nextStartedService)
+        await("the rest-over alert") { restOverAlertTitle() == "Rest over" }
+
+        service.start(restAction(ACTION_START_REST, workoutId))
+        await("the rest-over alert to clear on the next set") { !restOverAlertIsPosted() }
+
+        val secondEnd = awaitRunningRestEnd(workoutId) { it != firstEnd }
+        await("the second rest to end") { System.currentTimeMillis() >= secondEnd }
+        fire(scheduledAlarms().single())
+        await("the second alarm to wake the service") { shadowOf(context).peekNextStartedService() != null }
+        service.start(shadowOf(context).nextStartedService)
+        await("the second rest-over alert") { restOverAlertTitle() == "Rest over" }
+
+        finishWorkout(workoutId)
+        await("the rest-over alert to clear when the workout ends") { !restOverAlertIsPosted() }
     }
 
     /** A created service and Android's view of its starts. */
@@ -582,4 +614,16 @@ class WorkoutServiceTest {
     private fun notificationTitle(): CharSequence? = notification()?.extras?.getCharSequence(Notification.EXTRA_TITLE)
 
     private fun notificationIsPosted(): Boolean = notification() != null
+
+    private fun restOverAlert(): Notification? {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        return shadowOf(manager)
+            .activeNotifications
+            .firstOrNull { it.id == WorkoutNotification.REST_OVER_NOTIFICATION_ID }
+            ?.notification
+    }
+
+    private fun restOverAlertTitle(): CharSequence? = restOverAlert()?.extras?.getCharSequence(Notification.EXTRA_TITLE)
+
+    private fun restOverAlertIsPosted(): Boolean = restOverAlert() != null
 }

@@ -22,34 +22,52 @@ import java.time.Instant
 private val restMath = RestTimerMath(Clock.systemUTC())
 
 /**
- * The ongoing notification for a running workout: a single low-importance
- * channel and one notification id, so every update replaces the same entry.
- * The text is written by [notificationContent] per D-024; the clock is
- * text in the title, not the system chronometer, so the title stays exact
- * under D-025's format.
+ * Notifications for a running workout: an ongoing low-importance notification
+ * (`workout`, id 1) rewritten in place per D-024 with clocks in the title text
+ * rather than the system chronometer, plus a dismissible high-importance alert
+ * (`rest_over`, id 2) posted once when a rest timer reaches zero so Android
+ * shows a heads-up banner without sound or double vibration.
  */
 object WorkoutNotification {
     private const val CHANNEL_ID = "workout"
+    internal const val REST_OVER_CHANNEL_ID = "rest_over"
+    private const val REQUEST_OPEN_WORKOUT = 0
     private const val REQUEST_MINUS_30 = 2
     private const val REQUEST_PLUS_30 = 3
     private const val REQUEST_SKIP = 4
+    private const val REQUEST_REST_OVER_TAP = 5
     private const val MINUS_30_LABEL = "−30 s"
     private const val PLUS_30_LABEL = "+30 s"
     private const val SKIP_LABEL = "Skip"
 
     const val NOTIFICATION_ID = 1
+    const val REST_OVER_NOTIFICATION_ID = 2
 
     /** Added to the tap intent; the app opens the active workout when it sees it. */
     const val EXTRA_OPEN_WORKOUT = "io.github.w3irdrobot.damnyou15s.OPEN_WORKOUT"
 
-    fun ensureChannel(context: Context) {
-        val channel =
+    fun ensureChannels(context: Context) {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        val ongoing =
             NotificationChannel(
                 CHANNEL_ID,
                 "Active workout",
                 NotificationManager.IMPORTANCE_LOW,
             )
-        context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+        // High importance gives a visible heads-up banner; sound and channel
+        // vibration stay off because RestVibrator handles the alarm buzz once.
+        val restOver =
+            NotificationChannel(
+                REST_OVER_CHANNEL_ID,
+                "Rest timer",
+                NotificationManager.IMPORTANCE_HIGH,
+            ).apply {
+                setSound(null, null)
+                enableVibration(false)
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            }
+        manager.createNotificationChannel(ongoing)
+        manager.createNotificationChannel(restOver)
     }
 
     /** Shown for the moment it takes to read the workout from the database. */
@@ -59,21 +77,13 @@ object WorkoutNotification {
         context: Context,
         content: NotificationContent,
     ): Notification {
-        val tap = Intent(context, MainActivity::class.java).putExtra(EXTRA_OPEN_WORKOUT, true)
-        val tapIntent =
-            PendingIntent.getActivity(
-                context,
-                0,
-                tap,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-            )
         val builder =
             Notification
                 .Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_workout)
                 .setContentTitle(content.title)
                 .setContentText(content.text)
-                .setContentIntent(tapIntent)
+                .setContentIntent(openWorkoutIntent(context, REQUEST_OPEN_WORKOUT))
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setShowWhen(false)
@@ -90,6 +100,35 @@ object WorkoutNotification {
             )
         }
         return builder.build()
+    }
+
+    /** A dismissible heads-up alert posted once when a rest timer reaches zero. */
+    fun buildRestOver(
+        context: Context,
+        content: NotificationContent,
+    ): Notification =
+        Notification
+            .Builder(context, REST_OVER_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_workout)
+            .setContentTitle(content.title)
+            .setContentText(content.text)
+            .setContentIntent(openWorkoutIntent(context, REQUEST_REST_OVER_TAP))
+            .setCategory(Notification.CATEGORY_ALARM)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setAutoCancel(true)
+            .build()
+
+    private fun openWorkoutIntent(
+        context: Context,
+        requestCode: Int,
+    ): PendingIntent {
+        val tap = Intent(context, MainActivity::class.java).putExtra(EXTRA_OPEN_WORKOUT, true)
+        return PendingIntent.getActivity(
+            context,
+            requestCode,
+            tap,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
     }
 
     private fun restAction(
@@ -167,6 +206,20 @@ fun notificationContent(
         title = "Rest ${formatElapsed(Duration.ofSeconds(restMath.remainingSeconds(rest, now)))}",
         text = workoutLine,
         restWorkoutId = rest.workoutId,
+    )
+}
+
+/** Content for the one-shot heads-up alert when rest reaches zero. */
+fun restOverContent(workout: WorkoutWithMovements): WorkoutNotification.NotificationContent {
+    val text =
+        if (workout.movements.isEmpty()) {
+            "Time for your next set"
+        } else {
+            workoutText(workout)
+        }
+    return WorkoutNotification.NotificationContent(
+        title = "Rest over",
+        text = text,
     )
 }
 

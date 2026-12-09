@@ -113,10 +113,11 @@ class WorkoutService : Service() {
         restAlarms = RestAlarmScheduler(this)
         val vibrator = RestVibrator(this)
         restEnder =
-            RestTimerEnder(restStore, clock) {
+            RestTimerEnder(restStore, clock) { workoutId ->
                 vibrator.restOver()
+                postRestOverAlert(workoutId)
             }
-        WorkoutNotification.ensureChannel(this)
+        WorkoutNotification.ensureChannels(this)
         screenOn.value = getSystemService(PowerManager::class.java).isInteractive
         registerScreenReceiver()
         gate =
@@ -250,6 +251,7 @@ class WorkoutService : Service() {
 
         activeWorkoutId = null
         latestRest = null
+        cancelRestOverAlert()
         leftover?.let { clearRest(it.workoutId) }
 
         val stopAccepted = stopSelfResult(stopId)
@@ -284,6 +286,7 @@ class WorkoutService : Service() {
             .first()
             ?.takeIf { it.workoutId != workoutId }
             ?.let { leftover -> clearRest(leftover.workoutId) }
+        cancelRestOverAlert()
         val duration = unitSettings.defaultRestSeconds.first()
         restStore.replace(restMath.start(workoutId, duration))
     }
@@ -367,9 +370,23 @@ class WorkoutService : Service() {
      * next service clears it, so no alarm outlives the rest it was set for.
      */
     private suspend fun clearRest(workoutId: Long) {
+        cancelRestOverAlert()
         restAlarms.cancel(workoutId)
         if (scheduledAlarm?.workoutId == workoutId) scheduledAlarm = null
         restStore.clearWorkout(workoutId)
+    }
+
+    private suspend fun postRestOverAlert(workoutId: Long) {
+        val workout = repository.workout(workoutId).first()
+        if (workout == null || workout.workout.endedAt != null) return
+        val notification = WorkoutNotification.buildRestOver(this, restOverContent(workout))
+        getSystemService(NotificationManager::class.java)
+            .notify(WorkoutNotification.REST_OVER_NOTIFICATION_ID, notification)
+    }
+
+    private fun cancelRestOverAlert() {
+        getSystemService(NotificationManager::class.java)
+            .cancel(WorkoutNotification.REST_OVER_NOTIFICATION_ID)
     }
 
     private fun registerScreenReceiver() {

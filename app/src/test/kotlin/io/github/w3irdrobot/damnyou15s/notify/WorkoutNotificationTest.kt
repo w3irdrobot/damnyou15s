@@ -1,6 +1,7 @@
 package io.github.w3irdrobot.damnyou15s.notify
 
 import android.app.Notification
+import android.app.NotificationManager
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import io.github.w3irdrobot.damnyou15s.MainActivity
@@ -15,7 +16,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -254,6 +257,57 @@ class WorkoutNotificationTest {
             "No movements yet",
             notification.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString(),
         )
+
+        val tap = shadowOf(notification.contentIntent).savedIntent
+        assertEquals(MainActivity::class.java.name, tap.component?.className)
+        assertTrue(tap.getBooleanExtra(WorkoutNotification.EXTRA_OPEN_WORKOUT, false))
+    }
+
+    @Test
+    fun `rest over alert channel is high importance and silent`() {
+        WorkoutNotification.ensureChannels(context)
+
+        val channel =
+            context
+                .getSystemService(NotificationManager::class.java)
+                .getNotificationChannel(WorkoutNotification.REST_OVER_CHANNEL_ID)
+        assertEquals("Rest timer", channel.name)
+        assertEquals(NotificationManager.IMPORTANCE_HIGH, channel.importance)
+        assertNull(channel.sound)
+        assertFalse(channel.shouldVibrate())
+        assertEquals(Notification.VISIBILITY_PUBLIC, channel.lockscreenVisibility)
+    }
+
+    @Test
+    fun `rest over alert names the current movement or falls back when empty`() =
+        runBlocking {
+            val emptyWorkout = repository.startWorkout()
+            val emptyContent = restOverContent(storedWorkout(emptyWorkout))
+            assertEquals("Rest over", emptyContent.title)
+            assertEquals("Time for your next set", emptyContent.text)
+
+            val movement = addMovement(emptyWorkout, "Bench Press")
+            repeat(3) { repository.logSet(movement, SetValues.WeightReps(weightGrams = 102_058, reps = 5)) }
+            val activeContent = restOverContent(storedWorkout(emptyWorkout))
+            assertEquals("Rest over", activeContent.title)
+            assertEquals("Bench Press, 3 sets", activeContent.text)
+        }
+
+    @Test
+    fun `rest over alert is dismissible and opens the active workout`() {
+        val notification =
+            WorkoutNotification.buildRestOver(
+                context,
+                WorkoutNotification.NotificationContent("Rest over", "Bench Press, 3 sets"),
+            )
+
+        assertEquals(WorkoutNotification.REST_OVER_CHANNEL_ID, notification.channelId)
+        assertEquals(0, notification.flags and Notification.FLAG_ONGOING_EVENT)
+        assertNotEquals(0, notification.flags and Notification.FLAG_AUTO_CANCEL)
+        assertEquals(Notification.CATEGORY_ALARM, notification.category)
+        assertEquals(Notification.VISIBILITY_PUBLIC, notification.visibility)
+        assertEquals("Rest over", notification.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString())
+        assertEquals("Bench Press, 3 sets", notification.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString())
 
         val tap = shadowOf(notification.contentIntent).savedIntent
         assertEquals(MainActivity::class.java.name, tap.component?.className)
