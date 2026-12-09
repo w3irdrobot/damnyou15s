@@ -132,6 +132,22 @@ class RestTimerTest {
     }
 
     @Test
+    fun defaultRestAcceptsSixtySecondsAsOneMinute() {
+        compose.waitForText("Start workout")
+        compose.onNodeWithContentDescription("Settings").performClick()
+        compose.waitForText("REST TIMER")
+        compose.onNodeWithText("Default rest").performClick()
+        compose.waitForText("Save")
+
+        compose.replaceText("Time", "60")
+        compose.onNodeWithText("0:60").assertIsDisplayed()
+        compose.clickWhenStill(compose.onNodeWithText("Save"), withTheKeypad = true)
+        compose.waitUntil(WAIT_MILLIS) { storedDefaultRest() == 60 }
+        compose.waitUntil(WAIT_MILLIS) { compose.onAllNodes(hasText("Save")).fetchSemanticsNodes().isEmpty() }
+        compose.waitForText("1:00")
+    }
+
+    @Test
     fun reopeningAfterTheRestEndedShowsNoStaleCountdown() {
         setDefaultRestSeconds(1)
         compose.startWorkout()

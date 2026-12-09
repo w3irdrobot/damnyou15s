@@ -26,7 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import io.github.w3irdrobot.damnyou15s.format.Typed
 import io.github.w3irdrobot.damnyou15s.format.durationToDigits
-import io.github.w3irdrobot.damnyou15s.format.readDuration
+import io.github.w3irdrobot.damnyou15s.format.readRestDuration
 import io.github.w3irdrobot.damnyou15s.ui.components.AppButton
 import io.github.w3irdrobot.damnyou15s.ui.components.DigitsAsClock
 import io.github.w3irdrobot.damnyou15s.ui.components.LocalTapGuard
@@ -45,7 +45,7 @@ fun DefaultRestSheet(
     onSave: (Int) -> Unit,
 ) {
     val time = rememberTextFieldState(durationToDigits(initialSeconds))
-    val typed = readDuration(time.text.toString())
+    val typed = readRestDuration(time.text.toString())
     val seconds = (typed as? Typed.Value)?.value
     val problem = (typed as? Typed.Invalid)?.problem
     var actionTaken by remember { mutableStateOf(false) }

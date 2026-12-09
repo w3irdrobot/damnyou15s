@@ -119,6 +119,19 @@ class TypedNumbersTest {
     private val rejectedDurations =
         listOf("0", "0000", "60", "190", "16000", "1000000", "1:45", "1.5", "+5", "-5", " 5", "٥", "")
 
+    private val acceptedRestDurations =
+        acceptedDurations +
+            mapOf(
+                "60" to 60,
+                "060" to 60,
+                "0060" to 60,
+                "90" to 90,
+                "99" to 99,
+            )
+
+    private val rejectedRestDurations =
+        listOf("0", "0000", "160", "190", "10060", "16000", "1000000", "1:45", "1.5", "+5", "-5", " 5", "٥", "")
+
     @Test
     fun plainWeightsAreStoredAsTheirGrams() {
         val stored = acceptedWeights.keys.associateWith { typedWeightToGrams(it, WeightUnit.LB) }
@@ -201,6 +214,24 @@ class TypedNumbersTest {
         val accepted = rejectedDurations.filter { typedDurationSeconds(it) != null }
 
         assertEquals(emptyList<String>(), accepted)
+    }
+
+    @Test
+    fun restDurationsAcceptSixtyThroughNinetyNineBareSeconds() {
+        val read = acceptedRestDurations.keys.associateWith(::typedRestDurationSeconds)
+
+        assertEquals(acceptedRestDurations, read)
+    }
+
+    @Test
+    fun restDurationsStillRejectSixtySecondsWithMinutesOrHours() {
+        val accepted = rejectedRestDurations.filter { typedRestDurationSeconds(it) != null }
+
+        assertEquals(emptyList<String>(), accepted)
+        assertEquals(Typed.Invalid("Up to 59 seconds"), readRestDuration("160"))
+        assertEquals(Typed.Invalid("Up to 59 seconds"), readRestDuration("10060"))
+        assertEquals(Typed.Value(60), readRestDuration("60"))
+        assertEquals(Typed.Value(90), readRestDuration("90"))
     }
 
     @Test

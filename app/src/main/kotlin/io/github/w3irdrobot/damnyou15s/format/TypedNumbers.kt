@@ -70,6 +70,8 @@ fun readDistance(
 
 fun readDuration(digits: String): Typed<Int> = read(digits, typedDurationSeconds(digits), ::durationProblem)
 
+fun readRestDuration(digits: String): Typed<Int> = read(digits, typedRestDurationSeconds(digits), ::durationProblem)
+
 /** The grams for a weight typed in [unit], or null unless it is plain text for more than 0 and at most its maximum. */
 fun typedWeightToGrams(
     text: String,
@@ -148,7 +150,19 @@ private fun distanceProblem(
  * 1:45, "13000" is 1:30:00), or null unless it is more than 0 with at most 59
  * seconds, and at most 59 minutes when hours are typed.
  */
-fun typedDurationSeconds(digits: String): Int? {
+fun typedDurationSeconds(digits: String): Int? = parseDurationSeconds(digits, allowBareSecondsOverMinute = false)
+
+/**
+ * The seconds for a default rest time typed as digits that fill from the right.
+ * Like [typedDurationSeconds], except 60 to 99 seconds ("60" as 1:00, "90" as
+ * 1:30) are accepted when no hours or minutes are entered.
+ */
+fun typedRestDurationSeconds(digits: String): Int? = parseDurationSeconds(digits, allowBareSecondsOverMinute = true)
+
+private fun parseDurationSeconds(
+    digits: String,
+    allowBareSecondsOverMinute: Boolean,
+): Int? {
     if (!DURATION_TEXT.matches(digits)) {
         return null
     }
@@ -156,7 +170,9 @@ fun typedDurationSeconds(digits: String): Int? {
     val hours = clock.hours.toIntOrNull() ?: 0
     val minutes = clock.minutes.toIntOrNull() ?: 0
     val seconds = clock.seconds.toInt()
-    val areSecondsValid = seconds <= MAX_SECONDS_OR_MINUTES
+    val hasNoHoursOrMinutes = hours == 0 && minutes == 0
+    val areSecondsValid =
+        seconds <= MAX_SECONDS_OR_MINUTES || (allowBareSecondsOverMinute && hasNoHoursOrMinutes)
     val areMinutesValid = hours == 0 || minutes <= MAX_SECONDS_OR_MINUTES
     if (!areSecondsValid || !areMinutesValid) {
         return null
