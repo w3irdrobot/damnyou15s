@@ -12,6 +12,7 @@ import io.github.w3irdrobot.damnyou15s.data.UnitSettings
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
 import io.github.w3irdrobot.damnyou15s.data.readBundledMovements
 import io.github.w3irdrobot.damnyou15s.format.WeightUnit
+import io.github.w3irdrobot.damnyou15s.ui.TestViewModels
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -64,6 +65,7 @@ class MovementDetailViewModelTest {
     private lateinit var repository: WorkoutRepository
     private lateinit var pendingRestores: PendingRestores
     private lateinit var settingsFile: File
+    private val viewModels = TestViewModels()
 
     @Before
     fun setUp() {
@@ -81,6 +83,7 @@ class MovementDetailViewModelTest {
 
     @After
     fun tearDown() {
+        viewModels.clear()
         database.close()
         context.deleteDatabase(DATABASE)
         settingsFile.delete()
@@ -392,12 +395,14 @@ class MovementDetailViewModelTest {
         movementId: Long,
         settings: UnitSettings,
     ): MovementDetailViewModel =
-        MovementDetailViewModel(
-            movementId = movementId,
-            repository = repository,
-            pendingRestores = pendingRestores,
-            unitSettings = settings,
-            clock = Clock.fixed(START, ZoneOffset.UTC),
+        viewModels.add(
+            MovementDetailViewModel(
+                movementId = movementId,
+                repository = repository,
+                pendingRestores = pendingRestores,
+                unitSettings = settings,
+                clock = Clock.fixed(START, ZoneOffset.UTC),
+            ),
         )
 
     private suspend fun seededId(name: String): Long =

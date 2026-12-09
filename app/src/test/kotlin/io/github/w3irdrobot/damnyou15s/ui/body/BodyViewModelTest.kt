@@ -7,6 +7,7 @@ import io.github.w3irdrobot.damnyou15s.data.BodyWeight
 import io.github.w3irdrobot.damnyou15s.data.BodyWeightRepository
 import io.github.w3irdrobot.damnyou15s.data.UnitSettings
 import io.github.w3irdrobot.damnyou15s.format.WeightUnit
+import io.github.w3irdrobot.damnyou15s.ui.TestViewModels
 import io.github.w3irdrobot.damnyou15s.ui.components.UNDO_WINDOW
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -55,6 +56,7 @@ class BodyViewModelTest {
     private lateinit var database: AppDatabase
     private lateinit var repository: BodyWeightRepository
     private lateinit var viewModel: BodyViewModel
+    private val viewModels = TestViewModels()
     private lateinit var unitSettings: UnitSettings
     private val settingsScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
@@ -75,11 +77,12 @@ class BodyViewModelTest {
                 .build()
         repository = BodyWeightRepository(database)
         unitSettings = UnitSettings.open(folder.newFile("settings.preferences_pb"), settingsScope)
-        viewModel = BodyViewModel(repository, unitSettings, clock)
+        viewModel = viewModels.add(BodyViewModel(repository, unitSettings, clock))
     }
 
     @After
     fun tearDown() {
+        viewModels.clear()
         Dispatchers.resetMain()
         settingsScope.cancel()
         database.close()

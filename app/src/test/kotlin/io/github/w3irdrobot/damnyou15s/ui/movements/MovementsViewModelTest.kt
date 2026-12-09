@@ -9,6 +9,7 @@ import io.github.w3irdrobot.damnyou15s.data.MovementKind
 import io.github.w3irdrobot.damnyou15s.data.SetValues
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
 import io.github.w3irdrobot.damnyou15s.data.readBundledMovements
+import io.github.w3irdrobot.damnyou15s.ui.TestViewModels
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -48,6 +49,7 @@ private val START = Instant.parse("2026-12-01T23:32:00Z")
 class MovementsViewModelTest {
     private val dispatcher = UnconfinedTestDispatcher()
     private val context: Context = ApplicationProvider.getApplicationContext()
+    private val viewModels = TestViewModels()
     private lateinit var database: AppDatabase
     private lateinit var repository: WorkoutRepository
 
@@ -60,6 +62,7 @@ class MovementsViewModelTest {
 
     @After
     fun tearDown() {
+        viewModels.clear()
         database.close()
         Dispatchers.resetMain()
     }
@@ -146,7 +149,7 @@ class MovementsViewModelTest {
         past.finishWorkout(workoutId)
     }
 
-    private fun viewModel() = MovementsViewModel(repository, Clock.fixed(START, ZoneOffset.UTC))
+    private fun viewModel() = viewModels.add(MovementsViewModel(repository, Clock.fixed(START, ZoneOffset.UTC)))
 
     /** Waits for the tab's sections, which are null until the movements load. */
     private suspend fun awaitResults(viewModel: MovementsViewModel): MovementsListUiState {

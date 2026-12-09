@@ -2,9 +2,6 @@ package io.github.w3irdrobot.damnyou15s.ui.history
 
 import android.app.Application
 import android.content.Context
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.ViewModelStore
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import io.github.w3irdrobot.damnyou15s.data.AppDatabase
@@ -17,6 +14,7 @@ import io.github.w3irdrobot.damnyou15s.data.UnitSettings
 import io.github.w3irdrobot.damnyou15s.data.Workout
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
 import io.github.w3irdrobot.damnyou15s.data.readBundledMovements
+import io.github.w3irdrobot.damnyou15s.ui.TestViewModels
 import io.github.w3irdrobot.damnyou15s.ui.components.PendingUndo
 import io.github.w3irdrobot.damnyou15s.ui.components.UndoTracker
 import io.github.w3irdrobot.damnyou15s.ui.summary.StopSummaryUiState
@@ -73,6 +71,7 @@ class HistoryViewModelTest {
     private lateinit var database: AppDatabase
     private lateinit var repository: WorkoutRepository
     private lateinit var pendingRestores: PendingRestores
+    private val viewModels = TestViewModels()
 
     @Before
     fun setUp() {
@@ -92,6 +91,7 @@ class HistoryViewModelTest {
 
     @After
     fun tearDown() {
+        viewModels.clear()
         database.close()
         context.deleteDatabase(DATABASE)
         Dispatchers.resetMain()
@@ -198,7 +198,7 @@ class HistoryViewModelTest {
             val beater = benchWorkout(daysAgo = 4, SetValues.WeightReps(GRAMS_225_LB, reps = 6))
             val later = benchWorkout(daysAgo = 1, SetValues.WeightReps(GRAMS_225_LB, reps = 5))
             val scope = CoroutineScope(Dispatchers.Default)
-            val viewModel = HistoryViewModel(repository, pendingRestores, Clock.fixed(START, ZoneOffset.UTC))
+            val viewModel = historyViewModel()
             val collector = scope.launch { viewModel.uiState.collect {} }
             try {
                 awaitBadges(viewModel, mapOf(baseline to 0, beater to 1, later to 0))
@@ -226,7 +226,7 @@ class HistoryViewModelTest {
             val workoutId = benchWorkout(daysAgo = 1, SetValues.WeightReps(GRAMS_225_LB, reps = 6))
             val bench = seededId(BENCH_PRESS)
             val scope = CoroutineScope(Dispatchers.Default)
-            val viewModel = HistoryViewModel(repository, pendingRestores, Clock.fixed(START, ZoneOffset.UTC))
+            val viewModel = historyViewModel()
             val collector = scope.launch { viewModel.uiState.collect {} }
             try {
                 viewModel.deleteWorkout(workoutId)
@@ -256,7 +256,7 @@ class HistoryViewModelTest {
             val workoutId = benchWorkout(daysAgo = 1, SetValues.WeightReps(GRAMS_225_LB, reps = 6))
             val bench = seededId(BENCH_PRESS)
             val scope = CoroutineScope(Dispatchers.Default)
-            val viewModel = HistoryViewModel(repository, pendingRestores, Clock.fixed(START, ZoneOffset.UTC))
+            val viewModel = historyViewModel()
             val collector = scope.launch { viewModel.uiState.collect {} }
             try {
                 viewModel.deleteWorkout(workoutId)
@@ -280,16 +280,7 @@ class HistoryViewModelTest {
             val workoutId = benchWorkout(daysAgo = 1, SetValues.WeightReps(GRAMS_225_LB, reps = 6))
             val bench = seededId(BENCH_PRESS)
             val scope = CoroutineScope(Dispatchers.Default)
-            val store = ViewModelStore()
-            val viewModel =
-                ViewModelProvider(
-                    store,
-                    object : ViewModelProvider.Factory {
-                        @Suppress("UNCHECKED_CAST")
-                        override fun <T : ViewModel> create(modelClass: Class<T>): T =
-                            HistoryViewModel(repository, pendingRestores, Clock.fixed(START, ZoneOffset.UTC)) as T
-                    },
-                )[HistoryViewModel::class.java]
+            val viewModel = historyViewModel()
             val collector = scope.launch { viewModel.uiState.collect {} }
             try {
                 viewModel.deleteWorkout(workoutId)
@@ -297,7 +288,7 @@ class HistoryViewModelTest {
                 assertTrue(pendingRestores.covers(bench))
 
                 // Leaving History for good ends the offer, so the lock goes with it.
-                store.clear()
+                viewModels.clear()
                 assertFalse(pendingRestores.covers(bench))
             } finally {
                 collector.cancel()
@@ -313,7 +304,7 @@ class HistoryViewModelTest {
             val bench = seededId(BENCH_PRESS)
             val plank = seededId(PLANK)
             val scope = CoroutineScope(Dispatchers.Default)
-            val viewModel = HistoryViewModel(repository, pendingRestores, Clock.fixed(START, ZoneOffset.UTC))
+            val viewModel = historyViewModel()
             val collector = scope.launch { viewModel.uiState.collect {} }
             try {
                 viewModel.deleteWorkout(benchWorkoutId)
@@ -343,7 +334,7 @@ class HistoryViewModelTest {
             val workoutId = finishedWorkout(daysAgo = 1, BICYCLING, SetValues.Distance(MM_2_MI, durationSeconds = 900))
             val bicycling = seededId(BICYCLING)
             val scope = CoroutineScope(Dispatchers.Default)
-            val viewModel = HistoryViewModel(repository, pendingRestores, Clock.fixed(START, ZoneOffset.UTC))
+            val viewModel = historyViewModel()
             val collector = scope.launch { viewModel.uiState.collect {} }
             try {
                 viewModel.deleteWorkout(workoutId)
@@ -490,12 +481,14 @@ class HistoryViewModelTest {
         val scope = CoroutineScope(Dispatchers.Default)
         val settingsFile = File.createTempFile("detail-settings", ".preferences_pb")
         val viewModel =
-            WorkoutDetailViewModel(
-                workoutId = workoutId,
-                repository = repository,
-                pendingRestores = pendingRestores,
-                unitSettings = UnitSettings.open(settingsFile, scope),
-                clock = Clock.fixed(START, ZoneOffset.UTC),
+            viewModels.add(
+                WorkoutDetailViewModel(
+                    workoutId = workoutId,
+                    repository = repository,
+                    pendingRestores = pendingRestores,
+                    unitSettings = UnitSettings.open(settingsFile, scope),
+                    clock = Clock.fixed(START, ZoneOffset.UTC),
+                ),
             )
         val collector = scope.launch { viewModel.uiState.collect {} }
         try {
@@ -516,11 +509,13 @@ class HistoryViewModelTest {
         val scope = CoroutineScope(Dispatchers.Default)
         val settingsFile = File.createTempFile("summary-settings", ".preferences_pb")
         val viewModel =
-            StopSummaryViewModel(
-                workoutId = workoutId,
-                repository = repository,
-                unitSettings = UnitSettings.open(settingsFile, scope),
-                clock = Clock.fixed(START, ZoneOffset.UTC),
+            viewModels.add(
+                StopSummaryViewModel(
+                    workoutId = workoutId,
+                    repository = repository,
+                    unitSettings = UnitSettings.open(settingsFile, scope),
+                    clock = Clock.fixed(START, ZoneOffset.UTC),
+                ),
             )
         val collector = scope.launch { viewModel.uiState.collect {} }
         try {
@@ -540,7 +535,7 @@ class HistoryViewModelTest {
     /** Waits for the history to load, which is Loading until the list is read. */
     private suspend fun awaitHistory(): HistoryUiState.Workouts {
         val scope = CoroutineScope(Dispatchers.Default)
-        val viewModel = HistoryViewModel(repository, pendingRestores, Clock.fixed(START, ZoneOffset.UTC))
+        val viewModel = historyViewModel()
         val collector = scope.launch { viewModel.uiState.collect {} }
         try {
             val deadline = System.currentTimeMillis() + 5_000
@@ -553,6 +548,9 @@ class HistoryViewModelTest {
             collector.cancel()
         }
     }
+
+    private fun historyViewModel() =
+        viewModels.add(HistoryViewModel(repository, pendingRestores, Clock.fixed(START, ZoneOffset.UTC)))
 
     private suspend fun seededId(name: String): Long =
         repository.movements

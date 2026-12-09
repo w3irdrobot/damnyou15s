@@ -9,6 +9,7 @@ import io.github.w3irdrobot.damnyou15s.data.SetValues
 import io.github.w3irdrobot.damnyou15s.data.UnitSettings
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
 import io.github.w3irdrobot.damnyou15s.data.readBundledMovements
+import io.github.w3irdrobot.damnyou15s.ui.TestViewModels
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -50,6 +51,7 @@ class StopSummaryViewModelTest {
     private lateinit var database: AppDatabase
     private lateinit var repository: WorkoutRepository
     private lateinit var settingsFile: File
+    private val viewModels = TestViewModels()
 
     @Before
     fun setUp() {
@@ -69,6 +71,7 @@ class StopSummaryViewModelTest {
 
     @After
     fun tearDown() {
+        viewModels.clear()
         database.close()
         context.deleteDatabase(DATABASE)
         settingsFile.delete()
@@ -144,11 +147,13 @@ class StopSummaryViewModelTest {
         workoutId: Long,
         scope: CoroutineScope,
     ): StopSummaryViewModel =
-        StopSummaryViewModel(
-            workoutId = workoutId,
-            repository = repository,
-            unitSettings = UnitSettings.open(settingsFile, scope),
-            clock = Clock.fixed(START, ZoneOffset.UTC),
+        viewModels.add(
+            StopSummaryViewModel(
+                workoutId = workoutId,
+                repository = repository,
+                unitSettings = UnitSettings.open(settingsFile, scope),
+                clock = Clock.fixed(START, ZoneOffset.UTC),
+            ),
         )
 
     private suspend fun seededId(name: String): Long =

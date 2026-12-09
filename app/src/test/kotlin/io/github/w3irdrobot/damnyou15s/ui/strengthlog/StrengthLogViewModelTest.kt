@@ -2,7 +2,6 @@ package io.github.w3irdrobot.damnyou15s.ui.strengthlog
 
 import android.app.Application
 import android.net.Uri
-import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import io.github.w3irdrobot.damnyou15s.data.AppDatabase
@@ -14,6 +13,7 @@ import io.github.w3irdrobot.damnyou15s.data.strengthlog.StrengthLogFile
 import io.github.w3irdrobot.damnyou15s.data.strengthlog.StrengthLogRepository
 import io.github.w3irdrobot.damnyou15s.data.strengthlog.readStrengthLog
 import io.github.w3irdrobot.damnyou15s.format.WeightUnit
+import io.github.w3irdrobot.damnyou15s.ui.TestViewModels
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -53,6 +53,7 @@ class StrengthLogViewModelTest {
     private lateinit var database: AppDatabase
     private lateinit var repository: StrengthLogRepository
     private lateinit var viewModel: StrengthLogViewModel
+    private val viewModels = TestViewModels()
 
     @Before
     fun setUp() {
@@ -62,12 +63,12 @@ class StrengthLogViewModelTest {
         database = Room.databaseBuilder(context, AppDatabase::class.java, databaseFile.absolutePath).build()
         repository = StrengthLogRepository(database) { readBundledMovements(context.assets) }
         val units = UnitSettings.open(folder.newFile("settings.preferences_pb"), settingsScope)
-        viewModel = StrengthLogViewModel(repository, units, context.contentResolver)
+        viewModel = viewModels.add(StrengthLogViewModel(repository, units, context.contentResolver))
     }
 
     @After
     fun tearDown() {
-        viewModel.viewModelScope.cancel()
+        viewModels.clear()
         settingsScope.cancel()
         database.close()
         Dispatchers.resetMain()

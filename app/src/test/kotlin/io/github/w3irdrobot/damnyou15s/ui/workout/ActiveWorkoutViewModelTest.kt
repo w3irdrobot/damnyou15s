@@ -4,9 +4,6 @@ import android.app.Application
 import android.content.Context
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.snapshots.Snapshot
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.ViewModelStore
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import io.github.w3irdrobot.damnyou15s.data.AppDatabase
@@ -21,6 +18,7 @@ import io.github.w3irdrobot.damnyou15s.data.Workout
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
 import io.github.w3irdrobot.damnyou15s.data.readBundledMovements
 import io.github.w3irdrobot.damnyou15s.notify.RestTimerController
+import io.github.w3irdrobot.damnyou15s.ui.TestViewModels
 import io.github.w3irdrobot.damnyou15s.ui.components.UndoTracker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -75,6 +73,7 @@ class ActiveWorkoutViewModelTest {
     private lateinit var pendingRestores: PendingRestores
     private lateinit var settingsFile: File
     private lateinit var restTimerFile: File
+    private val viewModels = TestViewModels()
 
     @Before
     fun setUp() {
@@ -96,6 +95,7 @@ class ActiveWorkoutViewModelTest {
 
     @After
     fun tearDown() {
+        viewModels.clear()
         database.close()
         context.deleteDatabase(DATABASE)
         settingsFile.delete()
@@ -666,15 +666,7 @@ class ActiveWorkoutViewModelTest {
             repository.logSet(bench, SetValues.WeightReps(GRAMS_135_LB, reps = 10))
             val benchId = seededId(BENCH_PRESS)
             val scope = collectorScope()
-            val store = ViewModelStore()
-            val viewModel =
-                ViewModelProvider(
-                    store,
-                    object : ViewModelProvider.Factory {
-                        @Suppress("UNCHECKED_CAST")
-                        override fun <T : ViewModel> create(modelClass: Class<T>): T = viewModel(scope) as T
-                    },
-                )[ActiveWorkoutViewModel::class.java]
+            val viewModel = viewModel(scope)
             val collector = scope.launch { viewModel.uiState.collect {} }
 
             val set = awaitMovement(viewModel, bench).sets.single()
@@ -683,7 +675,7 @@ class ActiveWorkoutViewModelTest {
             assertTrue(pendingRestores.covers(benchId))
 
             // Leaving the workout for good ends the offer, so the lock goes with it.
-            store.clear()
+            viewModels.clear()
             assertFalse(pendingRestores.covers(benchId))
             collector.cancel()
         }
@@ -765,12 +757,14 @@ class ActiveWorkoutViewModelTest {
     private fun viewModel(scope: kotlinx.coroutines.CoroutineScope): ActiveWorkoutViewModel {
         val settings = UnitSettings.open(settingsFile, scope)
         val restTimer = RestTimerController(context, RestTimerStore.open(restTimerFile, scope))
-        return ActiveWorkoutViewModel(
-            repository,
-            settings,
-            restTimer,
-            pendingRestores,
-            Clock.fixed(START, ZoneOffset.UTC),
+        return viewModels.add(
+            ActiveWorkoutViewModel(
+                repository,
+                settings,
+                restTimer,
+                pendingRestores,
+                Clock.fixed(START, ZoneOffset.UTC),
+            ),
         )
     }
 

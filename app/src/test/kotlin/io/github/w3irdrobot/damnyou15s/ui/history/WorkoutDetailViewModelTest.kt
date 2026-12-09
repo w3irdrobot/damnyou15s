@@ -2,9 +2,6 @@ package io.github.w3irdrobot.damnyou15s.ui.history
 
 import android.app.Application
 import android.content.Context
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.ViewModelStore
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import io.github.w3irdrobot.damnyou15s.data.AppDatabase
@@ -16,6 +13,7 @@ import io.github.w3irdrobot.damnyou15s.data.SetValues
 import io.github.w3irdrobot.damnyou15s.data.UnitSettings
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
 import io.github.w3irdrobot.damnyou15s.data.readBundledMovements
+import io.github.w3irdrobot.damnyou15s.ui.TestViewModels
 import io.github.w3irdrobot.damnyou15s.ui.components.UndoTracker
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -65,6 +63,7 @@ class WorkoutDetailViewModelTest {
     private lateinit var repository: WorkoutRepository
     private lateinit var pendingRestores: PendingRestores
     private lateinit var settingsFile: File
+    private val viewModels = TestViewModels()
 
     @Before
     fun setUp() {
@@ -85,6 +84,7 @@ class WorkoutDetailViewModelTest {
 
     @After
     fun tearDown() {
+        viewModels.clear()
         database.close()
         context.deleteDatabase(DATABASE)
         settingsFile.delete()
@@ -217,15 +217,7 @@ class WorkoutDetailViewModelTest {
             val workoutId = seededBenchWorkout()
             val benchId = seededId(BENCH_PRESS)
             val scope = CoroutineScope(Dispatchers.Default)
-            val store = ViewModelStore()
-            val viewModel =
-                ViewModelProvider(
-                    store,
-                    object : ViewModelProvider.Factory {
-                        @Suppress("UNCHECKED_CAST")
-                        override fun <T : ViewModel> create(modelClass: Class<T>): T = viewModel(workoutId, scope) as T
-                    },
-                )[WorkoutDetailViewModel::class.java]
+            val viewModel = viewModel(workoutId, scope)
             val collector = scope.launch { viewModel.uiState.collect {} }
             try {
                 val set = awaitSets(viewModel, BENCH_PRESS, count = 1).single()
@@ -234,7 +226,7 @@ class WorkoutDetailViewModelTest {
                 assertTrue(pendingRestores.covers(benchId))
 
                 // Leaving the screen clears the view model, which ends the offer.
-                store.clear()
+                viewModels.clear()
 
                 assertFalse(pendingRestores.covers(benchId))
             } finally {
@@ -389,12 +381,14 @@ class WorkoutDetailViewModelTest {
         workoutId: Long,
         scope: CoroutineScope,
     ): WorkoutDetailViewModel =
-        WorkoutDetailViewModel(
-            workoutId = workoutId,
-            repository = repository,
-            pendingRestores = pendingRestores,
-            unitSettings = UnitSettings.open(settingsFile, scope),
-            clock = Clock.fixed(START, ZoneOffset.UTC),
+        viewModels.add(
+            WorkoutDetailViewModel(
+                workoutId = workoutId,
+                repository = repository,
+                pendingRestores = pendingRestores,
+                unitSettings = UnitSettings.open(settingsFile, scope),
+                clock = Clock.fixed(START, ZoneOffset.UTC),
+            ),
         )
 
     private suspend fun seededId(name: String): Long =
