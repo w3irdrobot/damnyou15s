@@ -479,6 +479,20 @@ Added during slice 007:
   saved with a time after now. Whole body weights read without a decimal
   ("200 lb"), as D-025 says for weights.
 
+Added during slice 008 (PM calls):
+
+- A movement's kind can't change while a pending Undo could bring its sets
+  back; its kind selector stays hidden until the offer ends. A restore is
+  always exact, never partial. The distance scale never blocks a restore.
+- A Logged row's date is the latest finished workout in which the movement has
+  at least one set. A movement only added to a workout still ranks in picker
+  recents (slice 002), but doesn't move its Logged date.
+- A movement with both bodyweight and weighted sets charts added weight, and
+  its header reads "0 lb" when the latest session was bodyweight only (D-018,
+  the slice 007 addendum).
+- The "nothing to chart" note keeps the frame's copy ("without a distance or
+  time"), even for a distance movement logged with time only.
+
 **Why:** A frame sweep before slice 001 found these gaps and
 contradictions; leaving them to each builder would get them decided several
 different ways. Proposed by the PM, and Alex did not object.

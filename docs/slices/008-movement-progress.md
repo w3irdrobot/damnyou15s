@@ -1,6 +1,6 @@
 ---
 id: "008"
-status: in_progress
+status: done
 depends_on: ["002", "007"]
 blockers: []
 ---
@@ -76,4 +76,41 @@ frame's screen and compare them with the frames.
 
 ## Results
 
-Not started.
+Done 2026-12-09, merged to `master` as ten signed commits, "Read a movement's
+whole history with its workout dates" through "Date a Logged row by the last
+workout that logged a set" (`c62868d`). Implementer Maple GLM 5.3, reviewer
+Claude Opus 5.5 (three rounds), then a rebase onto slice 015 with a read-only
+integration review. Final review by Codex gpt-6.2-sol: FAIL on one bug, fixed
+and re-checked, PASS at `c62868d`. Evidence is in the PM's git-ignored
+`.pm/evidence/008/`.
+
+- The Movements tab (search, Logged with its last-done date, All movements,
+  "+" to create) and a page per movement for all three kinds: top-set chart
+  (one point per session), the single best-set record from slice 007, and a
+  session list that opens the workout. The header, the record, and the
+  sessions were compared with Room in lb/mi and kg/km.
+- The kind selector works only before a movement's first set (Room
+  transaction check), and the create sheet's "You can change this until the
+  first set is logged." line is back.
+- A movement's kind is locked while a pending Undo covers its sets. The lock
+  ends with every way an offer ends (Undo after the restore, the ~4 s window,
+  a newer offer, `onCleared`). On the emulator, Undo restored `Workout` and
+  `SetEntry` rows exactly, and the selector came back after the window.
+- Final review bug: a workout where a movement was added with no sets moved
+  that movement's Logged date. It now counts only workouts with a set
+  (`MovementsViewModelTest.aLaterAddWithoutSetsDoesNotChangeALoggedRowDay`).
+- `check` at head: 427 unit tests, 0 failures. API 35 instrumented: no single
+  run passed all 157 tests on the loaded machine. In the final reviewer's full
+  run, 151 passed, 2 timed out, and 4 lost their test process after the host's
+  adb connection closed (no app crash in logcat). All six passed when run
+  alone, and every test passed at least once at head.
+- `DoubleTapTest.doubleTapOnCreateBelowTheResultsOpensTheSheetAndAddsNothingElse`
+  is flaky in the test, not the app: the taps can land on the keyboard's space
+  bar. It passed 5/5 at head and 4/5 on `master` in the same session.
+
+Notes, not fixed: a movement whose only sets are in the active workout shows
+under Logged with no date until the workout ends; the kind selector is about
+2 dp shorter than the frame; long histories get wide y-axis steps from slice
+009's chart; Gradle exits 0 when the device run reports fewer tests than
+expected, so device counts come from the XML. Not checked: API 26, large
+font, the feel on the phone.
