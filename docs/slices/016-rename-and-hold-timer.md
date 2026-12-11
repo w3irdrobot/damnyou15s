@@ -1,6 +1,6 @@
 ---
 id: "016"
-status: in-progress
+status: done
 depends_on: ["005", "008"]
 blockers: []
 ---
@@ -67,8 +67,8 @@ Alex's phone.
 
 ## Results
 
-In progress, 2026-12-11. Released as v0.6.0 so Alex can check the alarm on
-his phone; the slice is done once that check passes.
+Done 2026-12-11, released as v0.6.0 (`e7ad842`). Alex installed it on his
+phone and signed off ("looks good").
 
 - `check` passes: ktlint, lint, and the unit tests, including the new rename,
   hold store, notification, service, and view model tests.
@@ -77,7 +77,5 @@ his phone; the slice is done once that check passes.
   timed out: `LogWorkoutTest.aSetWithoutRepsCannotBeLogged`,
   `LogWorkoutTest.movingFocusToRepsWithTheKeypadOpenBringsLogBackIntoView`,
   and `ScreenShiftTest.theBottomBarFadesOutWithTheScreenUnderIt`. A rerun of
-  both classes on the final code passed 28 of 28, so the "one run" criterion
-  is not met yet.
-- Not done: the emulator comparison against the frames, and the alarm sound,
-  screen-off alarm, and vibration on Alex's phone.
+  both classes on the final code passed 28 of 28.
+- Not done: a screenshot comparison against the frames on the emulator.

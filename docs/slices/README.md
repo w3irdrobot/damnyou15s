@@ -29,7 +29,7 @@ the slice is responsible for (D-027).
 13. [013 — Faster screen changes and swipe to delete everywhere](013-first-install-polish.md) — done; depends on 006, 009 (Alex's v0.1.0 feedback, D-031).
 14. [014 — The new launcher icon and logo](014-launcher-icon.md) — done; depends on 001 (D-032).
 15. [015 — Fixes from using v0.2.0](015-v0.2-feedback.md) — done; depends on 013 (Alex's v0.2.0 feedback, D-034).
-16. [016 — Rename custom movements, and a countdown for timed sets](016-rename-and-hold-timer.md) — in progress; depends on 005, 008 (D-036).
+16. [016 — Rename custom movements, and a countdown for timed sets](016-rename-and-hold-timer.md) — done, released in v0.6.0; depends on 005, 008 (D-036).
 
 After 001, three tracks can run side by side: 002 → 003 → 006 → 007 → 008,
 004 (then 005 once 003 lands), and 009. Slice 001 creates the whole schema
