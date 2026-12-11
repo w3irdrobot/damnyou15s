@@ -52,12 +52,6 @@ fun NewMovementSheet(
 ) {
     var name by rememberSaveable { mutableStateOf(initialName) }
     var kind by rememberSaveable { mutableStateOf(MovementKind.WEIGHT_REPS) }
-    val duplicateMessage: (@Composable () -> Unit)? =
-        if (duplicate) {
-            { Text("A movement with that name already exists.") }
-        } else {
-            null
-        }
     val sheetState =
         rememberBottomSheetState(
             initialValue = SheetValue.Hidden,
@@ -81,25 +75,13 @@ fun NewMovementSheet(
             verticalArrangement = Arrangement.spacedBy(Spacing.s3),
         ) {
             Text("New movement", Modifier.padding(start = Spacing.s1), style = MaterialTheme.typography.titleLarge)
-            TextField(
-                value = name,
+            MovementNameField(
+                name = name,
+                duplicate = duplicate,
                 onValueChange = {
                     name = it
                     onEdit()
                 },
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text("Name") },
-                shape = RoundedCornerShape(topStart = Radius.md, topEnd = Radius.md),
-                singleLine = true,
-                isError = duplicate,
-                supportingText = duplicateMessage,
-                colors =
-                    TextFieldDefaults.colors(
-                        focusedContainerColor = Palette.surfaceHigh,
-                        unfocusedContainerColor = Palette.surfaceHigh,
-                        errorContainerColor = Palette.surfaceHigh,
-                        unfocusedIndicatorColor = Palette.outlineStrong,
-                    ),
             )
             KindChoice(kind, onChoice = { kind = it })
             Text(
@@ -121,4 +103,37 @@ fun NewMovementSheet(
             }
         }
     }
+}
+
+/** The movement name field the create and rename sheets share, with the duplicate-name error. */
+@Composable
+internal fun MovementNameField(
+    name: String,
+    duplicate: Boolean,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val duplicateMessage: (@Composable () -> Unit)? =
+        if (duplicate) {
+            { Text("A movement with that name already exists.") }
+        } else {
+            null
+        }
+    TextField(
+        value = name,
+        onValueChange = onValueChange,
+        modifier = modifier.fillMaxWidth(),
+        label = { Text("Name") },
+        shape = RoundedCornerShape(topStart = Radius.md, topEnd = Radius.md),
+        singleLine = true,
+        isError = duplicate,
+        supportingText = duplicateMessage,
+        colors =
+            TextFieldDefaults.colors(
+                focusedContainerColor = Palette.surfaceHigh,
+                unfocusedContainerColor = Palette.surfaceHigh,
+                errorContainerColor = Palette.surfaceHigh,
+                unfocusedIndicatorColor = Palette.outlineStrong,
+            ),
+    )
 }

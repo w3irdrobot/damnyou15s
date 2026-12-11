@@ -58,6 +58,29 @@ class WorkoutRepository(
         return movementDao.setKind(movementId, kind, scale)
     }
 
+    /**
+     * Renames a movement the user created (D-036), checking the new name
+     * against every other movement the way creating one does. Built-in
+     * movements keep their names so the StrengthLog import keeps matching
+     * them.
+     */
+    suspend fun renameMovement(
+        movementId: Long,
+        name: String,
+    ): RenameResult {
+        require(name.isNotBlank())
+        return database.withTransaction {
+            if (movementDao.namesOtherThan(movementId).any { isSameMovementName(it, name) }) {
+                return@withTransaction RenameResult.DUPLICATE
+            }
+            if (movementDao.renameCustom(movementId, name.normalizedMovementName()) == 1) {
+                RenameResult.RENAMED
+            } else {
+                RenameResult.NOT_RENAMED
+            }
+        }
+    }
+
     fun workout(id: Long): Flow<WorkoutWithMovements?> = workoutDao.observeWorkout(id)
 
     /** Starts a workout unless one is running; returns the running one's id either way. */
@@ -242,4 +265,15 @@ enum class TimesCheck {
 
     /** A time lands after now. */
     IN_THE_FUTURE,
+}
+
+/** What [WorkoutRepository.renameMovement] did. */
+enum class RenameResult {
+    RENAMED,
+
+    /** Another movement already has the name. */
+    DUPLICATE,
+
+    /** The movement is gone or built in. */
+    NOT_RENAMED,
 }

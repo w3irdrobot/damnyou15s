@@ -6,6 +6,7 @@ import io.github.w3irdrobot.damnyou15s.data.Movement
 import io.github.w3irdrobot.damnyou15s.data.MovementHistorySet
 import io.github.w3irdrobot.damnyou15s.data.MovementKind
 import io.github.w3irdrobot.damnyou15s.data.PendingRestores
+import io.github.w3irdrobot.damnyou15s.data.RenameResult
 import io.github.w3irdrobot.damnyou15s.data.UnitSettings
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
 import io.github.w3irdrobot.damnyou15s.format.DisplayUnits
@@ -15,8 +16,11 @@ import io.github.w3irdrobot.damnyou15s.format.recordValue
 import io.github.w3irdrobot.damnyou15s.format.setCount
 import io.github.w3irdrobot.damnyou15s.format.setsSummary
 import io.github.w3irdrobot.damnyou15s.records.Records
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -58,6 +62,8 @@ data class MovementDetailUiState(
     val sessions: List<SessionRow>,
     /** Whether the LOGGED AS selector shows: the movement has no sets yet. */
     val canChangeKind: Boolean,
+    /** Whether the page offers Rename: only movements the user created (D-036). */
+    val canRename: Boolean,
 )
 
 private const val STOP_TIMEOUT_MILLIS = 5_000L
@@ -109,6 +115,31 @@ class MovementDetailViewModel(
     fun setKind(kind: MovementKind) {
         viewModelScope.launch { repository.setMovementKind(movementId, kind) }
     }
+
+    private var renameJob: Job? = null
+    private val mutableDuplicateName = MutableStateFlow(false)
+
+    /** Whether the last rename was refused because another movement has the name. */
+    val duplicateName: StateFlow<Boolean> = mutableDuplicateName.asStateFlow()
+
+    fun clearDuplicateName() {
+        mutableDuplicateName.value = false
+    }
+
+    /** Renames the movement, calling [onDone] unless another movement has the name. */
+    fun rename(
+        name: String,
+        onDone: () -> Unit,
+    ) {
+        if (renameJob?.isActive == true || name.isBlank()) return
+        renameJob =
+            viewModelScope.launch {
+                when (repository.renameMovement(movementId, name)) {
+                    RenameResult.DUPLICATE -> mutableDuplicateName.value = true
+                    RenameResult.RENAMED, RenameResult.NOT_RENAMED -> onDone()
+                }
+            }
+    }
 }
 
 /**
@@ -152,6 +183,7 @@ internal fun toDetail(
                 )
             },
         canChangeKind = history.isEmpty() && !kindLocked,
+        canRename = movement.isCustom,
     )
 }
 

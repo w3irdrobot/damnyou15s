@@ -126,7 +126,8 @@ app's seed data maps `category: cardio` to the distance kind and everything else
 to weight × reps, with a short hand-maintained override list for holds such as
 planks. A movement's kind can be changed by the user until it has logged sets.
 Custom movements can be added with a name and a kind; the StrengthLog import
-uses the same path for names it cannot match.
+uses the same path for names it cannot match. A custom movement can be renamed
+from its page; built-in names stay fixed (D-036).
 
 The picker is a search box over the list with recently and frequently used
 movements first.

@@ -19,6 +19,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -28,6 +31,7 @@ import io.github.w3irdrobot.damnyou15s.ui.components.AppTopBar
 import io.github.w3irdrobot.damnyou15s.ui.components.KIND_CHANGE_HINT
 import io.github.w3irdrobot.damnyou15s.ui.components.KindChoice
 import io.github.w3irdrobot.damnyou15s.ui.components.LineChart
+import io.github.w3irdrobot.damnyou15s.ui.components.MovementPageMenu
 import io.github.w3irdrobot.damnyou15s.ui.components.SectionLabel
 import io.github.w3irdrobot.damnyou15s.ui.theme.Palette
 import io.github.w3irdrobot.damnyou15s.ui.theme.Radius
@@ -56,9 +60,18 @@ fun MovementDetailScreen(
     onOpenWorkout: (workoutId: Long) -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val duplicateName by viewModel.duplicateName.collectAsStateWithLifecycle()
+    var renaming by rememberSaveable { mutableStateOf(false) }
     val state = uiState
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-        AppTopBar(title = state?.name.orEmpty(), onBack = onBack)
+        AppTopBar(title = state?.name.orEmpty(), onBack = onBack) {
+            if (state?.canRename == true) {
+                MovementPageMenu(onRename = {
+                    viewModel.clearDuplicateName()
+                    renaming = true
+                })
+            }
+        }
         when {
             state == null -> {
                 // Nothing to draw until the database answers.
@@ -72,6 +85,15 @@ fun MovementDetailScreen(
                 ProgressList(state, zone, onOpenWorkout)
             }
         }
+    }
+    if (renaming && state != null) {
+        RenameMovementSheet(
+            currentName = state.name,
+            duplicate = duplicateName,
+            onEdit = viewModel::clearDuplicateName,
+            onDismiss = { renaming = false },
+            onSave = { name -> viewModel.rename(name, onDone = { renaming = false }) },
+        )
     }
 }
 

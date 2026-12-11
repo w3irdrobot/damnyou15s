@@ -125,6 +125,27 @@ fun MovementMenu(
     }
 }
 
+/** The movement page's menu for a movement the user created: Rename (D-036). */
+@Composable
+fun MovementPageMenu(
+    onRename: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    Box(modifier) {
+        OverflowButton(label = "Movement actions", expanded = expanded, onExpanded = { expanded = true })
+        OverflowMenu(expanded = expanded, onDismissRequest = { expanded = false }, width = MOVEMENT_MENU_WIDTH) {
+            OverflowItem(
+                label = "Rename",
+                onClick = {
+                    expanded = false
+                    onRename()
+                },
+            )
+        }
+    }
+}
+
 /** The workout detail menu from the frames: edit times, edit note, delete the workout. */
 @Composable
 fun WorkoutMenu(

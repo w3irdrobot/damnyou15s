@@ -97,6 +97,16 @@ abstract class MovementDao {
         scale: DistanceScale,
     )
 
+    @Query("SELECT name FROM Movement WHERE id != :movementId")
+    abstract suspend fun namesOtherThan(movementId: Long): List<String>
+
+    /** Renames a custom movement; built-in names stay fixed. Returns the rows changed. */
+    @Query("UPDATE Movement SET name = :name WHERE id = :movementId AND isCustom = 1")
+    abstract suspend fun renameCustom(
+        movementId: Long,
+        name: String,
+    ): Int
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     abstract suspend fun insertBuiltins(movements: List<Movement>)
 
