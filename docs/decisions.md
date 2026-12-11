@@ -696,3 +696,45 @@ screen should not dim out mid-workout while the app is open.
 **Tradeoff:** Two notifications exist briefly between rest-over and the next
 set (the ongoing tracker in the silent section and the dismissible heads-up
 alert).
+
+## D-036 — Rename custom movements; a countdown timer for timed sets
+
+Accepted: 2026-12-10
+
+**Choice:** Two additions Alex asked for after v0.4.0:
+
+- A movement Alex created can be renamed from its movement page: the top
+  bar's menu has Rename, which opens a sheet laid out like the create sheet.
+  The new name is normalized and checked against every other movement the
+  way creating one is; changing only its own case is allowed. Built-in
+  movements keep their names and have no menu.
+- A timed set has a countdown, like the Clock app's timer (frames
+  `Co5BqqvqPe`, `AC9VW3BUo4`, `KjG623pjb9`, `jWtAwaU-kM`). A tonal Start
+  beside the Time field counts down from the field's value and is disabled
+  while the field is blank or invalid. Starting it ends any running rest.
+  While it counts, the card shows the time left of the target over a draining
+  bar, with Pause (Resume once paused) and Done; Done before zero stops it
+  and puts the time actually held in the Time field (shown time left and
+  time held always add up to the target). At zero the phone plays its alarm
+  sound on the alarm stream, looped, with a repeating vibration, until
+  Silence, logging the set, swiping the alert away, or a minute passes. The
+  workout notification shows "Plank 1:12" with Pause and Done while it
+  counts, "Plank 1:12 paused" with Resume and Done while paused, and at zero
+  a high-importance alert (`hold_over`, "Timed set timer") reads "Plank ·
+  time's up" over "1:45 held. Tap to log set 3." with Silence.
+- The countdown is owned like the rest timer (D-033): the service is its only
+  writer, it is stored in the rest timer's DataStore file under its own keys,
+  and an exact alarm wakes the service at zero with the screen off. A hold
+  stored as ringing that no running service is ringing for (the service
+  died mid-ring) is cleared rather than shown.
+
+**Why:** Alex wanted to fix the names of movements he made (typos, better
+names) and to time planks and hangs without a second app. He asked for a
+noise as well as a buzz at zero, "kinda like the timer in the clock app", and
+approved the frames on 2026-12-10. Built-in names stay fixed so the
+StrengthLog import keeps matching them. Done names what the button does
+without a second "Stop" beside the workout's Stop.
+
+**Tradeoff:** The alarm sound plays even with the ringer on silent, as the
+Clock app's does. Sound and the screen-off alarm are unverified until Alex's
+phone.

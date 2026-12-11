@@ -1,6 +1,6 @@
 # Frame snapshot
 
-These are a snapshot of the 42 approved (`ready_for_dev`) frames, taken 2026-12-01 from <https://doop.design/c/TxQxAqXa8c>, for builders without Doop access. Each frame is the canvas's own PNG render at 2x (780×1688 px for a 390×844 dp screen), downloaded from `https://doop.design/i/<id>.png?scale=2`. The PNGs are for looking at; exact values come from the live canvas (`get_frame`, `get_tokens`) and the token table in [../ui-handoff.md](../ui-handoff.md). The canvas remains the source of truth. HTML copies were left out because the only way to get them here was to retype them, which could not be checked.
+These are a snapshot of the 42 approved (`ready_for_dev`) frames, taken 2026-12-01 (plus the four timed set timer frames Alex approved on 2026-12-10 for D-036) from <https://doop.design/c/TxQxAqXa8c>, for builders without Doop access. Each frame is the canvas's own PNG render at 2x (780×1688 px for a 390×844 dp screen), downloaded from `https://doop.design/i/<id>.png?scale=2`. The PNGs are for looking at; exact values come from the live canvas (`get_frame`, `get_tokens`) and the token table in [../ui-handoff.md](../ui-handoff.md). The canvas remains the source of truth. HTML copies were left out because the only way to get them here was to retype them, which could not be checked.
 
 ## Active workout
 
@@ -18,6 +18,9 @@ These are a snapshot of the 42 approved (`ready_for_dev`) frames, taken 2026-12-
 | `44mVv0Hn71` | Active workout · Stop confirmation | `44mVv0Hn71.png` |
 | `9U-_WaC0og` | Active workout · swipe left to delete a set (mid-swipe) | `9U-_WaC0og.png` |
 | `FEnQTQUdP-` | Active workout · set deleted by swipe, Undo offered | `FEnQTQUdP-.png` |
+| `Co5BqqvqPe` | Timed set timer · ready to start (D-036) | `Co5BqqvqPe.png` |
+| `AC9VW3BUo4` | Timed set timer · counting down (D-036) | `AC9VW3BUo4.png` |
+| `KjG623pjb9` | Timed set timer · time's up, ringing (D-036) | `KjG623pjb9.png` |
 
 ## Movement picker
 
@@ -98,3 +101,4 @@ These are a snapshot of the 42 approved (`ready_for_dev`) frames, taken 2026-12-
 | Frame id | Frame name | Files |
 | --- | --- | --- |
 | `toAWRHGvVU` | Workout notification · what it says in each state | `toAWRHGvVU.png` |
+| `jWtAwaU-kM` | Timed set timer · notifications (D-036) | `jWtAwaU-kM.png` |
