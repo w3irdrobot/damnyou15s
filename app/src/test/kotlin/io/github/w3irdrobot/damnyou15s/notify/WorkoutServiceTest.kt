@@ -10,6 +10,8 @@ import android.os.PowerManager
 import android.os.Vibrator
 import androidx.test.core.app.ApplicationProvider
 import io.github.w3irdrobot.damnyou15s.DamnYouApplication
+import io.github.w3irdrobot.damnyou15s.data.HoldPhase
+import io.github.w3irdrobot.damnyou15s.data.HoldTimerState
 import io.github.w3irdrobot.damnyou15s.data.MovementKind
 import io.github.w3irdrobot.damnyou15s.data.RestPhase
 import kotlinx.coroutines.flow.first
@@ -476,6 +478,108 @@ class WorkoutServiceTest {
         await("the rest-over alert to clear when the workout ends") { !restOverAlertIsPosted() }
     }
 
+    // Holding a plank is not resting, so starting the countdown ends the rest,
+    // and only the countdown's alarm stays armed (D-036).
+    @Test
+    fun startingAHoldEndsTheRestAndArmsOnlyTheHoldsAlarm() {
+        screenOff()
+        val workoutId = startWorkout()
+        val entryId = timedEntry(workoutId)
+        val service = createService()
+        service.start(restAction(ACTION_START_REST, workoutId))
+        awaitRunningRestEnd(workoutId)
+
+        service.start(holdStart(workoutId, entryId, seconds = 60))
+
+        val end = awaitHold("a running hold") { it.phase == HoldPhase.RUNNING }.endsAt.toEpochMilli()
+        await("the rest to end") { runBlocking { restStore.state.first() } == null }
+        await("only the hold's alarm") { alarmTriggerTimes() == listOf(end) }
+        await("the countdown on the notification") { notificationTitle() == "Backyard Hollow Hold 1:00" }
+    }
+
+    // With the screen off, the countdown's alarm wakes the service, which
+    // rings and posts the alert, and keeps ringing until Silence.
+    @Test
+    fun aHoldReachingZeroRingsUntilSilenced() {
+        screenOff()
+        val workoutId = startWorkout()
+        val entryId = timedEntry(workoutId)
+        val service = createService()
+        service.start(holdStart(workoutId, entryId, seconds = 1))
+        val end = awaitHold("a running hold") { it.phase == HoldPhase.RUNNING }.endsAt.toEpochMilli()
+        await("the hold's alarm") { alarmTriggerTimes() == listOf(end) }
+        await("the hold's end") { System.currentTimeMillis() >= end }
+
+        fire(scheduledAlarms().single())
+        await("the alarm to wake the service") { shadowOf(context).peekNextStartedService() != null }
+        val wake = shadowOf(context).nextStartedService
+        assertEquals(ACTION_HOLD_ALARM, wake.action)
+        service.start(wake)
+
+        await("the ringing alert") { holdOverAlertTitle() == "Backyard Hollow Hold · time's up" }
+        assertEquals(HoldPhase.RINGING, runBlocking { holdStore.state.first() }?.phase)
+        assertTrue("it rang without buzzing", vibrator().isVibrating)
+        assertTrue("it rang without keeping the phone awake", ringingWakeLock().isHeld)
+
+        service.start(holdAction(ACTION_HOLD_CLEAR, workoutId))
+
+        await("the alert to clear") { holdOverAlertTitle() == null }
+        await("the hold to clear") { runBlocking { holdStore.state.first() } == null }
+        assertFalse("it kept buzzing after Silence", vibrator().isVibrating)
+        assertFalse("it kept the phone awake after Silence", ringingWakeLock().isHeld)
+    }
+
+    @Test
+    fun loggingTheSetSilencesTheRingingHold() {
+        val workoutId = startWorkout()
+        val entryId = timedEntry(workoutId)
+        val service = createService()
+        service.start(holdStart(workoutId, entryId, seconds = 1))
+        awaitHold("the hold to ring") { it.phase == HoldPhase.RINGING }
+        await("the ringing alert") { holdOverAlertTitle() != null }
+
+        service.start(restAction(ACTION_START_REST, workoutId))
+
+        await("the alert to clear") { holdOverAlertTitle() == null }
+        await("the hold to clear") { runBlocking { holdStore.state.first() } == null }
+        assertFalse("it kept buzzing after the set was logged", vibrator().isVibrating)
+    }
+
+    @Test
+    fun doneFromTheNotificationKeepsTheTimeHeldForTheScreen() {
+        val workoutId = startWorkout()
+        val entryId = timedEntry(workoutId)
+        val service = createService()
+        service.start(holdStart(workoutId, entryId, seconds = 60))
+        awaitHold("a running hold") { it.phase == HoldPhase.RUNNING }
+
+        service.start(holdAction(ACTION_HOLD_STOP, workoutId))
+
+        val stopped = awaitHold("a stopped hold") { it.phase == HoldPhase.STOPPED }
+        assertEquals(entryId, stopped.workoutMovementId)
+        await("the alarm to be disarmed") { scheduledAlarms().isEmpty() }
+        await("the countdown to leave the notification") { notificationTitle()?.startsWith("Workout") == true }
+    }
+
+    // A service that died mid-ring left a ringing hold that nothing will
+    // ever silence; the next service clears it instead of showing it.
+    @Test
+    fun aRingingHoldLeftByADeadServiceIsCleared() {
+        val workoutId = startWorkout()
+        val entryId = timedEntry(workoutId)
+        val ended = Instant.now().minusSeconds(5)
+        runBlocking {
+            holdStore.replace(
+                HoldTimerState(workoutId, entryId, durationSeconds = 30, phase = HoldPhase.RINGING, endsAt = ended),
+            )
+        }
+
+        createService().start(plainStart())
+
+        await("the stale hold to clear") { runBlocking { holdStore.state.first() } == null }
+        assertNull(holdOverAlertTitle())
+    }
+
     /** A created service and Android's view of its starts. */
     private class RunningService(
         val controller: ServiceController<WorkoutService>,
@@ -588,6 +692,56 @@ class WorkoutServiceTest {
 
     private val restStore
         get() = context.container.restTimerStore
+
+    private val holdStore
+        get() = context.container.holdTimerStore
+
+    private fun timedEntry(workoutId: Long): Long =
+        runBlocking { requireNotNull(repository.createMovement(workoutId, "Backyard Hollow Hold", MovementKind.TIME)) }
+
+    private fun awaitHold(
+        what: String,
+        accept: (HoldTimerState) -> Boolean,
+    ): HoldTimerState {
+        var hold: HoldTimerState? = null
+        await(what) {
+            hold = runBlocking { holdStore.state.first() }?.takeIf(accept)
+            hold != null
+        }
+        return hold!!
+    }
+
+    private fun holdStart(
+        workoutId: Long,
+        entryId: Long,
+        seconds: Int,
+    ): Intent =
+        restAction(ACTION_START_HOLD, workoutId)
+            .putExtra(EXTRA_WORKOUT_MOVEMENT_ID, entryId)
+            .putExtra(EXTRA_HOLD_SECONDS, seconds)
+
+    private fun holdAction(
+        action: String,
+        workoutId: Long,
+    ): Intent = restAction(action, workoutId)
+
+    private fun vibrator() = shadowOf(context.getSystemService(Vibrator::class.java))
+
+    private fun ringingWakeLock(): PowerManager.WakeLock {
+        val lock = requireNotNull(ShadowPowerManager.getLatestWakeLock()) { "nothing took a wake lock" }
+        assertEquals("damnyou15s:hold-ringing", shadowOf(lock).tag)
+        return lock
+    }
+
+    private fun holdOverAlertTitle(): CharSequence? {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        return shadowOf(manager)
+            .activeNotifications
+            .firstOrNull { it.id == WorkoutNotification.HOLD_OVER_NOTIFICATION_ID }
+            ?.notification
+            ?.extras
+            ?.getCharSequence(Notification.EXTRA_TITLE)
+    }
 
     private fun scheduledAlarms(): List<ShadowAlarmManager.ScheduledAlarm> =
         shadowOf(context.getSystemService(AlarmManager::class.java)).scheduledAlarms

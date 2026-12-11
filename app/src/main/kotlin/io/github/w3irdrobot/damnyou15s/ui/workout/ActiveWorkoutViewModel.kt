@@ -1,8 +1,12 @@
 package io.github.w3irdrobot.damnyou15s.ui.workout
 
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.w3irdrobot.damnyou15s.data.DistanceScale
+import io.github.w3irdrobot.damnyou15s.data.HoldPhase
+import io.github.w3irdrobot.damnyou15s.data.HoldTimerMath
+import io.github.w3irdrobot.damnyou15s.data.HoldTimerState
 import io.github.w3irdrobot.damnyou15s.data.LastSession
 import io.github.w3irdrobot.damnyou15s.data.MovementKind
 import io.github.w3irdrobot.damnyou15s.data.PendingRestores
@@ -16,13 +20,16 @@ import io.github.w3irdrobot.damnyou15s.data.WorkoutMovementWithSets
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
 import io.github.w3irdrobot.damnyou15s.data.WorkoutWithMovements
 import io.github.w3irdrobot.damnyou15s.format.DisplayUnits
+import io.github.w3irdrobot.damnyou15s.format.durationToDigits
 import io.github.w3irdrobot.damnyou15s.format.formatClockTime
 import io.github.w3irdrobot.damnyou15s.format.formatDuration
 import io.github.w3irdrobot.damnyou15s.format.formatElapsed
 import io.github.w3irdrobot.damnyou15s.format.formatRecentDay
+import io.github.w3irdrobot.damnyou15s.format.formatSetDuration
 import io.github.w3irdrobot.damnyou15s.format.movementCount
 import io.github.w3irdrobot.damnyou15s.format.setCount
 import io.github.w3irdrobot.damnyou15s.format.setsSummary
+import io.github.w3irdrobot.damnyou15s.notify.HoldTimerController
 import io.github.w3irdrobot.damnyou15s.notify.RestTimerController
 import io.github.w3irdrobot.damnyou15s.ui.components.UndoTracker
 import io.github.w3irdrobot.damnyou15s.ui.ticker
@@ -75,6 +82,18 @@ data class RestTimerUi(
     val remainingFraction: Float,
 )
 
+/**
+ * A timed set's countdown as its card draws it (frames AC9VW3BUo4, KjG623pjb9):
+ * "1:12" left of the "1:45" target, and the bar's remaining fraction.
+ */
+data class HoldTimerUi(
+    val workoutMovementId: Long,
+    val phase: HoldPhase,
+    val remaining: String,
+    val target: String,
+    val remainingFraction: Float,
+)
+
 sealed interface ActiveWorkoutUiState {
     data object Loading : ActiveWorkoutUiState
 
@@ -96,6 +115,8 @@ sealed interface ActiveWorkoutUiState {
         val stopSummary: String,
         /** Null when no rest is running, including after it reached zero. */
         val rest: RestTimerUi?,
+        /** The timed set's countdown while it counts, is paused, or rings; null otherwise (D-036). */
+        val hold: HoldTimerUi?,
         /**
          * The set just logged as a record, whose tag pops (D-018). It is set in
          * the first state that shows the set, so the row never draws its tag
@@ -130,10 +151,12 @@ class ActiveWorkoutViewModel(
     private val repository: WorkoutRepository,
     private val unitSettings: UnitSettings,
     private val restTimer: RestTimerController,
+    private val holdTimer: HoldTimerController,
     private val pendingRestores: PendingRestores,
     private val clock: Clock,
 ) : ViewModel() {
     private val restMath = RestTimerMath(clock)
+    private val holdMath = HoldTimerMath(clock)
 
     /** The pending undo for the last delete; the screen shows it as a snackbar. */
     val undo = UndoTracker(viewModelScope, clock, pendingRestores)
@@ -177,14 +200,14 @@ class ActiveWorkoutViewModel(
         combine(
             workoutWithHistory,
             openMovementFields.text,
-            restTimer.state,
+            combine(restTimer.state, holdTimer.state, ::Timers),
             ticker(clock),
             shownPop,
-        ) { log, text, rest, now, shown ->
+        ) { log, text, timers, now, shown ->
             when {
                 log == null -> ActiveWorkoutUiState.NoActiveWorkout
                 text.units == null -> ActiveWorkoutUiState.Loading
-                else -> activeState(log, text, text.units, rest, now, shown)
+                else -> activeState(log, text, text.units, timers, now, shown)
             }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), ActiveWorkoutUiState.Loading)
 
@@ -195,6 +218,49 @@ class ActiveWorkoutViewModel(
             val current = workout.filterNotNull().first()
             current.movements.lastOrNull()?.let { openMovementFields.fill(it) }
         }
+        viewModelScope.launch { holdTimer.state.collect { it?.let(::takeStoppedHold) } }
+    }
+
+    /**
+     * Done before zero, from the card or the notification, leaves the hold
+     * stopped with the time held. That time goes into the Time field, if its
+     * movement is still the open one, and the hold is cleared.
+     */
+    private fun takeStoppedHold(hold: HoldTimerState) {
+        if (hold.phase != HoldPhase.STOPPED) return
+        val held = holdMath.heldSeconds(hold)
+        if (held > 0 && openMovementFields.draftMovementId == hold.workoutMovementId) {
+            fields.time.setTextAndPlaceCursorAtEnd(durationToDigits(held))
+        }
+        holdTimer.clear(hold.workoutId)
+    }
+
+    /** Counts the open timed movement's Time field down (D-036); nothing happens while it is blank. */
+    fun startHold() {
+        val state = uiState.value as? ActiveWorkoutUiState.Active ?: return
+        val seconds = state.input?.holdSeconds ?: return
+        holdTimer.start(state.workoutId, state.input.draft.workoutMovementId, seconds)
+    }
+
+    fun pauseHold() {
+        val state = uiState.value as? ActiveWorkoutUiState.Active ?: return
+        holdTimer.pause(state.workoutId)
+    }
+
+    fun resumeHold() {
+        val state = uiState.value as? ActiveWorkoutUiState.Active ?: return
+        holdTimer.resume(state.workoutId)
+    }
+
+    /** Done before zero: the Time field takes the time held once the service has stopped the hold. */
+    fun finishHoldEarly() {
+        val state = uiState.value as? ActiveWorkoutUiState.Active ?: return
+        holdTimer.stop(state.workoutId)
+    }
+
+    fun silenceHold() {
+        val state = uiState.value as? ActiveWorkoutUiState.Active ?: return
+        holdTimer.clear(state.workoutId)
     }
 
     /**
@@ -416,7 +482,7 @@ class ActiveWorkoutViewModel(
         log: WorkoutWithHistory,
         text: FieldText,
         units: DisplayUnits,
-        rest: RestTimerState?,
+        timers: Timers,
         now: Instant,
         shownPop: Long?,
     ): ActiveWorkoutUiState.Active {
@@ -447,7 +513,8 @@ class ActiveWorkoutViewModel(
         val stopSummary =
             "${formatDuration(elapsed)}, ${movementCount(movements.size)}, ${setCount(workout.setCount)}. " +
                 "You can still edit it afterward from History."
-        val runningRest = rest?.takeIf { it.isRunningAt(workout.workout.id, now) }
+        val runningRest = timers.rest?.takeIf { it.isRunningAt(workout.workout.id, now) }
+        val shownHold = timers.hold?.takeIf { it.workoutId == workout.workout.id && it.phase != HoldPhase.STOPPED }
         return ActiveWorkoutUiState.Active(
             workoutId = workout.workout.id,
             elapsed = formatElapsed(elapsed),
@@ -464,10 +531,26 @@ class ActiveWorkoutViewModel(
                         remainingFraction = restMath.remainingFraction(restState, now),
                     )
                 },
+            hold =
+                shownHold?.let { hold ->
+                    HoldTimerUi(
+                        workoutMovementId = hold.workoutMovementId,
+                        phase = hold.phase,
+                        remaining = formatElapsed(Duration.ofSeconds(holdMath.remainingSeconds(hold, now))),
+                        target = formatSetDuration(hold.durationSeconds),
+                        remainingFraction = holdMath.remainingFraction(hold, now),
+                    )
+                },
             poppingSetId = log.poppingSetId?.takeIf { it != shownPop },
         )
     }
 }
+
+/** Both timers, read together so the screen's state takes one value for them. */
+private data class Timers(
+    val rest: RestTimerState?,
+    val hold: HoldTimerState?,
+)
 
 private data class WorkoutWithHistory(
     val workout: WorkoutWithMovements,

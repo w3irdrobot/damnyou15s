@@ -320,6 +320,7 @@ private fun AppDestinations(
                             container.workoutRepository,
                             container.unitSettings,
                             container.restTimer,
+                            container.holdTimer,
                             container.pendingRestores,
                             container.clock,
                         )

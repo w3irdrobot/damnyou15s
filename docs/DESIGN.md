@@ -165,6 +165,12 @@ ongoing notification updates, and a local high-importance heads-up alert fires
 once (D-035), including with the screen off. While the app is open and the phone
 is unlocked, the screen stays awake (D-035).
 
+A timed set has a countdown beside its Time field, like the Clock app's timer
+(D-036). It counts down from the field's value, can be paused, and Done before
+zero fills in the time held. At zero the phone plays its alarm sound and
+vibrates until Silence, logging the set, or a minute passes, with the screen off
+too. Starting it ends any running rest.
+
 ### History, progression, and body weight
 
 History is a reverse-chronological list of workouts. A workout opens to its

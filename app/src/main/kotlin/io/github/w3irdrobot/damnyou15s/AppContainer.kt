@@ -4,13 +4,16 @@ import android.content.Context
 import androidx.datastore.preferences.preferencesDataStoreFile
 import io.github.w3irdrobot.damnyou15s.data.AppDatabase
 import io.github.w3irdrobot.damnyou15s.data.BodyWeightRepository
+import io.github.w3irdrobot.damnyou15s.data.HoldTimerStore
 import io.github.w3irdrobot.damnyou15s.data.PendingRestores
 import io.github.w3irdrobot.damnyou15s.data.RestTimerStore
 import io.github.w3irdrobot.damnyou15s.data.UnitSettings
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
 import io.github.w3irdrobot.damnyou15s.data.backup.BackupRepository
+import io.github.w3irdrobot.damnyou15s.data.openTimerDataStore
 import io.github.w3irdrobot.damnyou15s.data.readBundledMovements
 import io.github.w3irdrobot.damnyou15s.data.strengthlog.StrengthLogRepository
+import io.github.w3irdrobot.damnyou15s.notify.HoldTimerController
 import io.github.w3irdrobot.damnyou15s.notify.NotificationPermission
 import io.github.w3irdrobot.damnyou15s.notify.RestTimerController
 import io.github.w3irdrobot.damnyou15s.ui.components.TapGuard
@@ -46,9 +49,16 @@ class AppContainer(
     // DataStore allows one instance per file, so the container owns them.
     val unitSettings = UnitSettings.open(appContext.preferencesDataStoreFile(SETTINGS_FILE))
 
-    val restTimerStore = RestTimerStore.open(appContext.preferencesDataStoreFile(REST_TIMER_FILE), appScope)
+    // The rest and the hold timer share one file, so backup rules name one file for both.
+    private val timerData = openTimerDataStore(appContext.preferencesDataStoreFile(REST_TIMER_FILE), appScope)
+
+    val restTimerStore = RestTimerStore(timerData)
 
     val restTimer = RestTimerController(appContext, restTimerStore)
+
+    val holdTimerStore = HoldTimerStore(timerData)
+
+    val holdTimer = HoldTimerController(appContext, holdTimerStore)
 
     internal val strengthLogRepository = StrengthLogRepository(database) { readBundledMovements(appContext.assets) }
 

@@ -6,6 +6,8 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import io.github.w3irdrobot.damnyou15s.MainActivity
 import io.github.w3irdrobot.damnyou15s.data.AppDatabase
+import io.github.w3irdrobot.damnyou15s.data.HoldPhase
+import io.github.w3irdrobot.damnyou15s.data.HoldTimerState
 import io.github.w3irdrobot.damnyou15s.data.MovementKind
 import io.github.w3irdrobot.damnyou15s.data.RestPhase
 import io.github.w3irdrobot.damnyou15s.data.RestTimerState
@@ -194,6 +196,73 @@ class WorkoutNotificationTest {
             assertEquals("Workout 2:18 · Bench Press, 1 set", content.text)
             assertEquals(null, content.restWorkoutId)
         }
+
+    /** A Plank entry with two timed sets, as frame jWtAwaU-kM shows it, and a hold on it. */
+    private fun plankHold(
+        phase: HoldPhase,
+        now: Instant,
+    ): Pair<Long, HoldTimerState> =
+        runBlocking {
+            val workoutId = repository.startWorkout()
+            val plankId =
+                repository.movements
+                    .first()
+                    .single { it.movement.name == "Plank" }
+                    .movement.id
+            val entryId = repository.addMovement(workoutId, plankId)
+            repeat(2) { repository.logSet(entryId, SetValues.Time(durationSeconds = 90)) }
+            val hold =
+                HoldTimerState(
+                    workoutId = workoutId,
+                    workoutMovementId = entryId,
+                    durationSeconds = 105,
+                    phase = phase,
+                    endsAt = now.plusSeconds(72),
+                    pausedAt = if (phase == HoldPhase.PAUSED) now else null,
+                )
+            workoutId to hold
+        }
+
+    @Test
+    fun `a counting hold takes the title with Pause and Done`() {
+        val now = START.plusSeconds(60)
+        val (workoutId, hold) = plankHold(HoldPhase.RUNNING, now)
+
+        val content = notificationContent(storedWorkout(workoutId), rest = null, hold = hold, now = now)
+
+        assertEquals("Plank 1:12", content.title)
+        assertEquals("Workout 1:00 · Plank, 2 sets", content.text)
+        assertEquals(WorkoutNotification.HoldActions(workoutId, HoldPhase.RUNNING), content.hold)
+        val actions = WorkoutNotification.build(context, content).actions.map { it.title.toString() }
+        assertEquals(listOf("Pause", "Done"), actions)
+    }
+
+    @Test
+    fun `a paused hold says so and offers Resume`() {
+        val now = START.plusSeconds(60)
+        val (workoutId, hold) = plankHold(HoldPhase.PAUSED, now)
+
+        val content = notificationContent(storedWorkout(workoutId), rest = null, hold = hold, now = now.plusSeconds(30))
+
+        assertEquals("Plank 1:12 paused", content.title)
+        val actions = WorkoutNotification.build(context, content).actions.map { it.title.toString() }
+        assertEquals(listOf("Resume", "Done"), actions)
+    }
+
+    @Test
+    fun `a ringing hold posts an alert that Silence and a swipe both end`() {
+        val now = START.plusSeconds(60)
+        val (workoutId, hold) = plankHold(HoldPhase.RINGING, now)
+
+        val content = holdOverContent(storedWorkout(workoutId), hold)
+        val alert = WorkoutNotification.buildHoldOver(context, content)
+
+        assertEquals("Plank · time's up", content.title)
+        assertEquals("1:45 held. Tap to log set 3.", content.text)
+        assertEquals(listOf("Silence"), alert.actions.map { it.title.toString() })
+        assertEquals(ACTION_HOLD_CLEAR, shadowOf(alert.deleteIntent).savedIntent.action)
+        assertEquals(WorkoutNotification.HOLD_OVER_CHANNEL_ID, alert.channelId)
+    }
 
     @Test
     fun `rest from an earlier workout is ignored`() =

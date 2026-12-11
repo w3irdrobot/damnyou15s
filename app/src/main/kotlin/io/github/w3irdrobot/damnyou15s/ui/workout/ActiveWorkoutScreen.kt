@@ -73,6 +73,9 @@ import kotlinx.coroutines.flow.StateFlow
 private val TOP_BAR_HEIGHT = 64.dp
 private val CLOCK_GAP = 10.dp
 
+// Frame Co5BqqvqPe: the 56 dp Start button centered on the Time field's 72 dp box.
+private val START_BOTTOM_PADDING = 8.dp
+
 // The empty state sits above center, as drawn.
 private val EMPTY_STATE_BOTTOM_PADDING = 160.dp
 
@@ -338,6 +341,15 @@ private fun WorkoutLog(
                     movement = movement,
                     fields = viewModel.fields,
                     input = input,
+                    hold = state.hold?.takeIf { it.workoutMovementId == movement.workoutMovementId },
+                    holdControls =
+                        HoldControls(
+                            onStart = viewModel::startHold,
+                            onPause = viewModel::pauseHold,
+                            onResume = viewModel::resumeHold,
+                            onDone = viewModel::finishHoldEarly,
+                            onSilence = viewModel::silenceHold,
+                        ),
                     editingSetId = editingSetId,
                     poppingSetId = state.poppingSetId,
                     onLogSet = viewModel::logSet,
@@ -368,11 +380,22 @@ private fun WorkoutLog(
     }
 }
 
+/** What the timed set's countdown buttons do (D-036). */
+private class HoldControls(
+    val onStart: () -> Unit,
+    val onPause: () -> Unit,
+    val onResume: () -> Unit,
+    val onDone: () -> Unit,
+    val onSilence: () -> Unit,
+)
+
 @Composable
 private fun OpenMovement(
     movement: MovementUi,
     fields: SetFields,
     input: SetInput,
+    hold: HoldTimerUi?,
+    holdControls: HoldControls,
     editingSetId: Long?,
     poppingSetId: Long?,
     onLogSet: () -> Unit,
@@ -427,32 +450,73 @@ private fun OpenMovement(
                 )
             }
         }
-        Row(
-            modifier = Modifier.padding(start = Spacing.s2, top = Spacing.s4, end = Spacing.s2, bottom = Spacing.s3),
-            horizontalArrangement = Arrangement.spacedBy(Spacing.s2),
-        ) {
-            val onFocus = { field: TextFieldState -> focusedField = field }
-            when (movement.kind) {
-                MovementKind.WEIGHT_REPS -> WeightRepsFields(fields, input, onFocus)
-                MovementKind.DISTANCE -> DistanceFields(fields, input, onFocus, onSwitchDistanceScale)
-                MovementKind.TIME -> TimeField(fields.time, input.timeError, onFocus)
-            }
+        val logAndCloseKeypad = {
+            // Logging closes the keypad; the fields keep the values for the next set.
+            focusManager.clearFocus()
+            onLogSet()
         }
-        AppButton(
-            text = logLabel,
-            onClick = {
-                // Logging closes the keypad; the fields keep the values for the next set.
-                focusManager.clearFocus()
-                onLogSet()
-            },
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = Spacing.s2)
-                    .bringIntoViewRequester(logButton),
-            size = ButtonSize.Large,
-            enabled = input.isLoggable,
-        )
+        if (hold != null) {
+            HoldTimerPanel(
+                hold = hold,
+                logLabel = logLabel,
+                canLog = input.isLoggable,
+                onPause = holdControls.onPause,
+                onResume = holdControls.onResume,
+                onDone = holdControls.onDone,
+                onSilence = holdControls.onSilence,
+                onLog = logAndCloseKeypad,
+            )
+        } else {
+            Row(
+                modifier =
+                    Modifier.padding(
+                        start = Spacing.s2,
+                        top = Spacing.s4,
+                        end = Spacing.s2,
+                        bottom = Spacing.s3,
+                    ),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.s2),
+            ) {
+                val onFocus = { field: TextFieldState -> focusedField = field }
+                when (movement.kind) {
+                    MovementKind.WEIGHT_REPS -> {
+                        WeightRepsFields(fields, input, onFocus)
+                    }
+
+                    MovementKind.DISTANCE -> {
+                        DistanceFields(fields, input, onFocus, onSwitchDistanceScale)
+                    }
+
+                    MovementKind.TIME -> {
+                        TimeField(fields.time, input.timeError, onFocus)
+                        // Frame Co5BqqvqPe: Start sits beside the field, centered on its box.
+                        AppButton(
+                            text = "Start",
+                            onClick = {
+                                focusManager.clearFocus()
+                                holdControls.onStart()
+                            },
+                            modifier = Modifier.align(Alignment.Bottom).padding(bottom = START_BOTTOM_PADDING),
+                            tone = ButtonTone.Tonal,
+                            size = ButtonSize.Large,
+                            enabled = input.holdSeconds?.let { it > 0 } == true,
+                            icon = R.drawable.ic_play,
+                        )
+                    }
+                }
+            }
+            AppButton(
+                text = logLabel,
+                onClick = logAndCloseKeypad,
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = Spacing.s2)
+                        .bringIntoViewRequester(logButton),
+                size = ButtonSize.Large,
+                enabled = input.isLoggable,
+            )
+        }
     }
 }
 

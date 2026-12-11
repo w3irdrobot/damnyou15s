@@ -130,23 +130,28 @@ class RestTimerStore(
     }
 
     companion object {
-        /** A rest file that cannot be read costs only the timer, never the workout. */
         fun open(
             file: File,
             scope: CoroutineScope,
-        ): RestTimerStore {
-            val dataStore =
-                PreferenceDataStoreFactory.create(
-                    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
-                    scope = scope,
-                    produceFile = { file },
-                )
-            return RestTimerStore(dataStore)
-        }
+        ): RestTimerStore = RestTimerStore(openTimerDataStore(file, scope))
     }
 }
 
-private inline fun <reified T : Enum<T>> enumValueOrNull(name: String?): T? =
+/**
+ * The file the rest and the hold timer share (D-036). One that cannot be
+ * read costs only the timers, never the workout.
+ */
+fun openTimerDataStore(
+    file: File,
+    scope: CoroutineScope,
+): DataStore<Preferences> =
+    PreferenceDataStoreFactory.create(
+        corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+        scope = scope,
+        produceFile = { file },
+    )
+
+internal inline fun <reified T : Enum<T>> enumValueOrNull(name: String?): T? =
     enumValues<T>().firstOrNull {
         it.name ==
             name

@@ -90,6 +90,10 @@ data class SetInput(
     /** The distance in the field, or null when it is blank or not valid. */
     val distanceMm: Int? = distanceReading.valueOrNull()
 
+    /** What a timed set's countdown starts from: the Time field, when it holds a valid time (D-036). */
+    val holdSeconds: Int?
+        get() = if (kind == MovementKind.TIME) timeReading.valueOrNull() else null
+
     /** A distance or timed set with nothing filled in is logged as done (D-020). */
     val isDone: Boolean
         get() =

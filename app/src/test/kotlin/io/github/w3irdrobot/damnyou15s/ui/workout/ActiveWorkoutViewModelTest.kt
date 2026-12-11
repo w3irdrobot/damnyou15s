@@ -8,6 +8,9 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import io.github.w3irdrobot.damnyou15s.data.AppDatabase
 import io.github.w3irdrobot.damnyou15s.data.DistanceScale
+import io.github.w3irdrobot.damnyou15s.data.HoldPhase
+import io.github.w3irdrobot.damnyou15s.data.HoldTimerMath
+import io.github.w3irdrobot.damnyou15s.data.HoldTimerStore
 import io.github.w3irdrobot.damnyou15s.data.MovementKind
 import io.github.w3irdrobot.damnyou15s.data.PendingRestores
 import io.github.w3irdrobot.damnyou15s.data.RestTimerStore
@@ -16,7 +19,9 @@ import io.github.w3irdrobot.damnyou15s.data.SetValues
 import io.github.w3irdrobot.damnyou15s.data.UnitSettings
 import io.github.w3irdrobot.damnyou15s.data.Workout
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
+import io.github.w3irdrobot.damnyou15s.data.openTimerDataStore
 import io.github.w3irdrobot.damnyou15s.data.readBundledMovements
+import io.github.w3irdrobot.damnyou15s.notify.HoldTimerController
 import io.github.w3irdrobot.damnyou15s.notify.RestTimerController
 import io.github.w3irdrobot.damnyou15s.ui.TestViewModels
 import io.github.w3irdrobot.damnyou15s.ui.components.UndoTracker
@@ -38,6 +43,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.io.File
 import java.time.Clock
@@ -49,6 +55,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 private const val BENCH_PRESS = "Barbell Bench Press - Medium Grip"
 private const val BACK_SQUAT = "Barbell Squat"
 private const val BICYCLING = "Bicycling"
+private const val PLANK = "Plank"
 private const val MM_2_MI = 3_218_688
 private const val GRAMS_135_LB = 61_235
 private const val GRAMS_225_LB = 102_058
@@ -73,6 +80,9 @@ class ActiveWorkoutViewModelTest {
     private lateinit var pendingRestores: PendingRestores
     private lateinit var settingsFile: File
     private lateinit var restTimerFile: File
+
+    /** The hold store the last view model reads, standing in for the service that writes it. */
+    private lateinit var holdStore: HoldTimerStore
     private val viewModels = TestViewModels()
 
     @Before
@@ -102,6 +112,36 @@ class ActiveWorkoutViewModelTest {
         restTimerFile.delete()
         Dispatchers.resetMain()
     }
+
+    // Done before zero, from the card or the notification, stops the hold; the
+    // open timed movement's Time field then takes the time held (D-036).
+    @Test
+    fun aStoppedHoldPutsTheTimeHeldInTheTimeFieldAndIsCleared() =
+        runBlocking {
+            val workoutId = repository.startWorkout()
+            val entryId = repository.addMovement(workoutId, seededId(PLANK))
+            repository.logSet(entryId, SetValues.Time(durationSeconds = 105))
+            val scope = collectorScope()
+            val viewModel = viewModel(scope)
+            val collector = scope.launch { viewModel.uiState.collect {} }
+            awaitTimeField(viewModel, "145")
+            val running = HoldTimerMath(Clock.fixed(START, ZoneOffset.UTC)).start(workoutId, entryId, 105)
+            holdStore.replace(running)
+            awaitState(viewModel, "the countdown on the card") { state ->
+                (state as? ActiveWorkoutUiState.Active)?.hold != null
+            }
+            assertEquals(
+                HoldTimerUi(entryId, HoldPhase.RUNNING, "1:45", "1:45", 1f),
+                activeState(viewModel)?.hold,
+            )
+
+            holdStore.replace(running.copy(phase = HoldPhase.STOPPED, pausedAt = START.plusSeconds(72)))
+
+            awaitTimeField(viewModel, "112")
+            val sent = shadowOf(context as Application).nextStartedService
+            assertEquals("io.github.w3irdrobot.damnyou15s.HOLD_CLEAR", sent?.action)
+            collector.cancel()
+        }
 
     @Test
     fun removingTheOpenMovementRefillsFromTheSurvivor() =
@@ -756,16 +796,36 @@ class ActiveWorkoutViewModelTest {
 
     private fun viewModel(scope: kotlinx.coroutines.CoroutineScope): ActiveWorkoutViewModel {
         val settings = UnitSettings.open(settingsFile, scope)
-        val restTimer = RestTimerController(context, RestTimerStore.open(restTimerFile, scope))
+        val timerData = openTimerDataStore(restTimerFile, scope)
+        val restTimer = RestTimerController(context, RestTimerStore(timerData))
+        holdStore = HoldTimerStore(timerData)
+        val holdTimer = HoldTimerController(context, holdStore)
         return viewModels.add(
             ActiveWorkoutViewModel(
                 repository,
                 settings,
                 restTimer,
+                holdTimer,
                 pendingRestores,
                 Clock.fixed(START, ZoneOffset.UTC),
             ),
         )
+    }
+
+    private fun awaitTimeField(
+        viewModel: ActiveWorkoutViewModel,
+        digits: String,
+    ) {
+        val deadline = System.currentTimeMillis() + 5_000
+        while (System.currentTimeMillis() < deadline) {
+            if (viewModel.fields.time.text
+                    .toString() == digits
+            ) {
+                return
+            }
+            Thread.sleep(10)
+        }
+        error("the Time field never read $digits")
     }
 
     private fun collectorScope() = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default)

@@ -47,18 +47,30 @@ class RestTimerController(
         action: String,
         workoutId: Long,
     ) {
-        val intent =
-            Intent(appContext, WorkoutService::class.java)
-                .setAction(action)
-                .putExtra(EXTRA_WORKOUT_ID, workoutId)
-        try {
-            appContext.startForegroundService(intent)
-        } catch (failure: RuntimeException) {
-            Log.w(TAG, "could not send $action", failure)
-        }
-    }
-
-    private companion object {
-        const val TAG = "RestTimer"
+        sendToWorkoutService(appContext, action, workoutId)
     }
 }
+
+/**
+ * Sends a timer command to the workout service, which owns every timer
+ * write. [extras] adds what the command carries beyond the workout id.
+ */
+internal fun sendToWorkoutService(
+    appContext: Context,
+    action: String,
+    workoutId: Long,
+    extras: Intent.() -> Unit = {},
+) {
+    val intent =
+        Intent(appContext, WorkoutService::class.java)
+            .setAction(action)
+            .putExtra(EXTRA_WORKOUT_ID, workoutId)
+            .apply(extras)
+    try {
+        appContext.startForegroundService(intent)
+    } catch (failure: RuntimeException) {
+        Log.w(TIMER_COMMAND_TAG, "could not send $action", failure)
+    }
+}
+
+private const val TIMER_COMMAND_TAG = "TimerCommand"

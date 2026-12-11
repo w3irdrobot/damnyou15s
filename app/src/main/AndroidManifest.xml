@@ -13,8 +13,8 @@
         android:name="android.permission.SCHEDULE_EXACT_ALARM"
         android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
-    <!-- Keeps the phone awake from the rest alarm until the service has
-         vibrated and shown "Rest over". -->
+    <!-- Keeps the phone awake from a timer alarm until the service has
+         buzzed and shown it, and while a timed set's countdown rings. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <!-- System backup and device transfer carry the database and both
@@ -43,6 +43,9 @@
         </service>
         <receiver
             android:name=".notify.RestAlarmReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".notify.HoldAlarmReceiver"
             android:exported="false" />
         <receiver
             android:name=".notify.BootReceiver"

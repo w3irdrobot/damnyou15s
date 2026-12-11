@@ -1,5 +1,6 @@
 package io.github.w3irdrobot.damnyou15s.notify
 
+import io.github.w3irdrobot.damnyou15s.data.HoldTimerState
 import io.github.w3irdrobot.damnyou15s.data.RestTimerState
 import io.github.w3irdrobot.damnyou15s.data.WorkoutWithMovements
 import java.time.Instant
@@ -26,6 +27,7 @@ internal class NotificationGate(
 ) {
     private var latest: WorkoutWithMovements? = null
     private var latestRest: RestTimerState? = null
+    private var latestHold: HoldTimerState? = null
     private var ended = false
 
     /** Brings the service to the foreground with the best content it has. */
@@ -33,7 +35,7 @@ internal class NotificationGate(
     fun promote(now: Instant) {
         if (ended) return
         val content =
-            latest?.let { notificationContent(it, latestRest, now) }
+            latest?.let { notificationContent(it, latestRest, latestHold, now) }
                 ?: WorkoutNotification.placeholder()
         startForeground(content)
     }
@@ -45,23 +47,32 @@ internal class NotificationGate(
     ) = show(workout, null, now)
 
     /** Renders the workout and its rest. */
+    fun show(
+        workout: WorkoutWithMovements,
+        rest: RestTimerState?,
+        now: Instant,
+    ) = show(workout, rest, null, now)
+
+    /** Renders the workout, its rest, and a timed set's countdown (D-036). */
     @Synchronized
     fun show(
         workout: WorkoutWithMovements,
         rest: RestTimerState?,
+        hold: HoldTimerState?,
         now: Instant,
     ) {
         if (ended) return
         latest = workout
         latestRest = rest
-        post(notificationContent(workout, rest, now))
+        latestHold = hold
+        post(notificationContent(workout, rest, hold, now))
     }
 
     /** Rewrites the current content, e.g. the once-a-second clock refresh. */
     @Synchronized
     fun tick(now: Instant) {
         if (ended) return
-        latest?.let { post(notificationContent(it, latestRest, now)) }
+        latest?.let { post(notificationContent(it, latestRest, latestHold, now)) }
     }
 
     /** Removes the notification for good. */
