@@ -782,3 +782,19 @@ coming. Superset markers on history already imported from StrengthLog stay
 lost: the export doesn't say which rows go together. The upgrade on Alex's
 real database is unverified until his phone runs it; an export beforehand is
 the fallback.
+
+**Built:** Choices made while building it, 2026-12-12:
+
+- Logging a set on a superset member that is not last also silences a
+  ringing timed-set countdown, as logging the set does elsewhere (D-036).
+- The gap under the "Superset" label is 9dp, not 4dp, because the frames put
+  the first card about 21.5dp below the rail's top. The frames win over the
+  design table.
+- The picker creates a custom movement and then adds it in two writes. An
+  interruption between them can leave an unused movement in the catalog but
+  never wrong workout data.
+- A superset is drawn as one list item, so forming or breaking one resets
+  swipe state on its cards.
+- The upgrade was checked on the API 35 emulator: a build of master seeded
+  through the UI, then this build installed over it with `adb install -r`,
+  kept every row, and a version 1 backup restored unchanged.

@@ -301,7 +301,20 @@ escape hatch.
 
 ## Open questions
 
-None at the moment.
+- **Log as drop can sit under the number keypad (D-037).** With the keypad
+  open, only Log set is scrolled into view, so Log as drop is clipped or
+  hidden once the card has a few sets or a Last time line. Alex dismisses the
+  keypad first. The fix is to bring both buttons into view together, with an
+  emulator test that Log as drop is fully visible with the keypad open.
+  Recorded as a known gap at the 2026-12-12 final review.
+- **Undo after a re-add leaves plain cards (D-037).** Removing a superset
+  member, re-adding it with Add movement, and then tapping Undo brings back
+  its sets and position but not its superset group. Undo right after the
+  removal does restore the superset. Add superset movement relinks it in
+  one step.
+- **An unused repository overload.** `WorkoutRepository.createMovement(workoutId,
+  name, kind)` has no caller in the app now that the picker creates a
+  movement and then adds it; only tests use it.
 
 ## Supporting documents
 
