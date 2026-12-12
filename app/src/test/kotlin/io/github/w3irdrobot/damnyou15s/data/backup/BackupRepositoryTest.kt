@@ -135,7 +135,7 @@ class BackupRepositoryTest {
                     .first { it.workoutId == firstWorkout.id }
             workoutRepository.updateMovementNote(firstEntry.id, "  Keep this movement note  ")
             val firstSet = database.backupDao().sets().first { it.workoutMovementId == firstEntry.id }
-            workoutRepository.updateSet(firstSet.id, SetValues.WeightReps(123_456, 7))
+            workoutRepository.updateSet(firstSet.id, SetValues.WeightReps(123_456, 7), SetType.NORMAL)
             val customId =
                 workoutRepository.createMovement(firstWorkout.id, "  My Custom Sled  ", MovementKind.DISTANCE)
             assertNotNull(customId)

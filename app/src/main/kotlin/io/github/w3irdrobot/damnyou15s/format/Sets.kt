@@ -2,9 +2,11 @@ package io.github.w3irdrobot.damnyou15s.format
 
 import io.github.w3irdrobot.damnyou15s.data.MovementKind
 import io.github.w3irdrobot.damnyou15s.data.SetEntry
+import io.github.w3irdrobot.damnyou15s.data.SetType
 import io.github.w3irdrobot.damnyou15s.data.isBlank
 
 private const val SET_SEPARATOR = " · "
+private const val DROP_SEPARATOR = " → "
 private const val DONE = "Done"
 
 /**
@@ -28,8 +30,9 @@ fun setSummary(
 }
 
 /**
- * A movement's sets on one line: "315 × 5 · 315 × 5 · 315 × 4". A movement
- * whose sets were all logged blank reads "3 sets done", as drawn.
+ * A movement's sets on one line: "315 × 5 · 315 × 5 · 315 × 4", with an arrow
+ * before a drop: "225 × 8 → 185 × 6 → 135 × 9". A movement whose sets were
+ * all logged blank reads "3 sets done", as drawn.
  */
 fun setsSummary(
     sets: List<SetEntry>,
@@ -40,7 +43,15 @@ fun setsSummary(
     if (allDone) {
         return "${setCount(sets.size)} done"
     }
-    return sets.joinToString(SET_SEPARATOR) { setSummary(it, kind, units) }
+    return buildString {
+        sets.forEachIndexed { index, set ->
+            if (index > 0) {
+                val separator = if (set.type == SetType.DROP) DROP_SEPARATOR else SET_SEPARATOR
+                append(separator)
+            }
+            append(setSummary(set, kind, units))
+        }
+    }
 }
 
 /**

@@ -24,6 +24,7 @@ private val NOV_27 = Instant.parse("2026-11-27T23:32:00Z")
 private val START = Instant.parse("2026-12-01T23:32:00Z")
 private const val BENCH_PRESS = "Barbell Bench Press - Medium Grip"
 private const val PLANK = "Plank"
+private const val GRAMS_135_LB = 61_235
 private const val GRAMS_225_LB = 102_058
 
 @RunWith(RobolectricTestRunner::class)
@@ -60,6 +61,25 @@ class WorkoutRecordsTest {
         }
 
     @Test
+    fun aDropCompetesForRecordsLikeAnySet() =
+        runTest {
+            // History's most reps at 135 lb or heavier is 8.
+            logBench(NOV_24, listOf(8))
+            val workoutId = repository.startWorkout()
+            val bench = seededId(BENCH_PRESS)
+            val entry = repository.addMovement(workoutId, bench)
+            val drop =
+                repository.logSet(
+                    entry,
+                    SetValues.WeightReps(weightGrams = GRAMS_135_LB, reps = 9),
+                    SetType.DROP,
+                )
+            repository.finishWorkout(workoutId)
+
+            assertEquals(setOf(drop), repository.recordSetIds(bench, MovementKind.WEIGHT_REPS))
+        }
+
+    @Test
     fun editingASetReEvaluatesTheRecords() =
         runTest {
             logBench(NOV_24, listOf(5))
@@ -68,7 +88,11 @@ class WorkoutRecordsTest {
             val bench = seededId(BENCH_PRESS)
             assertEquals(setOf(second.first()), repository.recordSetIds(bench, MovementKind.WEIGHT_REPS))
 
-            repository.updateSet(second.first(), SetValues.WeightReps(weightGrams = GRAMS_225_LB, reps = 4))
+            repository.updateSet(
+                second.first(),
+                SetValues.WeightReps(weightGrams = GRAMS_225_LB, reps = 4),
+                SetType.NORMAL,
+            )
 
             // The edited set no longer beats history, and the later set now does.
             assertEquals(setOf(third.first()), repository.recordSetIds(bench, MovementKind.WEIGHT_REPS))

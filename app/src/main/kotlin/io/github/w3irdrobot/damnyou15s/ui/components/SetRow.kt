@@ -1,7 +1,9 @@
 package io.github.w3irdrobot.damnyou15s.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -24,12 +26,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.w3irdrobot.damnyou15s.data.MovementKind
 import io.github.w3irdrobot.damnyou15s.data.SetEntry
+import io.github.w3irdrobot.damnyou15s.data.SetType
 import io.github.w3irdrobot.damnyou15s.data.isBlank
 import io.github.w3irdrobot.damnyou15s.format.DisplayUnits
 import io.github.w3irdrobot.damnyou15s.format.formatSetDuration
 import io.github.w3irdrobot.damnyou15s.format.gramsToWeightText
 import io.github.w3irdrobot.damnyou15s.format.mmToDistanceText
 import io.github.w3irdrobot.damnyou15s.format.repsUnit
+import io.github.w3irdrobot.damnyou15s.ui.theme.CapsLabel
 import io.github.w3irdrobot.damnyou15s.ui.theme.Palette
 import io.github.w3irdrobot.damnyou15s.ui.theme.Radius
 
@@ -53,7 +57,8 @@ private val UNIT_GAP = 4.dp
  * A set that is one of the movement's records (D-018) tints the row and
  * carries the PR pill; the marker outlasts a tap, so a record being edited
  * keeps its tint. [popRecord] pops the pill once, as when the set was just
- * logged.
+ * logged. A drop set (D-037) carries the DROP tag; with a PR pill, the tag
+ * sits to the pill's left.
  */
 @Composable
 fun SetRow(
@@ -66,6 +71,7 @@ fun SetRow(
     popRecord: Boolean = false,
     onClick: (() -> Unit)? = null,
 ) {
+    val isDrop = set.type == SetType.DROP
     var row =
         modifier
             .fillMaxWidth()
@@ -79,7 +85,12 @@ fun SetRow(
     if (onClick != null) {
         row =
             row.clickable(onClick = onClick).semantics {
-                contentDescription = "Set ${set.position}" + if (isRecord) ", PR" else ""
+                contentDescription =
+                    buildString {
+                        append("Set ${set.position}")
+                        if (isDrop) append(", drop")
+                        if (isRecord) append(", PR")
+                    }
             }
     }
     Box(row) {
@@ -105,11 +116,19 @@ fun SetRow(
                 MovementKind.TIME -> TimeValue(set.durationSeconds)
             }
         }
-        if (isRecord) {
-            PrBadge(
+        if (isDrop || isRecord) {
+            Row(
                 modifier = Modifier.align(Alignment.CenterEnd).padding(end = 12.dp),
-                pop = popRecord,
-            )
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (isDrop) {
+                    DropTag()
+                }
+                if (isRecord) {
+                    PrBadge(pop = popRecord)
+                }
+            }
         }
     }
 }
@@ -191,4 +210,18 @@ private fun RowScope.NumberWithUnit(
 @Composable
 private fun RowScope.Number(text: String) {
     Text(text, modifier = Modifier.alignByBaseline(), style = MaterialTheme.typography.headlineSmall, maxLines = 1)
+}
+
+/** The drop marker, as the design draws it: an outlined tag in the muted ink. */
+@Composable
+private fun DropTag() {
+    Text(
+        text = "DROP",
+        modifier =
+            Modifier
+                .border(1.dp, Palette.outlineStrong, RoundedCornerShape(Radius.sm))
+                .padding(horizontal = 8.dp, vertical = 3.dp),
+        style = CapsLabel.copy(fontWeight = FontWeight.SemiBold),
+        color = Palette.inkMuted,
+    )
 }

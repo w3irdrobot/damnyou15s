@@ -15,6 +15,7 @@ import io.github.w3irdrobot.damnyou15s.data.MovementKind
 import io.github.w3irdrobot.damnyou15s.data.PendingRestores
 import io.github.w3irdrobot.damnyou15s.data.RestTimerStore
 import io.github.w3irdrobot.damnyou15s.data.SetEntry
+import io.github.w3irdrobot.damnyou15s.data.SetType
 import io.github.w3irdrobot.damnyou15s.data.SetValues
 import io.github.w3irdrobot.damnyou15s.data.UnitSettings
 import io.github.w3irdrobot.damnyou15s.data.Workout
@@ -58,7 +59,9 @@ private const val BICYCLING = "Bicycling"
 private const val PLANK = "Plank"
 private const val MM_2_MI = 3_218_688
 private const val GRAMS_135_LB = 61_235
+private const val GRAMS_185_LB = 83_915
 private const val GRAMS_225_LB = 102_058
+private const val GRAMS_275_LB = 124_738
 private const val GRAMS_315_LB = 142_882
 private val START = Instant.parse("2026-12-01T23:32:00Z")
 
@@ -330,6 +333,7 @@ class ActiveWorkoutViewModelTest {
         weight: String,
         reps: String,
         refilled: Pair<String, String> = "135" to "10",
+        drop: Boolean = false,
     ) {
         awaitFieldsRefilled(viewModel, weight = refilled.first, reps = refilled.second)
         viewModel.fields.weight.setTextAndPlaceCursorAtEnd(weight)
@@ -340,7 +344,11 @@ class ActiveWorkoutViewModelTest {
             val input = (state as? ActiveWorkoutUiState.Active)?.input
             input != null && input.weight == weight && input.reps == reps
         }
-        viewModel.logSet()
+        if (drop) {
+            viewModel.logDrop()
+        } else {
+            viewModel.logSet()
+        }
     }
 
     @Test
@@ -430,7 +438,7 @@ class ActiveWorkoutViewModelTest {
             awaitState(viewModel, "the dud shown") { it is ActiveWorkoutUiState.Active && it.shows(dud.id) }
 
             // Fixing a typo makes it 225 x 6, a record, long after it was logged.
-            repository.updateSet(dud.id, SetValues.WeightReps(GRAMS_225_LB, reps = 6))
+            repository.updateSet(dud.id, SetValues.WeightReps(GRAMS_225_LB, reps = 6), SetType.NORMAL)
             awaitRecord(viewModel, dud.id)
 
             awaitLogJob(viewModel)
@@ -482,11 +490,11 @@ class ActiveWorkoutViewModelTest {
             states.clear()
 
             // Editing the record into a dud and back makes it a record again, but it was shown already.
-            repository.updateSet(record.id, SetValues.WeightReps(GRAMS_135_LB, reps = 6))
+            repository.updateSet(record.id, SetValues.WeightReps(GRAMS_135_LB, reps = 6), SetType.NORMAL)
             awaitState(viewModel, "the dud") { state ->
                 (state as? ActiveWorkoutUiState.Active)?.movements?.none { record.id in it.records } == true
             }
-            repository.updateSet(record.id, SetValues.WeightReps(GRAMS_225_LB, reps = 7))
+            repository.updateSet(record.id, SetValues.WeightReps(GRAMS_225_LB, reps = 7), SetType.NORMAL)
             awaitRecord(viewModel, record.id)
 
             awaitLogJob(viewModel)
@@ -509,7 +517,7 @@ class ActiveWorkoutViewModelTest {
             }
 
             // Another read of the workout, before the screen draws the pop, keeps it.
-            repository.updateSet(bench.todaysSetId, SetValues.WeightReps(GRAMS_135_LB, reps = 9))
+            repository.updateSet(bench.todaysSetId, SetValues.WeightReps(GRAMS_135_LB, reps = 9), SetType.NORMAL)
             awaitState(viewModel, "today's first set edited") { state ->
                 (state as? ActiveWorkoutUiState.Active)?.movements?.any { movement ->
                     movement.sets.any { it.id == bench.todaysSetId && it.reps == 9 }
@@ -568,6 +576,174 @@ class ActiveWorkoutViewModelTest {
             }
             assertEquals(logged.id, activeState(viewModel)?.poppingSetId)
             awaitLogJob(viewModel)
+            collector.cancel()
+        }
+
+    @Test
+    fun aLoggedDropIsStoredAsADropAndKeepsTheFields() =
+        runBlocking {
+            val workoutId = benchWorkoutAfterAPastSession().workoutId
+            val scope = collectorScope()
+            val viewModel = viewModel(scope)
+            val collector = scope.launch { viewModel.uiState.collect {} }
+
+            logBench(viewModel, weight = "185", reps = "6", drop = true)
+
+            val sets = awaitSets(workoutId, BENCH_PRESS, count = 2)
+            assertEquals(SetType.DROP, sets[1].type)
+            assertEquals(GRAMS_185_LB, sets[1].weightGrams)
+            assertEquals(6, sets[1].reps)
+            // The fields keep what was typed, for the next drop.
+            assertEquals(
+                "185",
+                viewModel.fields.weight.text
+                    .toString(),
+            )
+            assertEquals(
+                "6",
+                viewModel.fields.reps.text
+                    .toString(),
+            )
+            awaitLogJob(viewModel)
+            collector.cancel()
+        }
+
+    @Test
+    fun aDropFollowsTheLoggedSetWithAnArrowInTheSummaryAndLastTime() =
+        runBlocking {
+            val past =
+                WorkoutRepository(database, Clock.fixed(START.minus(Duration.ofDays(7)), ZoneOffset.UTC)) {
+                    readBundledMovements(context.assets)
+                }
+            val pastWorkout = past.startWorkout()
+            val pastBench = past.addMovement(pastWorkout, seededId(BENCH_PRESS))
+            past.logSet(pastBench, SetValues.WeightReps(GRAMS_225_LB, reps = 8))
+            past.logSet(pastBench, SetValues.WeightReps(GRAMS_185_LB, reps = 6), SetType.DROP)
+            past.finishWorkout(pastWorkout)
+            val workoutId = repository.startWorkout()
+            val bench = repository.addMovement(workoutId, seededId(BENCH_PRESS))
+            repository.logSet(bench, SetValues.WeightReps(GRAMS_315_LB, reps = 5))
+            repository.logSet(bench, SetValues.WeightReps(GRAMS_275_LB, reps = 6), SetType.DROP)
+            val scope = collectorScope()
+            val viewModel = viewModel(scope)
+            val collector = scope.launch { viewModel.uiState.collect {} }
+            awaitFieldsRefilled(viewModel, weight = "275", reps = "6")
+
+            // The collapsed card and the Last time line both read with the arrow.
+            awaitState(viewModel, "the movement's summary") { state ->
+                val movement =
+                    (state as? ActiveWorkoutUiState.Active)?.movements?.singleOrNull {
+                        it.workoutMovementId ==
+                            bench
+                    }
+                movement?.summary == "315 × 5 → 275 × 6"
+            }
+            val movement = activeState(viewModel)!!.movements.single { it.workoutMovementId == bench }
+            assertEquals("225 × 8 → 185 × 6", movement.lastTime?.sets)
+            collector.cancel()
+        }
+
+    @Test
+    fun oneNormalSetAndTwoDropsReadThreeSets() =
+        runBlocking {
+            val workoutId = repository.startWorkout()
+            val bench = repository.addMovement(workoutId, seededId(BENCH_PRESS))
+            repository.logSet(bench, SetValues.WeightReps(GRAMS_225_LB, reps = 8))
+            val scope = collectorScope()
+            val viewModel = viewModel(scope)
+            val collector = scope.launch { viewModel.uiState.collect {} }
+            awaitFieldsRefilled(viewModel, weight = "225", reps = "8")
+
+            logBench(viewModel, weight = "185", reps = "6", refilled = "225" to "8", drop = true)
+            awaitLogJob(viewModel)
+            logBench(viewModel, weight = "135", reps = "9", refilled = "185" to "6", drop = true)
+            awaitLogJob(viewModel)
+            awaitSets(workoutId, BENCH_PRESS, count = 3)
+            awaitState(viewModel, "the drops in the card") { state ->
+                val movement =
+                    (state as? ActiveWorkoutUiState.Active)?.movements?.single {
+                        it.workoutMovementId ==
+                            bench
+                    }
+                movement?.count == "3 sets"
+            }
+
+            val movement = activeState(viewModel)!!.movements.single { it.workoutMovementId == bench }
+            assertEquals("225 × 8 → 185 × 6 → 135 × 9", movement.summary)
+            awaitLogJob(viewModel)
+            collector.cancel()
+        }
+
+    @Test
+    fun aDropTappedInsideTheGuardWindowAfterALogStoresNothing() =
+        runBlocking {
+            val workoutId = repository.startWorkout()
+            val bench = repository.addMovement(workoutId, seededId(BENCH_PRESS))
+            repository.logSet(bench, SetValues.WeightReps(GRAMS_225_LB, reps = 8))
+            val scope = collectorScope()
+            val viewModel = viewModel(scope)
+            val collector = scope.launch { viewModel.uiState.collect {} }
+            awaitFieldsRefilled(viewModel, weight = "225", reps = "8")
+            awaitState(viewModel, "the typed values") { state ->
+                val input = (state as? ActiveWorkoutUiState.Active)?.input
+                input?.weight == "225" && input.reps == "8"
+            }
+
+            // Tap Log, and Log as drop right behind it: the second tap is inside the guard.
+            viewModel.logSet()
+            viewModel.logDrop()
+
+            val sets = awaitSets(workoutId, BENCH_PRESS, count = 2)
+            assertEquals(2, sets.size)
+            assertEquals(SetType.NORMAL, sets[1].type)
+            awaitLogJob(viewModel)
+            collector.cancel()
+        }
+
+    @Test
+    fun twoDropsInsideTheGuardWindowLogOneDrop() =
+        runBlocking {
+            val workoutId = repository.startWorkout()
+            val bench = repository.addMovement(workoutId, seededId(BENCH_PRESS))
+            repository.logSet(bench, SetValues.WeightReps(GRAMS_225_LB, reps = 8))
+            val scope = collectorScope()
+            val viewModel = viewModel(scope)
+            val collector = scope.launch { viewModel.uiState.collect {} }
+            awaitFieldsRefilled(viewModel, weight = "225", reps = "8")
+            awaitState(viewModel, "the typed values") { state ->
+                val input = (state as? ActiveWorkoutUiState.Active)?.input
+                input?.weight == "225" && input.reps == "8"
+            }
+
+            viewModel.logDrop()
+            viewModel.logDrop()
+
+            val sets = awaitSets(workoutId, BENCH_PRESS, count = 2)
+            assertEquals(2, sets.size)
+            assertEquals(SetType.DROP, sets[1].type)
+            awaitLogJob(viewModel)
+            collector.cancel()
+        }
+
+    @Test
+    fun aDropWithRepsEmptyStoresNothing() =
+        runBlocking {
+            val workoutId = repository.startWorkout()
+            val bench = repository.addMovement(workoutId, seededId(BENCH_PRESS))
+            repository.logSet(bench, SetValues.WeightReps(GRAMS_225_LB, reps = 8))
+            val scope = collectorScope()
+            val viewModel = viewModel(scope)
+            val collector = scope.launch { viewModel.uiState.collect {} }
+            awaitFieldsRefilled(viewModel, weight = "225", reps = "8")
+
+            viewModel.fields.reps.setTextAndPlaceCursorAtEnd("")
+            Snapshot.sendApplyNotifications()
+            awaitState(viewModel, "the emptied reps") { state ->
+                (state as? ActiveWorkoutUiState.Active)?.input?.reps == ""
+            }
+            viewModel.logDrop()
+
+            assertEquals(1, setsOf(workoutId, BENCH_PRESS).size)
             collector.cancel()
         }
 

@@ -142,8 +142,8 @@ fun WorkoutDetailScreen(
                 viewModel.deleteSet(set)
                 editingSetId = null
             },
-            onSave = { values ->
-                viewModel.updateSet(set.id, values)
+            onSave = { values, type ->
+                viewModel.updateSet(set.id, values, type)
                 editingSetId = null
             },
         )

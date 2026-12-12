@@ -14,6 +14,7 @@ import io.github.w3irdrobot.damnyou15s.data.RestPhase
 import io.github.w3irdrobot.damnyou15s.data.RestTimerMath
 import io.github.w3irdrobot.damnyou15s.data.RestTimerState
 import io.github.w3irdrobot.damnyou15s.data.SetEntry
+import io.github.w3irdrobot.damnyou15s.data.SetType
 import io.github.w3irdrobot.damnyou15s.data.SetValues
 import io.github.w3irdrobot.damnyou15s.data.UnitSettings
 import io.github.w3irdrobot.damnyou15s.data.WorkoutMovementWithSets
@@ -275,19 +276,32 @@ class ActiveWorkoutViewModel(
         }
     }
 
+    /** Logs the typed set to the open movement. See [log]. */
+    fun logSet() = log(SetType.NORMAL)
+
+    /**
+     * Logs the typed set as a drop (D-037): the same write as [logSet], for a
+     * weight × reps movement only. The fields keep their values, the guard and
+     * timer behave as they do for [logSet].
+     */
+    fun logDrop() = log(SetType.DROP)
+
     /**
      * Logs the typed set to the open movement. The fields keep their values for
      * the next set. A tap is ignored until the last set shows on screen and for
      * a second after, so a double tap does not log a set twice. A set that
      * lands as a record arrives popping; see [ActiveWorkoutUiState.Active.poppingSetId].
      */
-    fun logSet() {
+    private fun log(type: SetType) {
         val isBusy = logging?.isActive == true || scaleSwitch?.isActive == true
         if (isBusy) {
             return
         }
         val state = uiState.value as? ActiveWorkoutUiState.Active ?: return
         val input = state.input ?: return
+        if (type == SetType.DROP && input.kind != MovementKind.WEIGHT_REPS) {
+            return
+        }
         val values = input.values() ?: return
         // Noted before the write, so the workout read that brings the new set
         // waits for its id and marks it in the same state.
@@ -295,7 +309,7 @@ class ActiveWorkoutViewModel(
         lastLog = log
         val write =
             viewModelScope.launch {
-                val setId = repository.logSet(input.draft.workoutMovementId, values)
+                val setId = repository.logSet(input.draft.workoutMovementId, values, type)
                 log.setId.complete(setId)
                 restTimer.start(state.workoutId)
                 uiState.first { it !is ActiveWorkoutUiState.Active || it.shows(setId) }
@@ -385,12 +399,13 @@ class ActiveWorkoutViewModel(
         }
     }
 
-    /** Rewrites a set in place. */
+    /** Rewrites a set's values and type in place. */
     fun updateSet(
         setId: Long,
         values: SetValues,
+        type: SetType,
     ) {
-        viewModelScope.launch { repository.updateSet(setId, values) }
+        viewModelScope.launch { repository.updateSet(setId, values, type) }
     }
 
     /** Deletes a set; the snackbar offers Undo. */

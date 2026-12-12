@@ -7,6 +7,7 @@ import androidx.test.core.app.ApplicationProvider
 import io.github.w3irdrobot.damnyou15s.data.AppDatabase
 import io.github.w3irdrobot.damnyou15s.data.MovementKind
 import io.github.w3irdrobot.damnyou15s.data.PendingRestores
+import io.github.w3irdrobot.damnyou15s.data.SetType
 import io.github.w3irdrobot.damnyou15s.data.SetValues
 import io.github.w3irdrobot.damnyou15s.data.UnitSettings
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
@@ -43,6 +44,7 @@ private const val BENCH_PRESS = "Barbell Bench Press - Medium Grip"
 private const val PULLUPS = "Pullups"
 private const val WALKING_LUNGE = "Barbell Walking Lunge"
 private const val PLANK = "Plank"
+private const val GRAMS_185_LB = 83_915
 private const val GRAMS_220_LB = 99_790
 private const val GRAMS_225_LB = 102_058
 private const val GRAMS_235_LB = 106_594
@@ -121,6 +123,20 @@ class MovementDetailViewModelTest {
             assertEquals("225 × 5 · 225 × 6 · 220 × 8", state.sessions[1].sets)
             assertFalse(state.canChangeKind)
             assertNull(state.nothingToChart)
+        }
+
+    @Test
+    fun aDropReadsWithAnArrowInTheSessionsList() =
+        runBlocking {
+            logBench(
+                START.minus(Duration.ofDays(7)),
+                listOf(GRAMS_225_LB to 8, GRAMS_185_LB to 6),
+                drops = setOf(2),
+            )
+
+            val state = awaitDetail(seededId(BENCH_PRESS), openSettings())
+
+            assertEquals(listOf("225 × 8 → 185 × 6"), state.sessions.map { it.sets })
         }
 
     @Test
@@ -418,15 +434,22 @@ class MovementDetailViewModelTest {
         readBundledMovements(context.assets)
     }
 
-    /** A finished workout started [at] with bench press sets of [grams] × [reps]. */
+    /**
+     * A finished workout started [at] with bench press sets of [grams] × [reps],
+     * with the sets at [drops] (1-based positions) logged as drops.
+     */
     private suspend fun logBench(
         at: Instant,
         sets: List<Pair<Int, Int>>,
+        drops: Set<Int> = emptySet(),
     ) {
         val past = repositoryOn(database, at)
         val workoutId = past.startWorkout()
         val benchId = past.addMovement(workoutId, seededId(BENCH_PRESS))
-        sets.forEach { (grams, reps) -> past.logSet(benchId, SetValues.WeightReps(grams, reps = reps)) }
+        sets.forEachIndexed { index, (grams, reps) ->
+            val type = if (index + 1 in drops) SetType.DROP else SetType.NORMAL
+            past.logSet(benchId, SetValues.WeightReps(grams, reps = reps), type)
+        }
         past.finishWorkout(workoutId)
     }
 

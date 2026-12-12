@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import io.github.w3irdrobot.damnyou15s.data.AppDatabase
+import io.github.w3irdrobot.damnyou15s.data.SetType
 import io.github.w3irdrobot.damnyou15s.data.SetValues
 import io.github.w3irdrobot.damnyou15s.data.UnitSettings
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
@@ -111,6 +112,19 @@ class StopSummaryViewModelTest {
                 state.records,
             )
             assertEquals("2 movements · 3 sets · 2 PRs", state.counts)
+        }
+
+    @Test
+    fun aDropReadsWithAnArrowInTheRecap() =
+        runBlocking {
+            val workoutId = repository.startWorkout()
+            val bench = repository.addMovement(workoutId, seededId(BENCH_PRESS))
+            repository.logSet(bench, SetValues.WeightReps(GRAMS_225_LB, reps = 8))
+            repository.logSet(bench, SetValues.WeightReps(GRAMS_135_LB, reps = 6), SetType.DROP)
+            repository.finishWorkout(workoutId)
+
+            val state = awaitSummary(workoutId)
+            assertEquals("225 × 8 → 135 × 6", state.movements.single().summary)
         }
 
     @Test

@@ -48,6 +48,54 @@ class WorkoutEditTest {
     }
 
     @Test
+    fun aLoggedDropKeepsItsTypeAcrossReopen() =
+        runTest {
+            val workoutId = repository.startWorkout()
+            val benchId = pickMovement(workoutId, BENCH_PRESS)
+            repository.logSet(benchId, SetValues.WeightReps(GRAMS_225_LB, reps = 5))
+            repository.logSet(benchId, SetValues.WeightReps(GRAMS_225_LB, reps = 6), SetType.DROP)
+
+            database.close()
+            database = openFileDatabase()
+            repository = repositoryOn(database, now = NOW)
+
+            val types = setsOf(workoutId, BENCH_PRESS).map { it.type }
+            assertEquals(listOf(SetType.NORMAL, SetType.DROP), types)
+        }
+
+    @Test
+    fun editingASetRewritesItsValuesAndItsType() =
+        runTest {
+            val workoutId = repository.startWorkout()
+            val benchId = pickMovement(workoutId, BENCH_PRESS)
+            repository.logSet(benchId, SetValues.WeightReps(GRAMS_225_LB, reps = 5))
+            val set = setAt(workoutId, BENCH_PRESS, position = 1)
+
+            repository.updateSet(set.id, SetValues.WeightReps(weightGrams = GRAMS_225_LB, reps = 6), SetType.DROP)
+
+            val updated = setAt(workoutId, BENCH_PRESS, position = 1)
+            assertEquals(SetType.DROP, updated.type)
+            assertEquals(6, updated.reps)
+        }
+
+    @Test
+    fun aDeletedDropComesBackAsADropAtItsOldPosition() =
+        runTest {
+            val workoutId = repository.startWorkout()
+            val benchId = pickMovement(workoutId, BENCH_PRESS)
+            repository.logSet(benchId, SetValues.WeightReps(GRAMS_225_LB, reps = 5))
+            repository.logSet(benchId, SetValues.WeightReps(GRAMS_225_LB, reps = 6), SetType.DROP)
+            repository.logSet(benchId, SetValues.WeightReps(GRAMS_225_LB, reps = 7))
+
+            val deleted = repository.deleteSet(setAt(workoutId, BENCH_PRESS, position = 2).id)!!
+            repository.restoreSet(deleted)
+
+            val sets = setsOf(workoutId, BENCH_PRESS)
+            assertEquals(listOf(1, 2, 3), sets.map { it.position })
+            assertEquals(listOf(SetType.NORMAL, SetType.DROP, SetType.NORMAL), sets.map { it.type })
+        }
+
+    @Test
     fun editingASetRewritesItsValuesAndKeepsItsPosition() =
         runTest {
             val workoutId = repository.startWorkout()
@@ -56,7 +104,7 @@ class WorkoutEditTest {
             repository.logSet(benchId, SetValues.WeightReps(GRAMS_225_LB, reps = 6))
             val second = setAt(workoutId, BENCH_PRESS, position = 2)
 
-            repository.updateSet(second.id, SetValues.WeightReps(weightGrams = 110_000, reps = 4))
+            repository.updateSet(second.id, SetValues.WeightReps(weightGrams = 110_000, reps = 4), SetType.NORMAL)
 
             val set = setAt(workoutId, BENCH_PRESS, position = 2)
             assertEquals(second.id, set.id)
@@ -72,7 +120,7 @@ class WorkoutEditTest {
             repository.logSet(rowingId, SetValues.Distance(distanceMm = 1_609_344, durationSeconds = 478))
             val set = setAt(workoutId, "Rowing, Stationary", position = 1)
 
-            repository.updateSet(set.id, SetValues.Distance(distanceMm = null, durationSeconds = 300))
+            repository.updateSet(set.id, SetValues.Distance(distanceMm = null, durationSeconds = 300), SetType.NORMAL)
 
             assertNull(setAt(workoutId, "Rowing, Stationary", position = 1).distanceMm)
             assertEquals(300, setAt(workoutId, "Rowing, Stationary", position = 1).durationSeconds)

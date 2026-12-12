@@ -26,8 +26,9 @@ internal fun SetValues.toEntry(
     workoutMovementId: Long,
     position: Int,
     loggedAt: Instant,
+    type: SetType = SetType.NORMAL,
 ): SetEntry {
-    val entry = SetEntry(workoutMovementId = workoutMovementId, position = position, loggedAt = loggedAt)
+    val entry = SetEntry(workoutMovementId = workoutMovementId, position = position, loggedAt = loggedAt, type = type)
     return when (this) {
         is SetValues.WeightReps -> entry.copy(weightGrams = weightGrams, reps = reps)
         is SetValues.Distance -> entry.copy(distanceMm = distanceMm, durationSeconds = durationSeconds)

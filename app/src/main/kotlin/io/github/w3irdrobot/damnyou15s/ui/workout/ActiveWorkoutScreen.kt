@@ -216,8 +216,8 @@ fun ActiveWorkoutScreen(
                 viewModel.deleteSet(target.set)
                 editingSet = null
             },
-            onSave = { values ->
-                viewModel.updateSet(target.set.id, values)
+            onSave = { values, type ->
+                viewModel.updateSet(target.set.id, values, type)
                 editingSet = null
             },
         )
@@ -353,6 +353,7 @@ private fun WorkoutLog(
                     editingSetId = editingSetId,
                     poppingSetId = state.poppingSetId,
                     onLogSet = viewModel::logSet,
+                    onLogDrop = viewModel::logDrop,
                     onSwitchDistanceScale = viewModel::switchDistanceScale,
                     onEditSet = onEditSet,
                     onDeleteSet = onDeleteSet,
@@ -399,6 +400,7 @@ private fun OpenMovement(
     editingSetId: Long?,
     poppingSetId: Long?,
     onLogSet: () -> Unit,
+    onLogDrop: () -> Unit,
     onSwitchDistanceScale: () -> Unit,
     onEditSet: (MovementUi, SetEntry) -> Unit,
     onDeleteSet: (SetEntry) -> Unit,
@@ -413,6 +415,8 @@ private fun OpenMovement(
     val hasErrorLine = errors.any { it != null }
     val setNumber = movement.sets.size + 1
     val logLabel = if (input.isDone) "Log set $setNumber as done" else "Log set $setNumber"
+    // A drop is offered once there is a set to drop from, and only for weight × reps (D-037).
+    val showsLogDrop = movement.kind == MovementKind.WEIGHT_REPS && movement.sets.isNotEmpty()
 
     // Keeps the Log button in view as the keypad opens (frame CLVgI3-NLv), as
     // an error line pushes it down, and as each logged set adds a row above it.
@@ -425,7 +429,13 @@ private fun OpenMovement(
 
     MovementCard(
         name = movement.name,
-        contentPadding = PaddingValues(start = Spacing.s2, top = Spacing.s2, end = Spacing.s2, bottom = Spacing.s4),
+        contentPadding =
+            PaddingValues(
+                start = Spacing.s2,
+                top = Spacing.s2,
+                end = Spacing.s2,
+                bottom = if (showsLogDrop) Spacing.s2 else Spacing.s4,
+            ),
         note = movement.note,
         trailing = {
             MovementMenu(
@@ -450,10 +460,10 @@ private fun OpenMovement(
                 )
             }
         }
-        val logAndCloseKeypad = {
+        val logAndCloseKeypad: (log: () -> Unit) -> Unit = { log ->
             // Logging closes the keypad; the fields keep the values for the next set.
             focusManager.clearFocus()
-            onLogSet()
+            log()
         }
         if (hold != null) {
             HoldTimerPanel(
@@ -464,7 +474,7 @@ private fun OpenMovement(
                 onResume = holdControls.onResume,
                 onDone = holdControls.onDone,
                 onSilence = holdControls.onSilence,
-                onLog = logAndCloseKeypad,
+                onLog = { logAndCloseKeypad(onLogSet) },
             )
         } else {
             Row(
@@ -507,7 +517,7 @@ private fun OpenMovement(
             }
             AppButton(
                 text = logLabel,
-                onClick = logAndCloseKeypad,
+                onClick = { logAndCloseKeypad(onLogSet) },
                 modifier =
                     Modifier
                         .fillMaxWidth()
@@ -516,6 +526,15 @@ private fun OpenMovement(
                 size = ButtonSize.Large,
                 enabled = input.isLoggable,
             )
+            if (showsLogDrop) {
+                AppButton(
+                    text = "Log as drop",
+                    onClick = { logAndCloseKeypad(onLogDrop) },
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.s2).padding(top = Spacing.s1),
+                    tone = ButtonTone.Text,
+                    enabled = input.isLoggable,
+                )
+            }
         }
     }
 }

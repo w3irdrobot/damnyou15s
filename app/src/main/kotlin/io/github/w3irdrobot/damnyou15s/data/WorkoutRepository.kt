@@ -157,12 +157,14 @@ class WorkoutRepository(
     suspend fun logSet(
         workoutMovementId: Long,
         values: SetValues,
-    ): Long = workoutDao.logSet(workoutMovementId, values, clock.instant())
+        type: SetType = SetType.NORMAL,
+    ): Long = workoutDao.logSet(workoutMovementId, values, clock.instant(), type)
 
     suspend fun updateSet(
         setId: Long,
         values: SetValues,
-    ) = workoutDao.updateSet(setId, values)
+        type: SetType,
+    ) = workoutDao.updateSet(setId, values, type)
 
     /** The movements with sets in [workoutId]; a workout delete's Undo covers them. */
     suspend fun movementIdsWithSetsIn(workoutId: Long): List<Long> = workoutDao.movementIdsWithSetsIn(workoutId)

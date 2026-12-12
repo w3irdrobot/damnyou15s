@@ -2,10 +2,13 @@ package io.github.w3irdrobot.damnyou15s.format
 
 import io.github.w3irdrobot.damnyou15s.data.MovementKind
 import io.github.w3irdrobot.damnyou15s.data.SetEntry
+import io.github.w3irdrobot.damnyou15s.data.SetType
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.Instant
 
+private const val GRAMS_135_LB = 61_235
+private const val GRAMS_185_LB = 83_915
 private const val GRAMS_225_LB = 102_058
 private const val MM_PER_MILE = 1_609_344
 private const val MM_HALF_MILE = 804_672
@@ -20,6 +23,7 @@ private fun set(
     reps: Int? = null,
     distanceMm: Int? = null,
     durationSeconds: Int? = null,
+    type: SetType = SetType.NORMAL,
 ) = SetEntry(
     workoutMovementId = 1,
     position = 1,
@@ -28,12 +32,14 @@ private fun set(
     reps = reps,
     distanceMm = distanceMm,
     durationSeconds = durationSeconds,
+    type = type,
 )
 
 private fun weightSet(
     weightGrams: Int?,
     reps: Int,
-) = set(weightGrams = weightGrams, reps = reps)
+    type: SetType = SetType.NORMAL,
+) = set(weightGrams = weightGrams, reps = reps, type = type)
 
 class SetsTest {
     @Test
@@ -54,6 +60,33 @@ class SetsTest {
     @Test
     fun aBodyweightSetOfOneRepSaysRep() {
         assertEquals("1 rep", setSummary(weightSet(weightGrams = null, reps = 1), MovementKind.WEIGHT_REPS, POUNDS))
+    }
+
+    @Test
+    fun aDropFollowsItsSetWithAnArrow() {
+        val sets =
+            listOf(
+                weightSet(GRAMS_225_LB, 8),
+                weightSet(GRAMS_185_LB, 6, SetType.DROP),
+                weightSet(GRAMS_135_LB, 9, SetType.DROP),
+                weightSet(GRAMS_225_LB, 5),
+            )
+
+        assertEquals("225 × 8 → 185 × 6 → 135 × 9 · 225 × 5", setsSummary(sets, MovementKind.WEIGHT_REPS, POUNDS))
+    }
+
+    @Test
+    fun aLineOpeningWithADropHasNoLeadingArrow() {
+        val sets = listOf(weightSet(GRAMS_185_LB, 6, SetType.DROP), weightSet(GRAMS_135_LB, 9, SetType.DROP))
+
+        assertEquals("185 × 6 → 135 × 9", setsSummary(sets, MovementKind.WEIGHT_REPS, POUNDS))
+    }
+
+    @Test
+    fun bodyweightDropsJoinWithArrows() {
+        val sets = listOf(weightSet(null, 8), weightSet(null, 6, SetType.DROP))
+
+        assertEquals("8 reps → 6 reps", setsSummary(sets, MovementKind.WEIGHT_REPS, POUNDS))
     }
 
     @Test

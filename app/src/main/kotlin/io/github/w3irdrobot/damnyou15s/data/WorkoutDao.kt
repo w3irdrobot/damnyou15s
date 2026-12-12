@@ -83,9 +83,10 @@ abstract class WorkoutDao {
         workoutMovementId: Long,
         values: SetValues,
         loggedAt: Instant,
+        type: SetType = SetType.NORMAL,
     ): Long {
         val position = lastSetPosition(workoutMovementId) + 1
-        return insertSet(values.toEntry(workoutMovementId, position, loggedAt))
+        return insertSet(values.toEntry(workoutMovementId, position, loggedAt, type))
     }
 
     /**
@@ -207,7 +208,7 @@ abstract class WorkoutDao {
 
     @Query(
         "UPDATE SetEntry SET weightGrams = :weightGrams, reps = :reps," +
-            " distanceMm = :distanceMm, durationSeconds = :durationSeconds WHERE id = :setId",
+            " distanceMm = :distanceMm, durationSeconds = :durationSeconds, type = :type WHERE id = :setId",
     )
     protected abstract suspend fun updateSetValues(
         setId: Long,
@@ -215,6 +216,7 @@ abstract class WorkoutDao {
         reps: Int?,
         distanceMm: Int?,
         durationSeconds: Int?,
+        type: SetType,
     )
 
     @Query("DELETE FROM SetEntry WHERE id = :setId")
@@ -236,11 +238,16 @@ abstract class WorkoutDao {
         position: Int,
     )
 
-    /** Writes [values] into the set, clearing the values its kind does not use. */
+    /**
+     * Writes [values] into the set, clearing the values its kind does not use.
+     * The [type] is written with them, so a caller that wants to keep the set's
+     * type passes the one it read.
+     */
     @Transaction
     open suspend fun updateSet(
         setId: Long,
         values: SetValues,
+        type: SetType,
     ) {
         val weightGrams: Int?
         val reps: Int?
@@ -268,7 +275,7 @@ abstract class WorkoutDao {
                 durationSeconds = values.durationSeconds
             }
         }
-        updateSetValues(setId, weightGrams, reps, distanceMm, durationSeconds)
+        updateSetValues(setId, weightGrams, reps, distanceMm, durationSeconds, type)
     }
 
     /**

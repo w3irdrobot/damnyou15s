@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.w3irdrobot.damnyou15s.data.MovementKind
 import io.github.w3irdrobot.damnyou15s.data.PendingRestores
 import io.github.w3irdrobot.damnyou15s.data.SetEntry
+import io.github.w3irdrobot.damnyou15s.data.SetType
 import io.github.w3irdrobot.damnyou15s.data.SetValues
 import io.github.w3irdrobot.damnyou15s.data.UnitSettings
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
@@ -114,12 +115,13 @@ class WorkoutDetailViewModel(
         )
     }
 
-    /** Rewrites a set in place. */
+    /** Rewrites a set's values and type in place. */
     fun updateSet(
         setId: Long,
         values: SetValues,
+        type: SetType,
     ) {
-        viewModelScope.launch { repository.updateSet(setId, values) }
+        viewModelScope.launch { repository.updateSet(setId, values, type) }
     }
 
     /** Deletes a set; the snackbar offers Undo. */
