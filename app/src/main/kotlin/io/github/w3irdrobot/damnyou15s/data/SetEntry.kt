@@ -1,10 +1,17 @@
 package io.github.w3irdrobot.damnyou15s.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import java.time.Instant
+
+/** Whether a set was logged normally or as a drop set (D-037). */
+enum class SetType {
+    NORMAL,
+    DROP,
+}
 
 /**
  * One logged set, in canonical integer units (D-004, D-023). Which values are
@@ -32,6 +39,7 @@ data class SetEntry(
     val reps: Int? = null,
     val distanceMm: Int? = null,
     val durationSeconds: Int? = null,
+    @ColumnInfo(defaultValue = "NORMAL") val type: SetType = SetType.NORMAL,
 )
 
 /** Logged with nothing filled in, which only distance and timed sets can be (D-020). It shows as Done. */

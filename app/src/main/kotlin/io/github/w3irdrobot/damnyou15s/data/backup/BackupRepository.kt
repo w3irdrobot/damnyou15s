@@ -159,6 +159,7 @@ private fun WorkoutMovement.toBackup() =
         movementId = movementId,
         position = position,
         note = note,
+        supersetGroup = supersetGroup,
     )
 
 private fun BackupWorkoutMovement.toEntity() =
@@ -168,6 +169,7 @@ private fun BackupWorkoutMovement.toEntity() =
         movementId = movementId,
         position = position,
         note = note,
+        supersetGroup = supersetGroup,
     )
 
 private fun SetEntry.toBackup() =
@@ -180,6 +182,7 @@ private fun SetEntry.toBackup() =
         reps = reps,
         distanceMm = distanceMm,
         durationSeconds = durationSeconds,
+        type = type,
     )
 
 private fun BackupSet.toEntity() =
@@ -192,6 +195,7 @@ private fun BackupSet.toEntity() =
         reps = reps,
         distanceMm = distanceMm,
         durationSeconds = durationSeconds,
+        type = type,
     )
 
 private fun BodyWeight.toBackup() =

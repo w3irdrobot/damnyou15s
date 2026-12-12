@@ -10,7 +10,7 @@ SQLite file and both DataStore files, for cloud backup and device transfer.
 ```json
 {
   "format": "damnyou15s",
-  "version": 1,
+  "version": 2,
   "exportedAt": 1767225600000,
   "settings": { "weightUnit": "LB", "distanceUnit": "MI", "defaultRestSeconds": 120 },
   "movements": [],
@@ -22,12 +22,23 @@ SQLite file and both DataStore files, for cloud backup and device transfer.
 ```
 
 - `format` is always `damnyou15s`. A JSON file without it is not a backup.
-- `version` is the format version. This build writes and reads version `1`.
-  Any other version is refused before the contents are decoded.
+- `version` is the format version. This build writes version `2` and reads
+  versions `1` and `2` (D-037). Any other version is refused before the
+  contents are decoded.
 - `exportedAt` is the export time in epoch milliseconds. It is informational.
-- Every field shown above is required, including empty arrays. Unknown fields
-  are refused, so a file from a different shape cannot be mistaken for this
-  one.
+- Every field defined by the file's version is required, including empty
+  arrays. Unknown fields are refused, so a file from a different shape cannot
+  be mistaken for this one — including version 2 fields inside a version 1
+  file.
+
+### Versions
+
+Version `2` adds `supersetGroup` to `workoutMovements` and `type` to `sets`.
+Both fields are required in a version `2` file.
+
+Version `1` files omit both fields. When a version `1` file is restored, every
+workout movement gets a null `supersetGroup` and every set gets type `NORMAL`.
+Every other table and setting has the same shape in both versions.
 
 Timestamps are epoch milliseconds and the numeric values are the canonical
 stored units: grams, millimeters, and seconds (D-004, D-023). The file is not
@@ -99,6 +110,7 @@ so those rows round-trip too.
 | `movementId` | integer | References `movements.id`. |
 | `position` | integer, 1-based | Order within the workout. |
 | `note` | string or null | The movement's note within this workout. |
+| `supersetGroup` | integer or null | Group number shared by neighboring movements in a superset within this workout (D-037); null outside a superset. Version 2 only; version 1 restores as null. |
 
 ### `sets` — `SetEntry`
 
@@ -112,6 +124,7 @@ so those rows round-trip too.
 | `reps` | integer or null | Repetitions. |
 | `distanceMm` | integer or null | Distance in millimeters. |
 | `durationSeconds` | integer or null | Duration in seconds. |
+| `type` | `NORMAL`, `DROP` | Set type (D-037). Version 2 only; version 1 restores as `NORMAL`. |
 
 Which fields are set follows the movement's `kind`; a distance or timed set
 may have all of them null, which the app shows as done (D-020).
@@ -142,12 +155,13 @@ not a backup, is damaged, or cannot be stored:
 Everything else is stored exactly as written, even when today's screens would
 not produce it: an end before its start, several active workouts, blank names,
 negative ids, any integer position, any combination of `isCustom`, `builtinId`,
-`kind` and `distanceScale`, a movement twice in one workout, and zero or
-negative set and body-weight values. This is deliberate. The app's own
-history contains rows the current UI no longer writes — early picker
-movements have no `builtinId`, and a Stop with the clock set back wrote an
-end before the start
-— and refusing those rows would make the whole backup unrecoverable.
+`kind` and `distanceScale`, a movement twice in one workout, zero or negative
+set and body-weight values, a `DROP` set on a distance or timed movement, and
+any integer `supersetGroup` (negative, scattered, or unshared). This is
+deliberate. The app's own history contains rows the current UI no longer
+writes — early picker movements have no `builtinId`, and a Stop with the clock
+set back wrote an end before the start — and refusing those rows would make the
+whole backup unrecoverable.
 
 A truncated file, a wrong version, malformed JSON, a missing field, a zero or
 duplicate id, a duplicate `builtinId`, a broken reference, or an

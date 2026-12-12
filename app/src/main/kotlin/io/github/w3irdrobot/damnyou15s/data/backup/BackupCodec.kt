@@ -2,11 +2,11 @@ package io.github.w3irdrobot.damnyou15s.data.backup
 
 import io.github.w3irdrobot.damnyou15s.data.UnitSettings
 import io.github.w3irdrobot.damnyou15s.format.DistanceUnit
+import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
 
@@ -53,23 +53,38 @@ internal fun decodeBackup(text: String): BackupFile {
     if (version == null) {
         throw BackupFormatException(BackupRefusal.MALFORMED, "Missing format version")
     }
-    if (version != BACKUP_VERSION) {
-        throw BackupFormatException(
-            BackupRefusal.UNSUPPORTED_VERSION,
-            "Format version $version is not $BACKUP_VERSION",
-        )
-    }
     val backup =
-        try {
-            backupJson.decodeFromJsonElement(BackupFile.serializer(), root)
-        } catch (error: SerializationException) {
-            throw BackupFormatException(BackupRefusal.MALFORMED, "Unreadable backup", error)
-        } catch (error: IllegalArgumentException) {
-            throw BackupFormatException(BackupRefusal.MALFORMED, "Unreadable backup", error)
+        when (version) {
+            BACKUP_VERSION -> {
+                decodeElement(BackupFile.serializer(), root)
+            }
+
+            BACKUP_VERSION_V1 -> {
+                decodeElement(BackupFileV1.serializer(), root).toCurrent()
+            }
+
+            else -> {
+                throw BackupFormatException(
+                    BackupRefusal.UNSUPPORTED_VERSION,
+                    "Format version $version is not supported",
+                )
+            }
         }
     validateBackup(backup)
     return backup
 }
+
+private fun <T> decodeElement(
+    deserializer: DeserializationStrategy<T>,
+    root: JsonObject,
+): T =
+    try {
+        backupJson.decodeFromJsonElement(deserializer, root)
+    } catch (error: SerializationException) {
+        throw BackupFormatException(BackupRefusal.MALFORMED, "Unreadable backup", error)
+    } catch (error: IllegalArgumentException) {
+        throw BackupFormatException(BackupRefusal.MALFORMED, "Unreadable backup", error)
+    }
 
 private fun parse(text: String): JsonObject {
     val element =

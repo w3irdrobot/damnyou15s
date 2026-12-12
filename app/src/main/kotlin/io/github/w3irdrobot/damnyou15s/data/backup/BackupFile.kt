@@ -2,6 +2,7 @@ package io.github.w3irdrobot.damnyou15s.data.backup
 
 import io.github.w3irdrobot.damnyou15s.data.DistanceScale
 import io.github.w3irdrobot.damnyou15s.data.MovementKind
+import io.github.w3irdrobot.damnyou15s.data.SetType
 import io.github.w3irdrobot.damnyou15s.format.DistanceUnit
 import io.github.w3irdrobot.damnyou15s.format.WeightUnit
 import kotlinx.serialization.Serializable
@@ -9,8 +10,10 @@ import kotlinx.serialization.Serializable
 /** The value of [BackupFile.format]; a file without it is not one of ours. */
 internal const val BACKUP_FORMAT = "damnyou15s"
 
-/** The only version this build writes and reads. */
-internal const val BACKUP_VERSION = 1
+/** The format version this build writes; [BACKUP_VERSION_V1] is also read on restore (D-037). */
+internal const val BACKUP_VERSION = 2
+
+internal const val BACKUP_VERSION_V1 = 1
 
 /**
  * The whole log in one JSON document (D-013). Every table's rows are here,
@@ -72,6 +75,7 @@ internal data class BackupWorkoutMovement(
     val movementId: Long,
     val position: Int,
     val note: String?,
+    val supersetGroup: Int?,
 )
 
 @Serializable
@@ -84,6 +88,7 @@ internal data class BackupSet(
     val reps: Int?,
     val distanceMm: Int?,
     val durationSeconds: Int?,
+    val type: SetType,
 )
 
 @Serializable
@@ -92,6 +97,78 @@ internal data class BackupBodyWeight(
     val measuredAt: Long,
     val weightGrams: Int,
 )
+
+/** Version 1 wire shape: no `supersetGroup` on workout movements and no `type` on sets. */
+@Serializable
+internal data class BackupFileV1(
+    val format: String,
+    val version: Int,
+    val exportedAt: Long,
+    val settings: BackupSettings,
+    val movements: List<BackupMovement>,
+    val workouts: List<BackupWorkout>,
+    val workoutMovements: List<BackupWorkoutMovementV1>,
+    val sets: List<BackupSetV1>,
+    val bodyWeights: List<BackupBodyWeight>,
+) {
+    fun toCurrent(): BackupFile =
+        BackupFile(
+            format = format,
+            // The file stays version 1; the converted backup is the current shape.
+            version = BACKUP_VERSION,
+            exportedAt = exportedAt,
+            settings = settings,
+            movements = movements,
+            workouts = workouts,
+            workoutMovements = workoutMovements.map(BackupWorkoutMovementV1::toCurrent),
+            sets = sets.map(BackupSetV1::toCurrent),
+            bodyWeights = bodyWeights,
+        )
+}
+
+@Serializable
+internal data class BackupWorkoutMovementV1(
+    val id: Long,
+    val workoutId: Long,
+    val movementId: Long,
+    val position: Int,
+    val note: String?,
+) {
+    fun toCurrent(): BackupWorkoutMovement =
+        BackupWorkoutMovement(
+            id = id,
+            workoutId = workoutId,
+            movementId = movementId,
+            position = position,
+            note = note,
+            supersetGroup = null,
+        )
+}
+
+@Serializable
+internal data class BackupSetV1(
+    val id: Long,
+    val workoutMovementId: Long,
+    val position: Int,
+    val loggedAt: Long,
+    val weightGrams: Int?,
+    val reps: Int?,
+    val distanceMm: Int?,
+    val durationSeconds: Int?,
+) {
+    fun toCurrent(): BackupSet =
+        BackupSet(
+            id = id,
+            workoutMovementId = workoutMovementId,
+            position = position,
+            loggedAt = loggedAt,
+            weightGrams = weightGrams,
+            reps = reps,
+            distanceMm = distanceMm,
+            durationSeconds = durationSeconds,
+            type = SetType.NORMAL,
+        )
+}
 
 /** What the restore confirmation says the file holds. */
 internal data class BackupCounts(

@@ -30,4 +30,6 @@ data class WorkoutMovement(
     /** Order within the workout, starting at 1. */
     val position: Int,
     val note: String? = null,
+    /** Shared by neighboring movements in a superset within one workout (D-037). */
+    val supersetGroup: Int? = null,
 )

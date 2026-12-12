@@ -1,0 +1,127 @@
+{
+    "format": "damnyou15s",
+    "version": 1,
+    "exportedAt": 1796731200000,
+    "settings": {
+        "weightUnit": "KG",
+        "distanceUnit": "KM",
+        "defaultRestSeconds": 95
+    },
+    "movements": [
+        {
+            "id": 1,
+            "name": "Barbell Bench Press - Medium Grip",
+            "kind": "WEIGHT_REPS",
+            "distanceScale": null,
+            "builtinId": "Barbell_Bench_Press_-_Medium_Grip",
+            "isCustom": false
+        },
+        {
+            "id": 2,
+            "name": "Sled Push",
+            "kind": "DISTANCE",
+            "distanceScale": "SHORT",
+            "builtinId": null,
+            "isCustom": true
+        },
+        {
+            "id": 3,
+            "name": "Plank",
+            "kind": "TIME",
+            "distanceScale": null,
+            "builtinId": "Plank",
+            "isCustom": false
+        }
+    ],
+    "workouts": [
+        {
+            "id": 1,
+            "startedAt": 1796119200000,
+            "endedAt": 1796122800000,
+            "note": "Upper body"
+        },
+        {
+            "id": 2,
+            "startedAt": 1796461200000,
+            "endedAt": null,
+            "note": null
+        }
+    ],
+    "workoutMovements": [
+        {
+            "id": 1,
+            "workoutId": 1,
+            "movementId": 1,
+            "position": 1,
+            "note": "Paused reps"
+        },
+        {
+            "id": 2,
+            "workoutId": 1,
+            "movementId": 2,
+            "position": 2,
+            "note": null
+        },
+        {
+            "id": 3,
+            "workoutId": 2,
+            "movementId": 3,
+            "position": 1,
+            "note": null
+        }
+    ],
+    "sets": [
+        {
+            "id": 1,
+            "workoutMovementId": 1,
+            "position": 1,
+            "loggedAt": 1796119500000,
+            "weightGrams": 102058,
+            "reps": 5,
+            "distanceMm": null,
+            "durationSeconds": null
+        },
+        {
+            "id": 2,
+            "workoutMovementId": 1,
+            "position": 2,
+            "loggedAt": 1796119680000,
+            "weightGrams": null,
+            "reps": 8,
+            "distanceMm": null,
+            "durationSeconds": null
+        },
+        {
+            "id": 3,
+            "workoutMovementId": 2,
+            "position": 1,
+            "loggedAt": 1796120400000,
+            "weightGrams": null,
+            "reps": null,
+            "distanceMm": 12192,
+            "durationSeconds": 20
+        },
+        {
+            "id": 4,
+            "workoutMovementId": 3,
+            "position": 1,
+            "loggedAt": 1796461500000,
+            "weightGrams": null,
+            "reps": null,
+            "distanceMm": null,
+            "durationSeconds": null
+        }
+    ],
+    "bodyWeights": [
+        {
+            "id": 1,
+            "measuredAt": 1796112000000,
+            "weightGrams": 80123
+        },
+        {
+            "id": 2,
+            "measuredAt": 1796457600000,
+            "weightGrams": 79900
+        }
+    ]
+}

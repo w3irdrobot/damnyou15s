@@ -9,6 +9,7 @@ import io.github.w3irdrobot.damnyou15s.data.DistanceScale
 import io.github.w3irdrobot.damnyou15s.data.Movement
 import io.github.w3irdrobot.damnyou15s.data.MovementKind
 import io.github.w3irdrobot.damnyou15s.data.SetEntry
+import io.github.w3irdrobot.damnyou15s.data.SetType
 import io.github.w3irdrobot.damnyou15s.data.SetValues
 import io.github.w3irdrobot.damnyou15s.data.WorkoutWithMovements
 import io.github.w3irdrobot.damnyou15s.data.isBlank
@@ -274,6 +275,19 @@ class StrengthLogRepositoryTest {
                 assertTrue(workouts().isEmpty())
                 assertTrue(database.movementDao().all().isEmpty())
             }
+        }
+
+    @Test
+    fun importedRowsUseDefaultSetTypeAndNoSupersetGroup() =
+        runTest {
+            commitImport(fixture(WORKOUT_FIXTURE))
+
+            val workoutMovements = database.backupDao().workoutMovements()
+            val sets = database.backupDao().sets()
+            assertTrue(workoutMovements.isNotEmpty())
+            assertTrue(sets.isNotEmpty())
+            assertTrue(workoutMovements.all { it.supersetGroup == null })
+            assertTrue(sets.all { it.type == SetType.NORMAL })
         }
 
     private suspend fun commitImport(

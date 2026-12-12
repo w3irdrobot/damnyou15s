@@ -14,6 +14,7 @@ import io.github.w3irdrobot.damnyou15s.data.Movement
 import io.github.w3irdrobot.damnyou15s.data.MovementKind
 import io.github.w3irdrobot.damnyou15s.data.PendingRestores
 import io.github.w3irdrobot.damnyou15s.data.SetEntry
+import io.github.w3irdrobot.damnyou15s.data.SetType
 import io.github.w3irdrobot.damnyou15s.data.SetValues
 import io.github.w3irdrobot.damnyou15s.data.SettingsSnapshot
 import io.github.w3irdrobot.damnyou15s.data.UnitSettings
@@ -41,8 +42,11 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -62,6 +66,7 @@ import java.time.Instant
 import java.time.ZoneOffset
 
 private const val REAL_SIZE_FIXTURE = "real-size-workouts.csv"
+private const val V1_BACKUP_FIXTURE = "v1-backup.json"
 private const val REAL_SIZE_WORKOUTS = 47
 private const val REAL_SIZE_SETS = 1_339
 private val EXPORT_TIME = Instant.parse("2026-12-08T12:00:00Z")
@@ -370,6 +375,144 @@ class BackupRepositoryTest {
         }
 
     @Test
+    fun exportWritesVersionTwoWithSetTypeAndSupersetGroup() =
+        runTest {
+            seedSmallLog()
+
+            val root = Json.parseToJsonElement(encodeBackup(repository.export())).jsonObject
+            assertEquals(2, root.getValue("version").jsonPrimitive.int)
+
+            val workoutMovements = root.getValue("workoutMovements").jsonArray
+            assertTrue(workoutMovements.isNotEmpty())
+            assertTrue(workoutMovements.all { "supersetGroup" in it.jsonObject })
+
+            val sets = root.getValue("sets").jsonArray
+            assertTrue(sets.isNotEmpty())
+            assertTrue(sets.all { "type" in it.jsonObject })
+        }
+
+    @Test
+    fun dropSetAndSupersetGroupRoundTripExactly() =
+        runTest {
+            val curlId =
+                database.movementDao().insert(
+                    Movement(name = "Dumbbell Curl", kind = MovementKind.WEIGHT_REPS, isCustom = true),
+                )
+            val pushdownId =
+                database.movementDao().insert(
+                    Movement(name = "Triceps Pushdown", kind = MovementKind.WEIGHT_REPS, isCustom = true),
+                )
+            val workoutId =
+                database.workoutDao().insertWorkout(
+                    Workout(startedAt = WORKOUT_START, endedAt = WORKOUT_END),
+                )
+            val curlEntryId =
+                database.workoutDao().insertWorkoutMovement(
+                    WorkoutMovement(
+                        workoutId = workoutId,
+                        movementId = curlId,
+                        position = 1,
+                        supersetGroup = 1,
+                    ),
+                )
+            val pushdownEntryId =
+                database.workoutDao().insertWorkoutMovement(
+                    WorkoutMovement(
+                        workoutId = workoutId,
+                        movementId = pushdownId,
+                        position = 2,
+                        supersetGroup = 1,
+                    ),
+                )
+            database.workoutDao().insertSets(
+                listOf(
+                    SetEntry(
+                        workoutMovementId = curlEntryId,
+                        position = 1,
+                        loggedAt = WORKOUT_START.plusSeconds(60),
+                        weightGrams = 18_144,
+                        reps = 10,
+                        type = SetType.NORMAL,
+                    ),
+                    SetEntry(
+                        workoutMovementId = curlEntryId,
+                        position = 2,
+                        loggedAt = WORKOUT_START.plusSeconds(90),
+                        weightGrams = 13_608,
+                        reps = 12,
+                        type = SetType.DROP,
+                    ),
+                    SetEntry(
+                        workoutMovementId = pushdownEntryId,
+                        position = 1,
+                        loggedAt = WORKOUT_START.plusSeconds(120),
+                        weightGrams = 27_216,
+                        reps = 12,
+                        type = SetType.NORMAL,
+                    ),
+                ),
+            )
+
+            assertRoundTripsExactly()
+        }
+
+    @Test
+    fun dropSetOnTimedMovementAndUnsharedNegativeSupersetGroupRestoreAsWritten() =
+        runTest {
+            val plankId =
+                database.movementDao().insert(
+                    Movement(name = "Plank", kind = MovementKind.TIME, isCustom = true),
+                )
+            val workoutId =
+                database.workoutDao().insertWorkout(
+                    Workout(startedAt = WORKOUT_START, endedAt = WORKOUT_END),
+                )
+            val entryId =
+                database.workoutDao().insertWorkoutMovement(
+                    WorkoutMovement(
+                        workoutId = workoutId,
+                        movementId = plankId,
+                        position = 1,
+                        supersetGroup = -7,
+                    ),
+                )
+            database.workoutDao().insertSets(
+                listOf(
+                    SetEntry(
+                        workoutMovementId = entryId,
+                        position = 1,
+                        loggedAt = WORKOUT_START.plusSeconds(60),
+                        durationSeconds = 60,
+                        type = SetType.DROP,
+                    ),
+                ),
+            )
+
+            assertRoundTripsExactly()
+        }
+
+    @Test
+    fun capturedVersionOneFixtureRestoresWithDefaultSetTypeAndNoSupersetGroup() =
+        runTest {
+            // Seed different data and default settings first so restore has to replace them.
+            seedSmallLog()
+            settings.restore(SettingsSnapshot(WeightUnit.LB, DistanceUnit.MI, UnitSettings.DEFAULT_REST_SECONDS))
+
+            val decoded = decodeBackup(versionOneBackupFixture())
+            repository.restore(decoded)
+
+            val restored = contents()
+            assertEquals(3, restored.movements.size)
+            assertEquals(2, restored.workouts.size)
+            assertEquals(3, restored.workoutMovements.size)
+            assertEquals(4, restored.sets.size)
+            assertEquals(2, restored.bodyWeights.size)
+            assertEquals(SettingsSnapshot(WeightUnit.KG, DistanceUnit.KM, 95), restored.settings)
+            assertTrue(restored.sets.all { it.type == SetType.NORMAL })
+            assertTrue(restored.workoutMovements.all { it.supersetGroup == null })
+        }
+
+    @Test
     fun truncatedBackupIsRefusedAndChangesNothing() =
         runTest {
             seedSmallLog()
@@ -388,10 +531,81 @@ class BackupRepositoryTest {
             seedSmallLog()
             val before = contents()
             val valid = encodeBackup(repository.export())
-            val wrongVersion = valid.replaceFirst("\"version\": 1", "\"version\": 2")
+            val wrongVersion = valid.replaceFirst("\"version\": 2", "\"version\": 3")
 
             val error = assertThrows(BackupFormatException::class.java) { decodeBackup(wrongVersion) }
             assertEquals(BackupRefusal.UNSUPPORTED_VERSION, error.refusal)
+            assertFalse(error.message.isNullOrBlank())
+            assertEquals(before, contents())
+        }
+
+    @Test
+    fun versionTwoMissingSetTypeIsRefusedAndChangesNothing() =
+        runTest {
+            seedSmallLog()
+            val before = contents()
+            val valid = encodeBackup(repository.export())
+            val broken = editFirstItem(valid, "sets") { it.remove("type") }
+
+            val error = assertThrows(BackupFormatException::class.java) { decodeBackup(broken) }
+            assertEquals(BackupRefusal.MALFORMED, error.refusal)
+            assertFalse(error.message.isNullOrBlank())
+            assertEquals(before, contents())
+        }
+
+    @Test
+    fun versionTwoMissingSupersetGroupIsRefusedAndChangesNothing() =
+        runTest {
+            seedSmallLog()
+            val before = contents()
+            val valid = encodeBackup(repository.export())
+            val broken = editFirstItem(valid, "workoutMovements") { it.remove("supersetGroup") }
+
+            val error = assertThrows(BackupFormatException::class.java) { decodeBackup(broken) }
+            assertEquals(BackupRefusal.MALFORMED, error.refusal)
+            assertFalse(error.message.isNullOrBlank())
+            assertEquals(before, contents())
+        }
+
+    @Test
+    fun versionTwoUnknownSetTypeIsRefusedAndChangesNothing() =
+        runTest {
+            seedSmallLog()
+            val before = contents()
+            val valid = encodeBackup(repository.export())
+            val broken = editFirstItem(valid, "sets") { it["type"] = JsonPrimitive("WARMUP") }
+
+            val error = assertThrows(BackupFormatException::class.java) { decodeBackup(broken) }
+            assertEquals(BackupRefusal.MALFORMED, error.refusal)
+            assertFalse(error.message.isNullOrBlank())
+            assertEquals(before, contents())
+        }
+
+    @Test
+    fun versionOneWithSetTypeFieldIsRefusedAndChangesNothing() =
+        runTest {
+            seedSmallLog()
+            val before = contents()
+            val v1 = versionOneBackupFixture()
+            val broken = editFirstItem(v1, "sets") { it["type"] = JsonPrimitive("NORMAL") }
+
+            val error = assertThrows(BackupFormatException::class.java) { decodeBackup(broken) }
+            assertEquals(BackupRefusal.MALFORMED, error.refusal)
+            assertFalse(error.message.isNullOrBlank())
+            assertEquals(before, contents())
+        }
+
+    @Test
+    fun versionOneWithSupersetGroupFieldIsRefusedAndChangesNothing() =
+        runTest {
+            seedSmallLog()
+            val before = contents()
+            val v1 = versionOneBackupFixture()
+            val broken = editFirstItem(v1, "workoutMovements") { it["supersetGroup"] = JsonPrimitive(1) }
+
+            val error = assertThrows(BackupFormatException::class.java) { decodeBackup(broken) }
+            assertEquals(BackupRefusal.MALFORMED, error.refusal)
+            assertFalse(error.message.isNullOrBlank())
             assertEquals(before, contents())
         }
 
@@ -428,13 +642,8 @@ class BackupRepositoryTest {
         runTest {
             seedSmallLog()
             val before = contents()
-            val root = Json.parseToJsonElement(encodeBackup(repository.export())).jsonObject.toMutableMap()
-            val workouts = root.getValue("workouts").jsonArray.toMutableList()
-            val workout = workouts.first().jsonObject.toMutableMap()
-            workout.remove("note")
-            workouts[0] = JsonObject(workout)
-            root["workouts"] = JsonArray(workouts)
-            val broken = Json.encodeToString(JsonElement.serializer(), JsonObject(root))
+            val valid = encodeBackup(repository.export())
+            val broken = editFirstItem(valid, "workouts") { it.remove("note") }
 
             val error = assertThrows(BackupFormatException::class.java) { decodeBackup(broken) }
             assertEquals(BackupRefusal.MALFORMED, error.refusal)
@@ -599,6 +808,23 @@ class BackupRepositoryTest {
             checkNotNull(javaClass.getResource("/strengthlog/$REAL_SIZE_FIXTURE"))
                 .readText()
         return readStrengthLog(text.reader()) as StrengthLogFile.Workouts
+    }
+
+    private fun versionOneBackupFixture(): String =
+        checkNotNull(javaClass.getResource("/backup/$V1_BACKUP_FIXTURE")).readText()
+
+    private fun editFirstItem(
+        json: String,
+        arrayKey: String,
+        editItem: (MutableMap<String, JsonElement>) -> Unit,
+    ): String {
+        val root = Json.parseToJsonElement(json).jsonObject.toMutableMap()
+        val items = root.getValue(arrayKey).jsonArray.toMutableList()
+        val first = items.first().jsonObject.toMutableMap()
+        editItem(first)
+        items[0] = JsonObject(first)
+        root[arrayKey] = JsonArray(items)
+        return Json.encodeToString(JsonElement.serializer(), JsonObject(root))
     }
 
     private data class Contents(

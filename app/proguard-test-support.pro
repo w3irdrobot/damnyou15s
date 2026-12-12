@@ -27,6 +27,7 @@
 -keep class io.github.w3irdrobot.damnyou15s.data.RestTimerState { *; }
 -keep class io.github.w3irdrobot.damnyou15s.data.RestTimerStore { *; }
 -keep class io.github.w3irdrobot.damnyou15s.data.SetEntry { *; }
+-keep class io.github.w3irdrobot.damnyou15s.data.SetType { *; }
 -keep class io.github.w3irdrobot.damnyou15s.data.SetValues$Distance { *; }
 -keep class io.github.w3irdrobot.damnyou15s.data.SetValues$Time { *; }
 -keep class io.github.w3irdrobot.damnyou15s.data.SetValues$WeightReps { *; }
