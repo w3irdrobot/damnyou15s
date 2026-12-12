@@ -102,6 +102,18 @@ class WorkoutRepository(
         movementId: Long,
     ): Long = workoutDao.addMovement(workoutId, movementId)
 
+    /**
+     * Links a movement into a superset with the [anchorId] entry and returns
+     * its entry id; null when the anchor entry is gone. See [WorkoutDao.addToSuperset].
+     */
+    suspend fun addToSuperset(
+        anchorId: Long,
+        movementId: Long,
+    ): Long? = workoutDao.addToSuperset(anchorId, movementId)
+
+    /** Unlinks an entry from its superset and moves it after the remaining members. */
+    suspend fun removeFromSuperset(workoutMovementId: Long) = workoutDao.removeFromSuperset(workoutMovementId)
+
     /** Adds a newly created movement to the workout; null for a duplicate name. */
     suspend fun createMovement(
         workoutId: Long,

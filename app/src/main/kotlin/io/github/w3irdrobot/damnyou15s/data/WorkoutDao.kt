@@ -77,6 +77,99 @@ abstract class WorkoutDao {
         )
     }
 
+    /**
+     * Links a movement into a superset with the [anchorId] entry (D-037) and
+     * returns the movement's entry id, or null when the anchor is gone. The
+     * anchor takes a new group number, one more than the highest in the
+     * workout, unless it is already in a superset. The movement's entry, new
+     * or already in the workout with its sets and note, takes that number and
+     * moves to sit right after the superset's last member. Picking the
+     * anchor's own movement changes nothing.
+     */
+    @Transaction
+    open suspend fun addToSuperset(
+        anchorId: Long,
+        movementId: Long,
+    ): Long? {
+        val anchor = workoutMovementById(anchorId) ?: return null
+        if (anchor.movementId == movementId) {
+            return anchor.id
+        }
+        val workoutId = anchor.workoutId
+        val entries = workoutMovementsOf(workoutId)
+        val anchorIndex = entries.indexOfFirst { it.id == anchor.id }
+        val anchorIsSuperset = supersets(entries.map { it.supersetGroup }).any { anchorIndex in it }
+        val group =
+            if (anchorIsSuperset) {
+                anchor.supersetGroup
+            } else {
+                val highestGroup = entries.maxOfOrNull { it.supersetGroup ?: 0 } ?: 0
+                highestGroup + 1
+            }
+        val pickedEntry =
+            findWorkoutMovement(workoutId, movementId)
+                ?: appendEntry(workoutId, movementId, entries.size + 1)
+
+        val order =
+            entries
+                .filterNot { it.id == pickedEntry.id }
+                .map { if (it.id == anchor.id) it.copy(supersetGroup = group) else it }
+                .toMutableList()
+        val anchorIndexWithoutPicked = order.indexOfFirst { it.id == anchor.id }
+        val anchorSuperset =
+            supersets(order.map { it.supersetGroup }).firstOrNull { anchorIndexWithoutPicked in it }
+        val insertionIndex = (anchorSuperset?.last ?: anchorIndexWithoutPicked) + 1
+        order.add(insertionIndex, pickedEntry.copy(supersetGroup = group))
+        writePlaces(order, before = entries)
+        return pickedEntry.id
+    }
+
+    /**
+     * Takes an entry out of its superset (D-037): its group is cleared and it
+     * moves to sit right after the superset's last remaining member, so the
+     * superset never has a stranger in the middle of it. An entry that is not
+     * in a superset only loses its group number.
+     */
+    @Transaction
+    open suspend fun removeFromSuperset(workoutMovementId: Long) {
+        val entry = workoutMovementById(workoutMovementId) ?: return
+        val entries = workoutMovementsOf(entry.workoutId)
+        val entryIndex = entries.indexOfFirst { it.id == entry.id }
+        val superset = supersets(entries.map { it.supersetGroup }).firstOrNull { entryIndex in it }
+        val order = entries.filterNot { it.id == entry.id }.toMutableList()
+        // With the entry taken out, the last remaining member sits one index
+        // earlier, so the entry goes back in at the superset's old last index.
+        val insertionIndex = superset?.last ?: entryIndex
+        order.add(insertionIndex, entry.copy(supersetGroup = null))
+        writePlaces(order, before = entries)
+    }
+
+    /** Inserts an entry at [position] and returns it with its id. */
+    private suspend fun appendEntry(
+        workoutId: Long,
+        movementId: Long,
+        position: Int,
+    ): WorkoutMovement {
+        val entry = WorkoutMovement(workoutId = workoutId, movementId = movementId, position = position)
+        return entry.copy(id = insertWorkoutMovement(entry))
+    }
+
+    /** Writes each entry's place in [order] and its group, skipping the rows [before] already has right. */
+    private suspend fun writePlaces(
+        order: List<WorkoutMovement>,
+        before: List<WorkoutMovement>,
+    ) {
+        val storedById = before.associateBy { it.id }
+        order.forEachIndexed { index, entry ->
+            val position = index + 1
+            val stored = storedById[entry.id]
+            val isUnchanged = stored?.position == position && stored.supersetGroup == entry.supersetGroup
+            if (!isUnchanged) {
+                updateMovementPlace(entry.id, position, entry.supersetGroup)
+            }
+        }
+    }
+
     /** Adds a set after the movement's last one. The position read and the insert share a transaction. */
     @Transaction
     open suspend fun logSet(
@@ -190,6 +283,13 @@ abstract class WorkoutDao {
 
     @Query("SELECT * FROM WorkoutMovement WHERE workoutId = :workoutId ORDER BY position")
     protected abstract suspend fun workoutMovementsOf(workoutId: Long): List<WorkoutMovement>
+
+    @Query("UPDATE WorkoutMovement SET position = :position, supersetGroup = :supersetGroup WHERE id = :id")
+    protected abstract suspend fun updateMovementPlace(
+        id: Long,
+        position: Int,
+        supersetGroup: Int?,
+    )
 
     @Query("UPDATE WorkoutMovement SET position = :position WHERE id = :id")
     protected abstract suspend fun updateMovementPosition(

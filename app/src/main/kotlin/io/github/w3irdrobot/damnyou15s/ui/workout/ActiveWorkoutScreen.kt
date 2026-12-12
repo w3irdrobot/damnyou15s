@@ -60,9 +60,11 @@ import io.github.w3irdrobot.damnyou15s.ui.components.MovementCard
 import io.github.w3irdrobot.damnyou15s.ui.components.MovementMenu
 import io.github.w3irdrobot.damnyou15s.ui.components.MovementSummary
 import io.github.w3irdrobot.damnyou15s.ui.components.RestTimerBar
+import io.github.w3irdrobot.damnyou15s.ui.components.SupersetBlock
 import io.github.w3irdrobot.damnyou15s.ui.components.SwipeRevealProvider
 import io.github.w3irdrobot.damnyou15s.ui.components.SwipeSetRow
 import io.github.w3irdrobot.damnyou15s.ui.components.UndoSnackbarHost
+import io.github.w3irdrobot.damnyou15s.ui.components.movementBlocks
 import io.github.w3irdrobot.damnyou15s.ui.sheets.EditSetSheet
 import io.github.w3irdrobot.damnyou15s.ui.sheets.NoteSheet
 import io.github.w3irdrobot.damnyou15s.ui.sheets.NoteTarget
@@ -86,6 +88,7 @@ fun ActiveWorkoutScreen(
     onPickedMovementHandled: () -> Unit,
     onBack: () -> Unit,
     onAddMovement: (workoutId: Long) -> Unit,
+    onAddSupersetMovement: (workoutId: Long, anchorId: Long) -> Unit,
     onFinished: (workoutId: Long) -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -175,6 +178,12 @@ fun ActiveWorkoutScreen(
                                         )
                                 },
                                 onRemoveMovement = viewModel::removeMovement,
+                                onAddSupersetMovement = { movement ->
+                                    onAddSupersetMovement(state.workoutId, movement.workoutMovementId)
+                                },
+                                onRemoveFromSuperset = { movement ->
+                                    viewModel.removeFromSuperset(movement.workoutMovementId)
+                                },
                                 onAddMovement = { onAddMovement(state.workoutId) },
                             )
                         }
@@ -322,51 +331,72 @@ private fun WorkoutLog(
     onDeleteSet: (SetEntry) -> Unit,
     onAddNote: (MovementUi) -> Unit,
     onRemoveMovement: (MovementUi) -> Unit,
+    onAddSupersetMovement: (MovementUi) -> Unit,
+    onRemoveFromSuperset: (MovementUi) -> Unit,
     onAddMovement: () -> Unit,
 ) {
     // Opening another movement reflows the list as much as a row coming or going.
     MarksRowChanges(
         state.openMovementId to state.movements.map { it.workoutMovementId to it.sets.map { set -> set.id } },
     )
+    // One card, open or collapsed; a superset draws its members' cards inside its block.
+    val movementCard: @Composable (MovementUi) -> Unit = { movement ->
+        val input = state.input
+        val isSupersetMember = state.isSupersetMember(movement.workoutMovementId)
+        val isOpen = movement.workoutMovementId == state.openMovementId
+        if (isOpen && input != null) {
+            OpenMovement(
+                movement = movement,
+                fields = viewModel.fields,
+                input = input,
+                hold = state.hold?.takeIf { it.workoutMovementId == movement.workoutMovementId },
+                holdControls =
+                    HoldControls(
+                        onStart = viewModel::startHold,
+                        onPause = viewModel::pauseHold,
+                        onResume = viewModel::resumeHold,
+                        onDone = viewModel::finishHoldEarly,
+                        onSilence = viewModel::silenceHold,
+                    ),
+                editingSetId = editingSetId,
+                poppingSetId = state.poppingSetId,
+                onLogSet = viewModel::logSet,
+                onLogDrop = viewModel::logDrop,
+                onSwitchDistanceScale = viewModel::switchDistanceScale,
+                onEditSet = onEditSet,
+                onDeleteSet = onDeleteSet,
+                onAddNote = onAddNote,
+                onRemoveMovement = onRemoveMovement,
+                onAddSupersetMovement = onAddSupersetMovement,
+                onRemoveFromSuperset = onRemoveFromSuperset.takeIf { isSupersetMember },
+            )
+        } else {
+            MovementSummary(
+                name = movement.name,
+                summary = movement.summary,
+                count = movement.count,
+                onClick = { viewModel.openMovement(movement.workoutMovementId) },
+            )
+        }
+    }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = Spacing.s4, top = Spacing.s2, end = Spacing.s4, bottom = Spacing.s3),
         verticalArrangement = Arrangement.spacedBy(Spacing.s3),
     ) {
-        items(state.movements, key = { it.workoutMovementId }) { movement ->
-            val input = state.input
-            val isOpen = movement.workoutMovementId == state.openMovementId
-            if (isOpen && input != null) {
-                OpenMovement(
-                    movement = movement,
-                    fields = viewModel.fields,
-                    input = input,
-                    hold = state.hold?.takeIf { it.workoutMovementId == movement.workoutMovementId },
-                    holdControls =
-                        HoldControls(
-                            onStart = viewModel::startHold,
-                            onPause = viewModel::pauseHold,
-                            onResume = viewModel::resumeHold,
-                            onDone = viewModel::finishHoldEarly,
-                            onSilence = viewModel::silenceHold,
-                        ),
-                    editingSetId = editingSetId,
-                    poppingSetId = state.poppingSetId,
-                    onLogSet = viewModel::logSet,
-                    onLogDrop = viewModel::logDrop,
-                    onSwitchDistanceScale = viewModel::switchDistanceScale,
-                    onEditSet = onEditSet,
-                    onDeleteSet = onDeleteSet,
-                    onAddNote = onAddNote,
-                    onRemoveMovement = onRemoveMovement,
-                )
+        // Keyed by the first card, so a card keeps its place as a superset forms after it.
+        items(
+            movementBlocks(state.movements, state.supersets),
+            key = { it.members.first().workoutMovementId },
+        ) { block ->
+            if (block.isSuperset) {
+                SupersetBlock {
+                    block.members.forEach { movement ->
+                        key(movement.workoutMovementId) { movementCard(movement) }
+                    }
+                }
             } else {
-                MovementSummary(
-                    name = movement.name,
-                    summary = movement.summary,
-                    count = movement.count,
-                    onClick = { viewModel.openMovement(movement.workoutMovementId) },
-                )
+                movementCard(block.members.single())
             }
         }
         item {
@@ -406,6 +436,8 @@ private fun OpenMovement(
     onDeleteSet: (SetEntry) -> Unit,
     onAddNote: (MovementUi) -> Unit,
     onRemoveMovement: (MovementUi) -> Unit,
+    onAddSupersetMovement: (MovementUi) -> Unit,
+    onRemoveFromSuperset: ((MovementUi) -> Unit)?,
 ) {
     val focusManager = LocalFocusManager.current
     val logButton = remember { BringIntoViewRequester() }
@@ -442,6 +474,8 @@ private fun OpenMovement(
                 noteLabel = if (movement.note == null) "Add note" else "Edit note",
                 onAddNote = { onAddNote(movement) },
                 onRemove = { onRemoveMovement(movement) },
+                onAddSupersetMovement = { onAddSupersetMovement(movement) },
+                onRemoveFromSuperset = onRemoveFromSuperset?.let { remove -> { remove(movement) } },
             )
         },
     ) {

@@ -13,6 +13,7 @@ import io.github.w3irdrobot.damnyou15s.data.HoldTimerMath
 import io.github.w3irdrobot.damnyou15s.data.HoldTimerStore
 import io.github.w3irdrobot.damnyou15s.data.MovementKind
 import io.github.w3irdrobot.damnyou15s.data.PendingRestores
+import io.github.w3irdrobot.damnyou15s.data.RestTimerMath
 import io.github.w3irdrobot.damnyou15s.data.RestTimerStore
 import io.github.w3irdrobot.damnyou15s.data.SetEntry
 import io.github.w3irdrobot.damnyou15s.data.SetType
@@ -57,6 +58,11 @@ private const val BENCH_PRESS = "Barbell Bench Press - Medium Grip"
 private const val BACK_SQUAT = "Barbell Squat"
 private const val BICYCLING = "Bicycling"
 private const val PLANK = "Plank"
+private const val CURL = "Barbell Curl"
+private const val PUSHDOWN = "Cable Incline Pushdown"
+private const val ACTION_START_REST = "io.github.w3irdrobot.damnyou15s.START_REST"
+private const val ACTION_REST_SKIP = "io.github.w3irdrobot.damnyou15s.REST_SKIP"
+private const val ACTION_HOLD_CLEAR = "io.github.w3irdrobot.damnyou15s.HOLD_CLEAR"
 private const val MM_2_MI = 3_218_688
 private const val GRAMS_135_LB = 61_235
 private const val GRAMS_185_LB = 83_915
@@ -86,6 +92,9 @@ class ActiveWorkoutViewModelTest {
 
     /** The hold store the last view model reads, standing in for the service that writes it. */
     private lateinit var holdStore: HoldTimerStore
+
+    /** The rest store the last view model reads, standing in for the service that writes it. */
+    private lateinit var restStore: RestTimerStore
     private val viewModels = TestViewModels()
 
     @Before
@@ -747,6 +756,195 @@ class ActiveWorkoutViewModelTest {
             collector.cancel()
         }
 
+    @Test
+    fun loggingAMemberThatIsNotLastEndsTheRunningRestAndOpensTheNextMemberFilled() =
+        runBlocking {
+            val superset = benchAndCurlSuperset()
+            val scope = collectorScope()
+            val viewModel = viewModel(scope)
+            val collector = scope.launch { viewModel.uiState.collect {} }
+            restStore.replace(RestTimerMath(Clock.fixed(START, ZoneOffset.UTC)).start(superset.workoutId, 90))
+            awaitFieldsRefilled(viewModel, weight = "185", reps = "12")
+            openAndAwait(viewModel, superset.bench, weight = "135", reps = "10")
+            startedServiceActions()
+
+            viewModel.logSet()
+
+            awaitOpenMovement(viewModel, superset.curl)
+            // The curl's fields fill from its last set, as a tap on its card would.
+            awaitFieldsRefilled(viewModel, weight = "185", reps = "12")
+            awaitLogJob(viewModel)
+            assertEquals(listOf(ACTION_REST_SKIP), startedServiceActions())
+            assertEquals(2, setsOf(superset.workoutId, BENCH_PRESS).size)
+            collector.cancel()
+        }
+
+    // Starting a rest ends a countdown in the service; a member that starts
+    // none must end a ringing one itself, or the alarm rings on.
+    @Test
+    fun loggingATimedMemberThatIsNotLastSilencesItsRingingCountdown() =
+        runBlocking {
+            val workoutId = repository.startWorkout()
+            val plank = repository.addMovement(workoutId, seededId(PLANK))
+            repository.logSet(plank, SetValues.Time(durationSeconds = 60))
+            val bench = repository.addToSuperset(plank, seededId(BENCH_PRESS))!!
+            repository.logSet(bench, SetValues.WeightReps(GRAMS_135_LB, reps = 10))
+            val scope = collectorScope()
+            val viewModel = viewModel(scope)
+            val collector = scope.launch { viewModel.uiState.collect {} }
+            awaitFieldsRefilled(viewModel, weight = "135", reps = "10")
+            viewModel.openMovement(plank)
+            awaitTimeField(viewModel, "100")
+            awaitOpenMovement(viewModel, plank)
+            val running = HoldTimerMath(Clock.fixed(START, ZoneOffset.UTC)).start(workoutId, plank, 60)
+            holdStore.replace(running.copy(phase = HoldPhase.RINGING))
+            awaitState(viewModel, "the ringing countdown") { state ->
+                (state as? ActiveWorkoutUiState.Active)?.hold?.phase == HoldPhase.RINGING
+            }
+            startedServiceActions()
+
+            viewModel.logSet()
+
+            awaitOpenMovement(viewModel, bench)
+            awaitLogJob(viewModel)
+            assertEquals(listOf(ACTION_HOLD_CLEAR), startedServiceActions())
+            assertEquals(2, setsOf(workoutId, PLANK).size)
+            collector.cancel()
+        }
+
+    @Test
+    fun loggingADropOnAMemberThatIsNotLastStartsNoRestAndOpensTheNextMember() =
+        runBlocking {
+            val superset = benchAndCurlSuperset()
+            val scope = collectorScope()
+            val viewModel = viewModel(scope)
+            val collector = scope.launch { viewModel.uiState.collect {} }
+            awaitFieldsRefilled(viewModel, weight = "185", reps = "12")
+            openAndAwait(viewModel, superset.bench, weight = "135", reps = "10")
+            startedServiceActions()
+
+            viewModel.logDrop()
+
+            awaitOpenMovement(viewModel, superset.curl)
+            awaitLogJob(viewModel)
+            assertEquals(SetType.DROP, setsOf(superset.workoutId, BENCH_PRESS).last().type)
+            // No rest was running, so there is nothing to skip either.
+            assertEquals(emptyList<String>(), startedServiceActions())
+            collector.cancel()
+        }
+
+    @Test
+    fun loggingTheLastMemberStartsTheRestAndOpensTheFirst() =
+        runBlocking {
+            val superset = benchAndCurlSuperset()
+            val scope = collectorScope()
+            val viewModel = viewModel(scope)
+            val collector = scope.launch { viewModel.uiState.collect {} }
+            openAndAwait(viewModel, superset.curl, weight = "185", reps = "12")
+            startedServiceActions()
+
+            viewModel.logSet()
+
+            awaitOpenMovement(viewModel, superset.bench)
+            awaitFieldsRefilled(viewModel, weight = "135", reps = "10")
+            awaitLogJob(viewModel)
+            assertEquals(listOf(ACTION_START_REST), startedServiceActions())
+            collector.cancel()
+        }
+
+    @Test
+    fun aThreeWaySupersetGoesFirstSecondThirdRestFirst() =
+        runBlocking {
+            val superset = benchAndCurlSuperset()
+            val pushdown = repository.addToSuperset(superset.curl, seededId(PUSHDOWN))!!
+            repository.logSet(pushdown, SetValues.WeightReps(GRAMS_225_LB, reps = 15))
+            val scope = collectorScope()
+            val viewModel = viewModel(scope)
+            val collector = scope.launch { viewModel.uiState.collect {} }
+            awaitFieldsRefilled(viewModel, weight = "225", reps = "15")
+            openAndAwait(viewModel, superset.bench, weight = "135", reps = "10")
+            startedServiceActions()
+
+            val opened = mutableListOf<Long>()
+            val restStarts = mutableListOf<Boolean>()
+            repeat(3) {
+                val logged = activeState(viewModel)!!.openMovementId!!
+                viewModel.logSet()
+                awaitState(viewModel, "the next member open") { state ->
+                    val open = (state as? ActiveWorkoutUiState.Active)?.openMovementId
+                    open != null && open != logged
+                }
+                awaitLogJob(viewModel)
+                opened += activeState(viewModel)!!.openMovementId!!
+                restStarts += ACTION_START_REST in startedServiceActions()
+            }
+
+            assertEquals(listOf(superset.curl, pushdown, superset.bench), opened)
+            assertEquals(listOf(false, false, true), restStarts)
+            collector.cancel()
+        }
+
+    @Test
+    fun loggingOutsideASupersetStartsTheRestAndKeepsTheCardOpen() =
+        runBlocking {
+            val superset = benchAndCurlSuperset()
+            val squat = repository.addMovement(superset.workoutId, seededId(BACK_SQUAT))
+            repository.logSet(squat, SetValues.WeightReps(GRAMS_315_LB, reps = 4))
+            val scope = collectorScope()
+            val viewModel = viewModel(scope)
+            val collector = scope.launch { viewModel.uiState.collect {} }
+            openAndAwait(viewModel, squat, weight = "315", reps = "4")
+            startedServiceActions()
+
+            viewModel.logSet()
+
+            awaitSets(superset.workoutId, BACK_SQUAT, count = 2)
+            awaitLogJob(viewModel)
+            assertEquals(listOf(ACTION_START_REST), startedServiceActions())
+            assertEquals(squat, activeState(viewModel)?.openMovementId)
+            collector.cancel()
+        }
+
+    /** Bench (135 × 10 logged) and curl (185 × 12 logged), linked as a superset in that order. */
+    private suspend fun benchAndCurlSuperset(): BenchAndCurl {
+        val workoutId = repository.startWorkout()
+        val bench = repository.addMovement(workoutId, seededId(BENCH_PRESS))
+        repository.logSet(bench, SetValues.WeightReps(GRAMS_135_LB, reps = 10))
+        val curl = repository.addToSuperset(bench, seededId(CURL))!!
+        repository.logSet(curl, SetValues.WeightReps(GRAMS_185_LB, reps = 12))
+        return BenchAndCurl(workoutId, bench, curl)
+    }
+
+    private data class BenchAndCurl(
+        val workoutId: Long,
+        val bench: Long,
+        val curl: Long,
+    )
+
+    /**
+     * Opens [workoutMovementId] and waits until the screen's input holds its
+     * last set, ready to log. Call it once coming back to the workout has
+     * filled the last movement, or that fill can land after this one.
+     */
+    private suspend fun openAndAwait(
+        viewModel: ActiveWorkoutViewModel,
+        workoutMovementId: Long,
+        weight: String,
+        reps: String,
+    ) {
+        viewModel.openMovement(workoutMovementId)
+        awaitState(viewModel, "movement $workoutMovementId ready to log") { state ->
+            val input = (state as? ActiveWorkoutUiState.Active)?.input
+            input?.draft?.workoutMovementId == workoutMovementId && input.weight == weight && input.reps == reps
+        }
+    }
+
+    /** The actions of the service starts sent since the last call, oldest first. */
+    private fun startedServiceActions(): List<String?> {
+        val application = shadowOf(context as Application)
+        return generateSequence { application.nextStartedService }.map { it.action }.toList()
+    }
+
     /**
      * Waits for the Log write, its record lookup, and the cooldown, advancing
      * the test clock so no job of the test's view model outlives the test.
@@ -973,7 +1171,8 @@ class ActiveWorkoutViewModelTest {
     private fun viewModel(scope: kotlinx.coroutines.CoroutineScope): ActiveWorkoutViewModel {
         val settings = UnitSettings.open(settingsFile, scope)
         val timerData = openTimerDataStore(restTimerFile, scope)
-        val restTimer = RestTimerController(context, RestTimerStore(timerData))
+        restStore = RestTimerStore(timerData)
+        val restTimer = RestTimerController(context, restStore)
         holdStore = HoldTimerStore(timerData)
         val holdTimer = HoldTimerController(context, holdStore)
         return viewModels.add(

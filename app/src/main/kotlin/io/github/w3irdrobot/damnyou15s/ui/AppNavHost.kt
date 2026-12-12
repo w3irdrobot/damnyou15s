@@ -98,6 +98,8 @@ object StrengthLogRoute
 @Serializable
 data class MovementPickerRoute(
     val workoutId: Long,
+    /** The entry whose card menu opened the picker, to link the pick into a superset with; null for a plain add. */
+    val anchorId: Long? = null,
 )
 
 @Serializable
@@ -331,6 +333,9 @@ private fun AppDestinations(
                 onAddMovement = { workoutId ->
                     entry.ifResumed { navController.navigate(MovementPickerRoute(workoutId)) }
                 },
+                onAddSupersetMovement = { workoutId, anchorId ->
+                    entry.ifResumed { navController.navigate(MovementPickerRoute(workoutId, anchorId)) }
+                },
                 onFinished = { workoutId ->
                     entry.ifResumed {
                         navController.navigate(StopSummaryRoute(workoutId)) {
@@ -345,7 +350,12 @@ private fun AppDestinations(
             MovementPickerScreen(
                 viewModel =
                     viewModel {
-                        MovementPickerViewModel(route.workoutId, container.workoutRepository, container.clock)
+                        MovementPickerViewModel(
+                            route.workoutId,
+                            route.anchorId,
+                            container.workoutRepository,
+                            container.clock,
+                        )
                     },
                 onBack = { entry.ifResumed { navController.popBackStack() } },
                 onPicked = { workoutMovementId ->

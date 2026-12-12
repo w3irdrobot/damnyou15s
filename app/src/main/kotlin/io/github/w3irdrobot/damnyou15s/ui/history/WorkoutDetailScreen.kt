@@ -27,10 +27,12 @@ import io.github.w3irdrobot.damnyou15s.ui.components.AppTopBar
 import io.github.w3irdrobot.damnyou15s.ui.components.MarksRowChanges
 import io.github.w3irdrobot.damnyou15s.ui.components.MovementCard
 import io.github.w3irdrobot.damnyou15s.ui.components.MovementMenu
+import io.github.w3irdrobot.damnyou15s.ui.components.SupersetBlock
 import io.github.w3irdrobot.damnyou15s.ui.components.SwipeRevealProvider
 import io.github.w3irdrobot.damnyou15s.ui.components.SwipeSetRow
 import io.github.w3irdrobot.damnyou15s.ui.components.UndoSnackbarHost
 import io.github.w3irdrobot.damnyou15s.ui.components.WorkoutMenu
+import io.github.w3irdrobot.damnyou15s.ui.components.movementBlocks
 import io.github.w3irdrobot.damnyou15s.ui.sheets.EditSetSheet
 import io.github.w3irdrobot.damnyou15s.ui.sheets.NoteSheet
 import io.github.w3irdrobot.damnyou15s.ui.sheets.NoteTarget
@@ -71,6 +73,47 @@ fun WorkoutDetailScreen(
                 return@Column
             }
             MarksRowChanges(state.movements.map { it.workoutMovementId to it.sets.map { set -> set.id } })
+            // History has no picker, so a card offers Remove from superset but not Add superset movement.
+            val movementCard: @Composable (DetailMovement) -> Unit = { movement ->
+                MovementCard(
+                    name = movement.name,
+                    note = movement.note,
+                    trailing = {
+                        MovementMenu(
+                            noteLabel = if (movement.note == null) "Add note" else "Edit note",
+                            onAddNote = {
+                                noteTarget =
+                                    NoteTarget.MovementNote(
+                                        movement.workoutMovementId,
+                                        movement.name,
+                                        movement.note.orEmpty(),
+                                    )
+                            },
+                            onRemove = { viewModel.removeMovement(movement.workoutMovementId, movement.name) },
+                            onRemoveFromSuperset =
+                                if (state.isSupersetMember(movement.workoutMovementId)) {
+                                    { viewModel.removeFromSuperset(movement.workoutMovementId) }
+                                } else {
+                                    null
+                                },
+                        )
+                    },
+                ) {
+                    movement.sets.forEach { set ->
+                        key(set.id) {
+                            SwipeSetRow(
+                                set = set,
+                                kind = movement.kind,
+                                units = movement.units,
+                                isRecord = set.id in movement.records,
+                                selected = set.id == editingSetId,
+                                onClick = { editingSetId = set.id },
+                                onDelete = { viewModel.deleteSet(set) },
+                            )
+                        }
+                    }
+                }
+            }
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = Spacing.s4, end = Spacing.s4, bottom = Spacing.s4),
@@ -92,38 +135,19 @@ fun WorkoutDetailScreen(
                         }
                     }
                 }
-                items(state.movements, key = { it.workoutMovementId }) { movement ->
-                    MovementCard(
-                        name = movement.name,
-                        note = movement.note,
-                        trailing = {
-                            MovementMenu(
-                                noteLabel = if (movement.note == null) "Add note" else "Edit note",
-                                onAddNote = {
-                                    noteTarget =
-                                        NoteTarget.MovementNote(
-                                            movement.workoutMovementId,
-                                            movement.name,
-                                            movement.note.orEmpty(),
-                                        )
-                                },
-                                onRemove = { viewModel.removeMovement(movement.workoutMovementId, movement.name) },
-                            )
-                        },
-                    ) {
-                        movement.sets.forEach { set ->
-                            key(set.id) {
-                                SwipeSetRow(
-                                    set = set,
-                                    kind = movement.kind,
-                                    units = movement.units,
-                                    isRecord = set.id in movement.records,
-                                    selected = set.id == editingSetId,
-                                    onClick = { editingSetId = set.id },
-                                    onDelete = { viewModel.deleteSet(set) },
-                                )
+                // Keyed by the first card, so a card keeps its place as a superset forms after it.
+                items(
+                    movementBlocks(state.movements, state.supersets),
+                    key = { it.members.first().workoutMovementId },
+                ) { block ->
+                    if (block.isSuperset) {
+                        SupersetBlock {
+                            block.members.forEach { movement ->
+                                key(movement.workoutMovementId) { movementCard(movement) }
                             }
                         }
+                    } else {
+                        movementCard(block.members.single())
                     }
                 }
             }

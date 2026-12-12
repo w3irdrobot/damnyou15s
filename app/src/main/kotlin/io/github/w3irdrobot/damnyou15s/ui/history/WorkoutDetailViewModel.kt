@@ -10,6 +10,7 @@ import io.github.w3irdrobot.damnyou15s.data.SetValues
 import io.github.w3irdrobot.damnyou15s.data.UnitSettings
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
 import io.github.w3irdrobot.damnyou15s.data.WorkoutWithMovements
+import io.github.w3irdrobot.damnyou15s.data.supersets
 import io.github.w3irdrobot.damnyou15s.format.DisplayUnits
 import io.github.w3irdrobot.damnyou15s.format.formatDay
 import io.github.w3irdrobot.damnyou15s.format.formatDuration
@@ -52,7 +53,14 @@ data class WorkoutDetailUiState(
     /** The workout's note, shown under the counts, when it has one. */
     val note: String?,
     val movements: List<DetailMovement>,
-)
+    /** The supersets among [movements], as index ranges (D-037). */
+    val supersets: List<IntRange>,
+) {
+    fun isSupersetMember(workoutMovementId: Long): Boolean {
+        val index = movements.indexOfFirst { it.workoutMovementId == workoutMovementId }
+        return supersets.any { index in it }
+    }
+}
 
 private const val STOP_TIMEOUT_MILLIS = 5_000L
 
@@ -112,6 +120,7 @@ class WorkoutDetailViewModel(
             endedAt = endedAt,
             note = workout.workout.note,
             movements = movements,
+            supersets = supersets(workout.movements.map { it.workoutMovement.supersetGroup }),
         )
     }
 
@@ -157,6 +166,11 @@ class WorkoutDetailViewModel(
                 repository.restoreMovement(removed)
             }
         }
+    }
+
+    /** Unlinks a movement from its superset; it moves after the remaining members (D-037). */
+    fun removeFromSuperset(workoutMovementId: Long) {
+        viewModelScope.launch { repository.removeFromSuperset(workoutMovementId) }
     }
 
     override fun onCleared() {

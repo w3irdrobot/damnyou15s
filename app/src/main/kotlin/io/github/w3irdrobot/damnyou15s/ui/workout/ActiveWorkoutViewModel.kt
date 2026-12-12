@@ -20,6 +20,7 @@ import io.github.w3irdrobot.damnyou15s.data.UnitSettings
 import io.github.w3irdrobot.damnyou15s.data.WorkoutMovementWithSets
 import io.github.w3irdrobot.damnyou15s.data.WorkoutRepository
 import io.github.w3irdrobot.damnyou15s.data.WorkoutWithMovements
+import io.github.w3irdrobot.damnyou15s.data.supersets
 import io.github.w3irdrobot.damnyou15s.format.DisplayUnits
 import io.github.w3irdrobot.damnyou15s.format.durationToDigits
 import io.github.w3irdrobot.damnyou15s.format.formatClockTime
@@ -106,6 +107,8 @@ sealed interface ActiveWorkoutUiState {
         val elapsed: String,
         val since: String,
         val movements: List<MovementUi>,
+        /** The supersets among [movements], as index ranges (D-037). */
+        val supersets: List<IntRange>,
         /** The workout's note, when it has one; the top bar's note button shows it. */
         val note: String?,
         /** The open movement takes sets; the others show collapsed. */
@@ -128,6 +131,19 @@ sealed interface ActiveWorkoutUiState {
     ) : ActiveWorkoutUiState {
         val openMovement: MovementUi?
             get() = movements.firstOrNull { it.workoutMovementId == openMovementId }
+
+        /** Whether [workoutMovementId] is in a superset. */
+        fun isSupersetMember(workoutMovementId: Long): Boolean {
+            val index = movements.indexOfFirst { it.workoutMovementId == workoutMovementId }
+            return supersets.any { index in it }
+        }
+
+        /** The members of the superset [workoutMovementId] is in, in order; null outside a superset. */
+        fun supersetOf(workoutMovementId: Long): List<MovementUi>? {
+            val index = movements.indexOfFirst { it.workoutMovementId == workoutMovementId }
+            val superset = supersets.firstOrNull { index in it } ?: return null
+            return movements.slice(superset)
+        }
 
         fun shows(setId: Long): Boolean = movements.any { movement -> movement.sets.any { it.id == setId } }
 
@@ -291,6 +307,7 @@ class ActiveWorkoutViewModel(
      * the next set. A tap is ignored until the last set shows on screen and for
      * a second after, so a double tap does not log a set twice. A set that
      * lands as a record arrives popping; see [ActiveWorkoutUiState.Active.poppingSetId].
+     * In a superset the next card opens; see [moveOnAfterLog].
      */
     private fun log(type: SetType) {
         val isBusy = logging?.isActive == true || scaleSwitch?.isActive == true
@@ -311,13 +328,57 @@ class ActiveWorkoutViewModel(
             viewModelScope.launch {
                 val setId = repository.logSet(input.draft.workoutMovementId, values, type)
                 log.setId.complete(setId)
-                restTimer.start(state.workoutId)
+                moveOnAfterLog(state, input.draft.workoutMovementId)
                 uiState.first { it !is ActiveWorkoutUiState.Active || it.shows(setId) }
                 delay(LOG_COOLDOWN_MILLIS)
             }
         // A write that fails or is cancelled adds no set, and leaves no read waiting on it.
         write.invokeOnCompletion { log.setId.complete(null) }
         logging = write
+    }
+
+    /**
+     * What follows a logged set. Outside a superset the rest starts and the
+     * card stays open. In a superset (D-037), any member but the last ends a
+     * running rest the way Skip does and opens the next member; the last
+     * member starts the rest and opens the first, for the next round. Either
+     * way the set ends the workout's countdown, ringing or not: starting a
+     * rest does that in the service, and a member that starts none clears it here.
+     */
+    private suspend fun moveOnAfterLog(
+        state: ActiveWorkoutUiState.Active,
+        workoutMovementId: Long,
+    ) {
+        val workoutId = state.workoutId
+        val superset = state.supersetOf(workoutMovementId)
+        if (superset == null) {
+            restTimer.start(workoutId)
+            return
+        }
+        val index = superset.indexOfFirst { it.workoutMovementId == workoutMovementId }
+        val isLastMember = index == superset.lastIndex
+        if (isLastMember) {
+            restTimer.start(workoutId)
+            openMovement(superset.first().workoutMovementId)
+        } else {
+            endRunningRest(workoutId)
+            endHold(workoutId)
+            openMovement(superset[index + 1].workoutMovementId)
+        }
+    }
+
+    private suspend fun endHold(workoutId: Long) {
+        val hold = holdTimer.state.first()
+        if (hold?.workoutId == workoutId) {
+            holdTimer.clear(workoutId)
+        }
+    }
+
+    private suspend fun endRunningRest(workoutId: Long) {
+        val rest = restTimer.state.first()
+        if (rest?.workoutId == workoutId) {
+            restTimer.skip(workoutId)
+        }
     }
 
     /** The screen has drawn [setId]'s pop, so later states leave it still. */
@@ -457,6 +518,11 @@ class ActiveWorkoutViewModel(
         }
     }
 
+    /** Unlinks a movement from its superset; it moves after the remaining members (D-037). */
+    fun removeFromSuperset(workoutMovementId: Long) {
+        viewModelScope.launch { repository.removeFromSuperset(workoutMovementId) }
+    }
+
     override fun onCleared() {
         undo.clear()
     }
@@ -535,6 +601,7 @@ class ActiveWorkoutViewModel(
             elapsed = formatElapsed(elapsed),
             since = "since ${formatClockTime(startedAt, clock.zone)}",
             movements = movements,
+            supersets = supersets(workout.movements.map { it.workoutMovement.supersetGroup }),
             note = workout.workout.note,
             openMovementId = open?.workoutMovementId,
             input = open?.let { text.asInput(it) },

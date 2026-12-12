@@ -64,11 +64,12 @@ private fun OverflowButton(
     }
 }
 
-// The frames draw both panels with 8 dp corners, 16 sp text, a 16 dp side
-// inset, and 48 dp items inside the stock 8 dp top and bottom padding; the
-// movement panel is 200 dp wide, the workout panel 220 dp. Each hangs from the
-// bottom of its open chip, right-aligned with it, except that the workout
-// panel keeps 8 dp from the screen edge, 4 dp in from its chip.
+// The frames draw every panel with 8 dp corners, 16 sp text, a 16 dp side
+// inset, and 48 dp items inside the stock 8 dp top and bottom padding. The
+// movement page's panel is 200 dp wide, the workout card's 236 dp to fit "Add
+// superset movement" (frame raip-pYyKg), and the workout panel 220 dp. Each
+// hangs from the bottom of its open chip, right-aligned with it, except that
+// the workout panel keeps 8 dp from the screen edge, 4 dp in from its chip.
 private val MENU_TEXT =
     TextStyle(
         fontFamily = Barlow,
@@ -76,7 +77,8 @@ private val MENU_TEXT =
         fontSize = 16.sp,
     )
 private val MENU_SHAPE = RoundedCornerShape(Radius.sm)
-private val MOVEMENT_MENU_WIDTH = 200.dp
+private val MOVEMENT_CARD_MENU_WIDTH = 236.dp
+private val MOVEMENT_PAGE_MENU_WIDTH = 200.dp
 private val WORKOUT_MENU_WIDTH = 220.dp
 private val WORKOUT_MENU_OFFSET = DpOffset(x = (-4).dp, y = 0.dp)
 
@@ -94,18 +96,25 @@ private fun OverflowItem(
     )
 }
 
-/** The movement menu from the frames: Add/Edit note, and Remove movement in the danger color. */
+/**
+ * The movement menu from the frames: Add/Edit note, Add superset movement,
+ * Remove from superset, and Remove movement in the danger color (D-037). The
+ * superset items show only where their callback is given: history detail has
+ * no picker, and only a superset's members can leave one.
+ */
 @Composable
 fun MovementMenu(
     noteLabel: String,
     onAddNote: () -> Unit,
     onRemove: () -> Unit,
     modifier: Modifier = Modifier,
+    onAddSupersetMovement: (() -> Unit)? = null,
+    onRemoveFromSuperset: (() -> Unit)? = null,
 ) {
     var expanded by remember { mutableStateOf(false) }
     Box(modifier) {
         OverflowButton(label = "Movement actions", expanded = expanded, onExpanded = { expanded = true })
-        OverflowMenu(expanded = expanded, onDismissRequest = { expanded = false }, width = MOVEMENT_MENU_WIDTH) {
+        OverflowMenu(expanded = expanded, onDismissRequest = { expanded = false }, width = MOVEMENT_CARD_MENU_WIDTH) {
             OverflowItem(
                 label = noteLabel,
                 onClick = {
@@ -113,6 +122,24 @@ fun MovementMenu(
                     onAddNote()
                 },
             )
+            if (onAddSupersetMovement != null) {
+                OverflowItem(
+                    label = "Add superset movement",
+                    onClick = {
+                        expanded = false
+                        onAddSupersetMovement()
+                    },
+                )
+            }
+            if (onRemoveFromSuperset != null) {
+                OverflowItem(
+                    label = "Remove from superset",
+                    onClick = {
+                        expanded = false
+                        onRemoveFromSuperset()
+                    },
+                )
+            }
             OverflowItem(
                 label = "Remove movement",
                 danger = true,
@@ -134,7 +161,7 @@ fun MovementPageMenu(
     var expanded by remember { mutableStateOf(false) }
     Box(modifier) {
         OverflowButton(label = "Movement actions", expanded = expanded, onExpanded = { expanded = true })
-        OverflowMenu(expanded = expanded, onDismissRequest = { expanded = false }, width = MOVEMENT_MENU_WIDTH) {
+        OverflowMenu(expanded = expanded, onDismissRequest = { expanded = false }, width = MOVEMENT_PAGE_MENU_WIDTH) {
             OverflowItem(
                 label = "Rename",
                 onClick = {

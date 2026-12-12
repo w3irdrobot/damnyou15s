@@ -31,8 +31,14 @@ data class PickerResults(
     val offersCreate: Boolean,
 )
 
+/**
+ * The movement picker. With an [anchorId], the entry whose card menu opened
+ * it, a pick links into a superset with that card (D-037); without one, or
+ * once that entry is gone, a pick is added at the end of the workout.
+ */
 class MovementPickerViewModel(
     private val workoutId: Long,
+    private val anchorId: Long?,
     private val repository: WorkoutRepository,
     private val clock: Clock,
 ) : ViewModel() {
@@ -53,7 +59,12 @@ class MovementPickerViewModel(
         onPicked: (Long) -> Unit,
     ) {
         if (pickOrCreateJob?.isActive == true) return
-        pickOrCreateJob = viewModelScope.launch { onPicked(repository.addMovement(workoutId, movementId)) }
+        pickOrCreateJob = viewModelScope.launch { onPicked(addToWorkout(movementId)) }
+    }
+
+    private suspend fun addToWorkout(movementId: Long): Long {
+        val linkedId = anchorId?.let { repository.addToSuperset(it, movementId) }
+        return linkedId ?: repository.addMovement(workoutId, movementId)
     }
 
     fun clearDuplicateName() {
@@ -68,11 +79,11 @@ class MovementPickerViewModel(
         if (pickOrCreateJob?.isActive == true || name.isBlank()) return
         pickOrCreateJob =
             viewModelScope.launch {
-                val entryId = repository.createMovement(workoutId, name, kind)
-                if (entryId == null) {
+                val movementId = repository.createMovement(name, kind)
+                if (movementId == null) {
                     mutableDuplicateName.value = true
                 } else {
-                    onPicked(entryId)
+                    onPicked(addToWorkout(movementId))
                 }
             }
     }
