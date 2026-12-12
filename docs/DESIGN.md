@@ -315,6 +315,11 @@ escape hatch.
 - **An unused repository overload.** `WorkoutRepository.createMovement(workoutId,
   name, kind)` has no caller in the app now that the picker creates a
   movement and then adds it; only tests use it.
+- **A flaky superset unit test.**
+  `ActiveWorkoutViewModelTest.loggingADropOnAMemberThatIsNotLastStartsNoRestAndOpensTheNextMember`
+  timed out once in CI on a commit that passed on another run. A sibling
+  test raced the view model's startup fill of the last card the same way and
+  was fixed by waiting for that fill first.
 
 ## Supporting documents
 
