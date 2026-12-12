@@ -1,6 +1,6 @@
 # Frame snapshot
 
-These are a snapshot of the 42 approved (`ready_for_dev`) frames, taken 2026-12-01 (plus the four timed set timer frames Alex approved on 2026-12-10 for D-036) from <https://doop.design/c/TxQxAqXa8c>, for builders without Doop access. Each frame is the canvas's own PNG render at 2x (780×1688 px for a 390×844 dp screen), downloaded from `https://doop.design/i/<id>.png?scale=2`. The PNGs are for looking at; exact values come from the live canvas (`get_frame`, `get_tokens`) and the token table in [../ui-handoff.md](../ui-handoff.md). The canvas remains the source of truth. HTML copies were left out because the only way to get them here was to retype them, which could not be checked.
+These are a snapshot of the 42 approved (`ready_for_dev`) frames, taken 2026-12-01 (plus the four timed set timer frames Alex approved on 2026-12-10 for D-036, and the five drop set and superset frames he approved on 2026-12-12 for D-037) from <https://doop.design/c/TxQxAqXa8c>, for builders without Doop access. Each frame is the canvas's own PNG render at 2x (780×1688 px for a 390×844 dp screen), downloaded from `https://doop.design/i/<id>.png?scale=2`. The PNGs are for looking at; exact values come from the live canvas (`get_frame`, `get_tokens`) and the token table in [../ui-handoff.md](../ui-handoff.md). The canvas remains the source of truth. HTML copies were left out because the only way to get them here was to retype them, which could not be checked.
 
 ## Active workout
 
@@ -21,6 +21,16 @@ These are a snapshot of the 42 approved (`ready_for_dev`) frames, taken 2026-12-
 | `Co5BqqvqPe` | Timed set timer · ready to start (D-036) | `Co5BqqvqPe.png` |
 | `AC9VW3BUo4` | Timed set timer · counting down (D-036) | `AC9VW3BUo4.png` |
 | `KjG623pjb9` | Timed set timer · time's up, ringing (D-036) | `KjG623pjb9.png` |
+
+## Drop sets and supersets
+
+| Frame id | Frame name | Files |
+| --- | --- | --- |
+| `7jXyhY1BgM` | Drop sets · logging a drop (D-037) | `7jXyhY1BgM.png` |
+| `e3WsR8juFS` | Drop sets · edit a set, Drop set switch (D-037) | `e3WsR8juFS.png` |
+| `uieEspyywJ` | Supersets · logging, linked cards, rest waits for the round (D-037) | `uieEspyywJ.png` |
+| `raip-pYyKg` | Supersets · movement menu (D-037) | `raip-pYyKg.png` |
+| `NkuXj2X1uZ` | Workout detail · superset and drop sets (D-037) | `NkuXj2X1uZ.png` |
 
 ## Movement picker
 
