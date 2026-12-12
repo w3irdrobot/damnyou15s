@@ -47,9 +47,10 @@ requests. Its notifications are posted locally by the app, so they need neither
 Play services nor a push relay such as ntfy.
 
 It leaves out programs and planned workouts, templates, exercise instructions
-and images, warm-up flags, RPE, supersets, body measurements other than weight,
-and logging a forgotten workout after the fact. These were each considered in
-the interview and cut; they can come back as later slices if the gap hurts.
+and images, warm-up flags, RPE, body measurements other than weight, and
+logging a forgotten workout after the fact. These were each considered in the
+interview and cut; they can come back as later slices if the gap hurts.
+Supersets were cut then too and came back, with drop sets, in D-037.
 
 ## The approach
 
@@ -74,13 +75,14 @@ and CI use the same versions.
 ```text
 Movement         id, name, kind, distanceScale?, builtinId?, isCustom
 Workout          id, startedAt, endedAt?, note?
-WorkoutMovement  id, workoutId, movementId, position, note?
+WorkoutMovement  id, workoutId, movementId, position, note?, supersetGroup?
 SetEntry         id, workoutMovementId, position, loggedAt,
-                 weightGrams?, reps?, distanceMm?, durationSeconds?
+                 weightGrams?, reps?, distanceMm?, durationSeconds?, type
 BodyWeight       id, measuredAt, weightGrams
 ```
 
-Slice 001 creates all five tables as Room schema version 1 (D-027).
+Slice 001 creates all five tables as Room schema version 1 (D-027). Version 2
+adds `supersetGroup` and `type` (D-037), with a migration from version 1.
 
 A workout with a null `endedAt` is the active one, and there is at most one.
 Every set is written to the database the moment it is logged, so killing the
@@ -95,6 +97,16 @@ Each movement has a `kind` that decides which inputs a set shows:
 | time | duration | plank, dead hang |
 
 A set with no weight is a bodyweight set. There is no separate bodyweight kind.
+
+A set also has a type, normal or drop (D-037). A drop is a weight × reps set
+done right after the one before it at a lighter weight. It is its own numbered
+set, counts in totals, and competes for records like any other; set lines
+write it after an arrow, as in `225 × 8 → 185 × 6 → 135 × 9`.
+
+Movements in a workout can be linked into a superset (D-037). Members share a
+`supersetGroup` number and sit next to each other; two or more neighbors with
+the same number are a superset, and that is worked out when needed, not
+stored.
 
 Distance and time are optional on a set. Alex does walking lunges "down the
 floor and back" and neither knows nor cares what the distance is; he still
@@ -165,6 +177,11 @@ ongoing notification updates, and a local high-importance heads-up alert fires
 once (D-035), including with the screen off. While the app is open and the phone
 is unlocked, the screen stays awake (D-035).
 
+In a superset the rest waits for the round (D-037). Logging a set on any
+member but the last starts no rest, ends one that is running, and opens the
+next member's card. Logging the last member starts the rest and opens the
+first.
+
 A timed set has a countdown beside its Time field, like the Clock app's timer
 (D-036). It counts down from the field's value, can be paused, and Done before
 zero fills in the time held. At zero the phone plays its alarm sound and
@@ -224,6 +241,7 @@ files have not been through it, so the first real import is the actual test.
 
 **JSON export and restore.** One button writes the whole database to a single
 versioned JSON file through the system file picker; another restores from it.
+Files from earlier format versions still restore (D-037).
 
 **System backup.** The manifest opts in to Android backup and device transfer
 for the database and settings. GrapheneOS's Seedvault uses the same mechanism,

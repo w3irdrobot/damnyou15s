@@ -738,3 +738,47 @@ without a second "Stop" beside the workout's Stop.
 **Tradeoff:** The alarm sound plays even with the ringer on silent, as the
 Clock app's does. Sound and the screen-off alarm are unverified until Alex's
 phone.
+
+## D-037 — Drop sets and supersets
+
+Accepted: 2026-12-12
+
+**Choice:** Two additions Alex asked for, changing D-002 (a set carries only
+its numbers) and D-021 (no supersets):
+
+- A set has a type, normal or drop. A drop is its own numbered set of a
+  weight × reps movement, logged with **Log as drop** under Log set or tagged
+  afterward with a **Drop set** switch in the edit sheet. It counts in set
+  totals and competes for records like any set (D-018 unchanged). The rest
+  timer starts after it as after any set. Set lines write ` → ` before a drop:
+  `225 × 8 → 185 × 6 → 135 × 9`.
+- Movements in a workout can be linked into a superset. **Add superset
+  movement** in a card's menu opens the picker and puts the pick right under
+  that card, linked; a third movement works the same way. **Remove from
+  superset** unlinks one. Logging a set on any member but the last starts no
+  rest, ends a running one, and opens the next member; logging the last
+  member starts the rest and opens the first. The active workout and the
+  history detail screen show a "Superset" label and a rail joining the cards.
+- A superset is two or more neighboring movements sharing a group number,
+  worked out each time it is needed. Nothing is stored beyond the number.
+- This is Room schema version 2, the first migration, and backup format
+  version 2. Version 1 databases upgrade in place and version 1 backups still
+  restore.
+- Frames `7jXyhY1BgM`, `e3WsR8juFS`, `uieEspyywJ`, `raip-pYyKg`, and
+  `NkuXj2X1uZ`.
+
+**Why:** 218 of the 1,339 rows in Alex's StrengthLog export are superset
+rows, and logging one here meant tapping between two unrelated cards with the
+rest timer going off mid-round. Drops read in history as ordinary sets with
+full rest. He was offered warm-up and to-failure flags too and picked these
+two. He chose tagged ordinary sets over one set holding several weights, the
+second button over a toggle, counting drops like any set, and adding from the
+card's menu over linking cards after the fact, and he approved the frames on
+2026-12-12.
+
+**Tradeoff:** "3 sets" can mean one working set and two drops. The rest bar
+runs for a few seconds between drops, since the app can't know another is
+coming. Superset markers on history already imported from StrengthLog stay
+lost: the export doesn't say which rows go together. The upgrade on Alex's
+real database is unverified until his phone runs it; an export beforehand is
+the fallback.
