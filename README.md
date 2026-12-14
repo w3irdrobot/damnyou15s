@@ -57,18 +57,22 @@ of the keystore for signing.
 
 ### Cutting a release
 
+Create a new GitHub Release with a new `vMAJOR.MINOR.PATCH` tag, or push the
+tag directly:
+
 ```sh
 git tag v1.2.3
 git push origin v1.2.3
 ```
 
-The `Release` workflow builds and tests the app, signs the APK with the
+The `Release` workflow waits for approval on the `prod` environment before
+running. Once approved, it builds and tests the app, signs the APK with the
 keystore fetched from Bitwarden, checks that `apksigner verify --print-certs`
-reports the expected certificate, uploads the APK and its `.sha256` checksum
-to a GitHub Release, and deletes the decoded keystore from the runner. The
-tag must be `vMAJOR.MINOR.PATCH` and produce a version code in the supported
-range above. The first tag build checks that the base64 keystore survived
-storage in Bitwarden.
+reports the expected certificate, attaches `app-release.apk` and
+`app-release.apk.sha256` to the GitHub Release (creating the release if it does
+not already exist), and deletes the decoded keystore from the runner. The tag
+must be `vMAJOR.MINOR.PATCH` and produce a version code in the supported range
+above.
 
 ### Verifying the release build locally
 
